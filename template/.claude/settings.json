@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && for d in src tests tools; do [ -d \"$d\" ] && stylua \"$d\"; done 2>/dev/null || true",
+            "timeout": 30,
+            "statusMessage": "StyLua"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -13,6 +13,15 @@
 
 ---
 
+## Day one (before the first feature)
+
+1. **Backup and CI.** A private GitHub remote exists and is pushed; `.github/workflows/ci.yml` runs `scripts/check.sh` on every push. No remote = no backup: ask the maintainer for one before building anything.
+2. **The look is locked.** `docs/look.md` is filled in with the maintainer (references, palette, fonts, mood, audio), then one polished vertical slice (one play area, a lobby corner, the HUD, one menu) is approved there before any area is built at scale.
+3. **Money rules agreed.** Whether paid items may give gameplay advantages is written in `docs/decisions.md`. If a later request contradicts it (or any rule here), say so in the same reply, before building.
+4. **Dev tools first.** `tools/` gets a Studio-only toolkit (start a match, grant items, fake a receipt, read a save, check the layout at several screen sizes) before the features that need it, so every test is one call, not a hand-written script.
+
+---
+
 ## Shared Hub
 
 This game was started from the `roblox-hub` folder that sits next to it (`../roblox-hub`). Before building a system, check the hub:
@@ -100,12 +109,14 @@ TestEZ is archived upstream but works; jest-lua is Roblox's successor if the pro
 - Read only the files the task needs; never re-read a file already in context.
 - Implement the change, verify it, then stop. No unrequested refactors or features.
 - If the task is ambiguous, ask one clarifying question.
-- Commit when a change is verified; the maintainer pushes.
-- Keep this file current: every system, remote, saved field and world object gets documented here as it's built.
+- Commit when a change is verified; the maintainer pushes (push after every merge once a remote exists).
+- **Load the skills for the area before working on it**, and name them in every brief to another session: `roblox-lessons` always; `game-ui-ux` for any GUI; `level-design` for the world, lobby or obby; `audio-design` for music and sound; `game-feel` for effects; `roblox-monetization` + `roblox-security-economy` for anything sold or granted; `roblox-data` / `save-systems` for saves; `roblox-studio-mcp` for Studio testing; `roblox-publish-checklist` + `roblox-release-operations` before any publish.
+- **Test cadence:** after every merge, lint + specs + one full match in Studio; after any change to match code, a two-client Test session; before every publish, the screen-size check (phone, tablet, 1366x768, 1920x1080, wide) and the checklist skill.
+- **Keep this file short:** rules, contracts and pointers only, ideally under 10 KB. Each system's details go in `docs/<system>.md` (see `docs/README.md`); update the doc that states a fact in the same commit that changes it.
 
 ---
 
-## <Game-specific sections — grow these as the game is built>
+## <Game-specific sections — keep them short; details go in docs/>
 
 - Game loop
 - Systems (one paragraph each)
