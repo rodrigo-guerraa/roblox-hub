@@ -8,6 +8,7 @@ Studio has a **built-in** MCP server (Assistant settings). The standalone `Roblo
 - Connections made inside one `execute_luau` call die when it returns. For frame-driven checks across calls, use a temporary LocalScript driven by an attribute.
 - A call returning several values shows only the first — return one formatted string.
 - Setting `CameraType = Scriptable` is reset by the tool afterwards (it logs this).
+- **A call that yields** (`task.wait`, `game:GetObjects`, `Players:CreateHumanoidModelFromDescription`) can come back as "Target is not reachable" while the code keeps running. Run long work in `task.spawn`, write the result to an attribute, and read it in a second call (then clear the attribute so it isn't saved with the place).
 
 ## Play sessions
 - **Kicking the only player while Play is starting wedges `start_stop_play`** ("Start play hasn't finished yet"). The maintainer must press Play and Stop by hand once. Test join-time kicks by reading the DataStore from Edit instead.
@@ -19,6 +20,10 @@ Studio has a **built-in** MCP server (Assistant settings). The standalone `Roblo
 - Clicks that land on CoreGui (e.g. a Roblox purchase dialog) are refused; read CoreGui texts from the Client datamodel to confirm dialogs (e.g. the favorite prompt, invite screen).
 - Studio is treated as owning every gamepass if your code force-owns them in Studio — timings and offers differ from live.
 - Multi-client: the maintainer starts Test → Start Test Session; each window appears as its own studio id. `start_stop_play` is solo only.
+- In a Test session the server window reports "Focused DataModel: Server" in `get_studio_state`; each client window is its own studio id, so drive and screenshot each player separately. Read `LocalPlayer.Name` to tell Player1 from Player2.
+- `user_mouse_input` `x`/`y` are in GUI space (screen y minus the top-bar inset, 58 px), the same space as `AbsolutePosition` and `InputObject.Position`; `GetMouseLocation()` afterwards shows the screen point it really hit.
+- **Under the Device Emulator, `user_mouse_input` clicks (by `instance_path` too) land on the wrong element** (a click on RANDOM pressed ROTATE). Drive the game through its remotes there and use the emulator for screenshots and `AbsoluteSize` reads only.
+- `screen_capture` draws the 3D world only while the Studio window is on screen: fresh GUI over a black 3D view means Studio is minimised or covered, not a broken camera. Ask the maintainer to bring it to the front.
 
 ## Rojo
 - Rojo doesn't auto-reconnect after Studio restarts; the maintainer clicks Connect in the plugin.

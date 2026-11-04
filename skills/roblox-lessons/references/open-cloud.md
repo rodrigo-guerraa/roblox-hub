@@ -22,6 +22,8 @@ Base URL `https://apis.roblox.com`, header `x-api-key`. Docs index: `https://cre
 - Icons go through moderation (minutes). Read back after writing — but a product's `iconImageAssetId` is non-zero even with the default image, so track what you uploaded yourself.
 - Universe description is set through the root **place** (the universe field mirrors it). Emoji need UTF-8 JSON (`--data-binary @file`, Python with `PYTHONIOENCODING=utf-8`).
 
+- **Upload an FBX model** (asset write scope for the group): `POST https://apis.roblox.com/assets/v1/assets`, multipart with a `request` JSON part (`assetType: "Model"`, `displayName`, `description`, `creationContext.creator.groupId`) and a `fileContent` part (`model/fbx`), then poll `GET https://apis.roblox.com/assets/v1/<operation path>` until `done`; `response.assetId` is the model. Python's standard library is enough (no packages to install).
+
 ## What doesn't (verified)
 - `PATCH …/universes/{u}?updateMask=visibility` returns 200 but **is ignored**. Making a game public needs `POST /legacy-develop/v1/universes/{u}/activate` with `legacy-universe:manage` — or the maintainer clicks it in the dashboard.
 - **Game thumbnails/icon can't be uploaded with an API key** (cookie-only endpoints) — the maintainer uploads them.

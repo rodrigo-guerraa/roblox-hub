@@ -29,3 +29,8 @@ HUD 2–4 · modal windows 5 · notices/dialogue 6 · celebration reveals 7 · t
 - Buttons that wait on the server should show a pending label ("REBIRTHING...") — showing the "not eligible" text while waiting reads as a bug.
 - `Active = false` doesn't stop `Activated`; also set `Interactable = false`, and still check eligibility in the handler.
 - Free-strip placement: banners/toasts should fit the gap between side menus and side cards rather than a fixed % width.
+
+## 3D views behind a HUD
+- **A perspective camera can't put its subject off-centre.** Turning the camera to dodge a side panel shows round things (a porthole) from the side; sliding it skews them, except when looking almost straight down at a flat surface. Lay HUD columns out symmetrically around the 3D subject (one each side), and keep sliding for steep top-down views only.
+- Squeezing a row of buttons beside a title in a slim column shrank them to 16 px on a phone. Give round buttons a row of their own when a column gets narrow, and check `AbsoluteSize` on the phone emulator (at least ~30 px).
+- When a camera follows the turn after a delay, a fast reply from the other side resets the delay and the player never sees the incoming shot land. Show the board each shot lands on first, then follow the turn.
