@@ -16,12 +16,16 @@ Default split of work: **the AI (Claude Code) writes, tests and commits all code
 4. Fill in the top of `CLAUDE.md`: what the game is, the audience (age!), core loop, how it makes money.
 5. New place in Studio → Game Settings → Security → **Enable Studio Access to API Services**; Rojo plugin → Connect; `rojo serve` in the project.
 6. Ask Claude to verify the pipeline: fresh Play, clean console, sample spec passes.
+7. **Back it up on day one:** create a private GitHub repo, add it as `origin` and push. The template's `.github/workflows/ci.yml` then runs `scripts/check.sh` on every push.
+8. **Lock the look before building:** fill in `docs/look.md` together (reference images, palette, fonts, mood, music you've listened to), then approve one polished vertical slice before anything is built at scale.
 
 ## 2. Pull in hub systems (AI)
 Start from `docs/reuse-catalog.md`. Typical simulator: core (data, economy, remotes, format) → UI kit → monetization (receipts, gamepasses, paid-random-items, offline earnings) → live-ops (codes, playtime gifts, group rewards, badges, social prompts). Each system's README has the exact files, saved fields and config. Document each one in the game's `CLAUDE.md` as it lands.
 
 ## 3. Build the game (AI, you review in Studio)
 - One vertical slice at a time, each verified in Studio through the MCP (skill: `roblox-to-issues`).
+- Every session loads the skills for its area first (the template's CLAUDE.md lists which); briefs to other sessions name them.
+- Parallel sessions: two or three at most, each in its own worktree and Rojo port, merged into the default branch after every finished step (you run one Studio window, so each test is a reconnect).
 - Worlds come from a builder script in `tools/` that's re-run, not hand-placed objects.
 - Art: you import models/meshes; anything with a script is rejected (skill: `roblox-creator-store-security-audit`). Studio-made art lives in the place file — **save the place**.
 - Read `roblox-lessons` before UI, saving, monetization or publishing work.
