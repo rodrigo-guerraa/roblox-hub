@@ -43,7 +43,7 @@ local function takeId(): number?
 	if id then
 		return id
 	end
-	if nextId >= PickupConfig.MAX_ID then
+	if nextId >= PickupConfig.ID_LIMIT then
 		return nil
 	end
 	nextId += 1

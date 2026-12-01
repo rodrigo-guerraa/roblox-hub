@@ -94,7 +94,7 @@ PickupConfig.MAGNET = {
 PickupConfig.LIMIT = { burst = 20, perSecond = 2 }
 PickupConfig.DRAW = { radius = 260, slack = 30, every = 0.25, bob = 0.22, bobSpeed = 1.6 }
 PickupConfig.CELL = 32
-PickupConfig.MAX_ID = 65535
+PickupConfig.ID_LIMIT = 65535
 
 local function finite(value: any): boolean
 	return type(value) == "number" and value == value and math.abs(value) ~= math.huge
