@@ -24,6 +24,7 @@ Everything in the hub that a new game can take, and what it costs to take it. Ea
 | --- | --- | --- | --- |
 | `monetization/receipts` | The single `ProcessReceipt`, PurchaseId dedupe in the save, `ReceiptAPI.Register(productId, handler)`, income-scaled currency packs from config | — | 🧪 ✅ |
 | `monetization/gamepasses` | Ownership looked up on join, "not known yet" retried (never counted as owned), the purchase signal only starts a fresh lookup, bundle passes (`includes`), `Knows` for code that sells, Studio force-own and per-pass override, `Pass_<KEY>` attributes, `PassPrompt.Offer` | — | 🧪 join, forged purchase signal, bundle · 🔁 a failed lookup's retry, live purchase (needs a published game) |
+| `monetization/offer-prompts` | Roblox's purchase prompt at moments the game reports (`OffersAPI.Moment`): every Nth time, bursts, none in the first minutes, a gap, a cap per visit, never in a fight, held, dead, before the policy answer, over a window or for something owned; `OfferRules` + spec | — | 🧪 ✅ every limit and the notice in Studio · 🔁 a real prompt (needs real ids) |
 | `monetization/paid-random-items` | Policy lookup (`PaidRandomRestricted`), blocking hooks for receipts/passes, `OddsDisclosure` (exact odds that match the roll) + specs | — | 🧪 ✅ |
 | `monetization/offline-earnings` | Offline pool at a reduced rate with a cap, booster pass, welcome-back popup, exploit-proof doubling ladder (example prices 9/19/39/79/159 R$) | `offlinePool`, `offlineDoubles` | 🧪 ✅ |
 
