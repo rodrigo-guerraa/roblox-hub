@@ -36,6 +36,7 @@ Everything in the hub that a new game can take, and what it costs to take it. Ea
 | `liveops/playtime-gifts` | Gift every 10 min online, stops at ready (no stacking), grows within a session, Gift tile + window | `giftProgress` | 🧪 ✅ |
 | `liveops/group-rewards` | Group members' income bonus, one-time join reward (in-game join prompt), group card, `GroupPad`-tagged world pads | `groupJoinClaimed` | 🧪 join reward · 🔁 10-minute income |
 | `liveops/badges` | Badge engine: definitions judged from the save, award loop with retry (`AwardBadgeAsync`), ids 0 = off | `badgesAwarded` | 🧪 engine · 🔁 awarding (needs real badge ids) |
+| `liveops/onboarding` | First-steps chain: one objective at a time in a top strip with a beam/arrow or pulsing tile, skip-ahead, two-press SKIP, returning saves skipped, Roblox onboarding-funnel logging (fixed step numbers), `OnboardingAPI.Track` / `Active` / `OnClose`; `OnboardingChain` + spec | `onboarding` | 🧪 ✅ whole chain out of order, forged remotes, skip, phone strip · 🔁 the world pointer (no targets in the sandbox), the funnel dashboard |
 | `liveops/social-prompts` | Invite tile (no rewards), favorite prompt once at a moment the game chooses | `favoritePromptShown` | 🧪 invite tile · 🔁 favorite prompt |
 
 ### world
