@@ -7,6 +7,8 @@ Studio has a **built-in** MCP server (Assistant settings). The standalone `Roblo
 - Plugin `require` caches the first load: `Clone()` a ModuleScript before requiring it to get fresh code. **A clone of a module that requires its siblings** (`script.Parent.X`) fails unless the clone is parented beside them first: clone, rename, parent next to the original, require, destroy.
 - `require` of a game module from `execute_luau` gives a separate copy with its own state: calling a UI manager's `toggle` there does nothing. Change the real instances instead (set a window's `Visible`), or go through a Studio-only `BindableFunction` the game itself listens on.
 - Connections made inside one `execute_luau` call die when it returns. For frame-driven checks across calls, use a temporary LocalScript driven by an attribute.
+- **A loop started from `execute_luau` on the Client stops when the call returns**, so a tool that watches across calls (LayoutCheck's `watch()`) records only the first size. Start it from a temporary LocalScript in the game's synced client folder (in the hub: `.sandbox/src/client`) instead.
+- **LocalScripts that `execute_luau` creates during Play never run** (a Script made on the Server datamodel does). Put temporary client code in a synced file before pressing Play.
 - A call returning several values shows only the first — return one formatted string.
 - **A returned string cut in the middle of a multi-byte character** (a middle dot, an emoji) makes the call time out instead of returning. Strip non-ASCII bytes (`s:gsub("[\128-\255]", "")`) from anything you return.
 - Two `execute_luau` calls never run at the same time, but threads started with `task.spawn` keep running after a call returns: use one as a watcher that writes to an attribute.
@@ -26,6 +28,7 @@ Studio has a **built-in** MCP server (Assistant settings). The standalone `Roblo
 - **Driving a character:** a scripted `Humanoid:MoveTo` on a player's character is cancelled by the default controls every frame; use `user_keyboard_input` (W, LeftShift) or `character_navigation`. To steer like a player, bind the test camera behind the character looking at the target and hold W; with a fixed camera direction, D walks it across the screen for a side view.
 - Keys pressed with `keyDown` stay held across calls: always send the matching `keyUp`. A single call holding keys for more than ~50 s times out although the keys were sent: split long walks.
 - Teleport with a raycast to the ground first: `PivotTo` below the Terrain surface drops the character through the world.
+- **`GroupService:PromptJoinAsync` in a local Play shows nothing but leaves an invisible CoreGui overlay** (`FoundationOverlay.SafeAreaFrame`) over the middle of the screen: every later click there misses the game (a button never even reaches its hover state) until Play is stopped. Escape does not clear it. Test join prompts last, or not at all, in Studio.
 - **Roblox's purchase prompt is CoreGui** and can't be clicked. Confirm it from its labels on the Client datamodel, then close it with Escape **twice** (the first closes the prompt and opens Roblox's menu, the second closes the menu).
 - **Gamepad can't be tested through the MCP:** `user_keyboard_input` sends gamepad key codes as keyboard events, so the last input type never becomes a gamepad. Gamepad focus needs a real controller.
 - Multi-client: the maintainer starts Test → Start Test Session; each window appears as its own studio id. `start_stop_play` is solo only.
@@ -44,5 +47,6 @@ Studio has a **built-in** MCP server (Assistant settings). The standalone `Roblo
 - Before every Play, check the sync: compare a few scripts' `#Source` in Studio with `wc -c` of the files.
 - After editing files, **wait for the sync** (poll a script's `Source` for the new text) before rebuilding or pressing Play, or you test stale code.
 - Adding a new `$path` entry needs `rojo serve` restarted.
+- **A script that rebuilds the served folder kills `rojo serve`** and drops the plugin (the hub's `scripts/check.sh` deletes and rebuilds `.sandbox/`). Run such checks before serving or after testing, never during; restarting the server needs the maintainer to click Connect again.
 - Studio-made art lives in the place file: declare its folders with `$ignoreUnknownInstances: true` (a parent with `$path` deletes unknown children otherwise) and **save the place** after changes. Publishing from Studio is what ships code and art.
 - For temporary Studio-only tweaks (e.g. shortening a timer to test it), edit the Studio copy of the source, not the repo, and restore it after.
