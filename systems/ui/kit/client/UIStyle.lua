@@ -362,6 +362,13 @@ function UIStyle.checker(parent, props)
 	return holder
 end
 
+-- a thumb-sized target however small the row that holds the button gets
+local function minTarget(button)
+	local cap = Instance.new("UISizeConstraint")
+	cap.MinSize = Vector2.new(44, 44)
+	cap.Parent = button
+end
+
 -- a pill button with a thick black outline; its text lives in the child "Label" (UIStyle.setText) so it carries the
 -- stroke. `round = false` gives a rounded rectangle instead of a pill
 function UIStyle.button(parent, props)
@@ -399,6 +406,7 @@ function UIStyle.button(parent, props)
 			size = hasIcon and UDim2.fromScale(0.6, 0.72) or UDim2.fromScale(0.84, 0.7),
 		})
 	end
+	minTarget(button)
 	bounce(button)
 	button.Parent = parent
 	return button
@@ -427,13 +435,6 @@ end
 
 function UIStyle.isEnabled(button)
 	return button:GetAttribute("Enabled") ~= false
-end
-
--- a thumb-sized target however small the row that holds the button gets
-local function minTarget(button)
-	local cap = Instance.new("UISizeConstraint")
-	cap.MinSize = Vector2.new(44, 44)
-	cap.Parent = button
 end
 
 local function surface(object, props)
@@ -781,6 +782,7 @@ function UIStyle.window(props)
 	-- a phone in landscape is short and wide: the window takes the height under the top bar and a wider shape.
 	-- A caller that sets the aspect constraint itself is respected: its value becomes the new base shape
 	local baseAspect, applied = props.aspect or 1.55, nil
+	local height, phoneHeight = props.height or 0.74, props.phoneHeight or 1
 	local function place()
 		local inset = GuiService:GetGuiInset().Y
 		local phone = UIStyle.isPhone()
@@ -791,8 +793,7 @@ function UIStyle.window(props)
 		applied.value = baseAspect * applied.factor
 		ratio.AspectRatio = applied.value
 		frame.Position = UDim2.new(0.5, 0, 0.5, math.floor(inset / 2) + (phone and 6 or 10))
-		frame.Size = phone and UDim2.new(0.94, 0, props.phoneHeight or 1, -(inset + 28))
-			or UDim2.new(0.84, 0, props.height or 0.74, -inset)
+		frame.Size = phone and UDim2.new(0.94, 0, phoneHeight, -(inset + 28)) or UDim2.new(0.84, 0, height, -inset)
 		task.defer(head.fit)
 	end
 	place()
@@ -828,6 +829,11 @@ function UIStyle.window(props)
 	end
 	function win.setColor(color)
 		head.bar.BackgroundColor3 = color
+	end
+	-- a window whose content grows (another system mounts a card in it) asks for more of the screen
+	function win.setSize(newHeight, newPhoneHeight)
+		height, phoneHeight = newHeight or height, newPhoneHeight or phoneHeight
+		place()
 	end
 
 	UIManager.register(props.key, overlay)
@@ -1138,7 +1144,6 @@ function UIStyle.upgradeRow(parent, props)
 		size = UDim2.fromScale(0.22, 0.46),
 		z = 3,
 	})
-	minTarget(button)
 	for _, child in button:GetChildren() do
 		if child:IsA("TextLabel") then
 			child.ZIndex = 4
@@ -1240,7 +1245,6 @@ function UIStyle.listRow(parent, props)
 			max = 22,
 			z = 3,
 		})
-		minTarget(button)
 		for _, child in button:GetChildren() do
 			if child:IsA("TextLabel") then
 				child.ZIndex = 4
@@ -1267,7 +1271,6 @@ function UIStyle.toggle(parent, props)
 		max = props.max or 22,
 		outlineWidth = 2.6,
 	})
-	minTarget(button)
 	local function set(on)
 		value = on
 		button.BackgroundColor3 = on and UIStyle.Colors.green or UIStyle.Theme.disabled
@@ -1864,6 +1867,9 @@ local function refreshCovered()
 end
 
 UIManager.panelsChanged:Connect(function()
+	-- a window opening under the mouse never sends MouseLeave to the icon below it
+	tooltip.Visible = false
+	tooltipFor = nil
 	refreshCovered()
 	task.defer(refreshCovered)
 end)

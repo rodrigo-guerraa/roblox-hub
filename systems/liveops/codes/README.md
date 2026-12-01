@@ -71,4 +71,4 @@ Extracted from the reference game's `src/shared/CodeData.lua`, `src/server/CodeS
 - The group card, the `GroupPad` touch wiring and the group remotes moved out to `liveops/group-rewards`; the window mounts that card only when the system is present.
 - The spec gained checks that listed codes are normalised and that fractional income floors.
 
-**Template look (2026-12-01):** verified at 749 x 388: an unknown code showed "That code doesn't exist.", a quick retry "Slow down!", and `release` paid +$11.2K with coins flying; LayoutCheck clean at phone, tablet and 1920 x 1080. The group card inside it was not seen (the sandbox's `GROUP_ID` is 0).
+**Template look (2026-12-01):** verified at 749 x 388: an unknown code showed "That code doesn't exist.", a quick retry "Slow down!", and `release` paid +$11.2K with coins flying; LayoutCheck clean at phone, tablet and 1920 x 1080. With a temporary `GROUP_ID`, the group card mounts under the code box and the window grows (`win.setSize`) so both stay readable; LayoutCheck clean at all five sizes (749 x 388 phone, 1375 x 1032 tablet, 1366 x 768, 1920 x 1080, 2560 x 1080).

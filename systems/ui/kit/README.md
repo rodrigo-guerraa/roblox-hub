@@ -6,6 +6,7 @@ The shared client UI layer every hub system builds on: a style kit in the look o
 | --- | --- |
 | ![A shop built from productCard and productTile](../../../docs/images/ui-kit-shop.jpg) | ![The Settings window](../../../docs/images/ui-kit-settings.jpg) |
 | ![Upgrade rows](../../../docs/images/ui-kit-upgrades.jpg) | ![List rows](../../../docs/images/ui-kit-teleport.jpg) |
+| ![A status icon's two-line tooltip, bottom left](../../../docs/images/ui-kit-tooltip.jpg) | ![The offline popup with the title bar](../../../docs/images/ui-kit-offline.jpg) |
 
 ## The look
 
@@ -35,7 +36,7 @@ Copied from the pictures of a free simulator UI template. No file, model or icon
 
 Layering (`DisplayOrder`): HUD 2–4 (CurrencyDisplay 2, HudDock 3) · windows 5 · notices/dialogue 6 · reveals 7 · tutorial 9 · effects 20 · loading 100.
 
-Every target the kit draws is at least 44 px: the menu tiles stay at 46 px or more (when the room under the top bar runs out, the dock adds columns instead of shrinking), and the buttons inside upgrade rows, list rows and switches have a 44 px minimum.
+Every target the kit draws is at least 44 px: the menu tiles stay at 46 px or more (when the room under the top bar runs out, the dock adds columns instead of shrinking), and every `UIStyle.button` (so every row button and switch too) has a 44 x 44 px minimum.
 
 ## 2. Depends on
 
@@ -133,7 +134,7 @@ All builders take `(parent, props)` and return the instance. **Common props** (e
 - `toggle(parent, { value, onChange, onText?, offText? })` → `button, set(value), get()`; `toggleRow(parent, { label, value, onChange })` → `row, toggle, set`
 - `input(parent, { placeholder, text, max })` → `box, field` (a TextBox in a checker field)
 - `pop(object, from?=0.85)` → pop-in tween on the object's `PopScale`
-- `window(props)` → `win` modal. Props: `name` (ScreenGui), `key` (UIManager name), `title` (shown upper-case), `color` (title bar; default `TitleColors[key]`, else red), `aspect`(1.55; a phone widens it), `height` (share of the screen height, 0.74), `phoneHeight` (1), `order`(5), `onOpen`, `onClose`; `icon` is accepted and not drawn (the template's bars have none). Returns `{ gui, overlay, frame, titleBar, ribbon (= titleBar, kept for older callers), title, icon (nil), body, close, open(), hide(), toggle(), setTitle(text), setColor(color) }`; fill `win.body`. A caller that changes the frame's aspect constraint keeps that shape. Open it with `UIManager.open(key)` / `win.open()` (respects the tutorial lock).
+- `window(props)` → `win` modal. Props: `name` (ScreenGui), `key` (UIManager name), `title` (shown upper-case), `color` (title bar; default `TitleColors[key]`, else red), `aspect`(1.55; a phone widens it), `height` (share of the screen height, 0.74), `phoneHeight` (1), `order`(5), `onOpen`, `onClose`; `icon` is accepted and not drawn (the template's bars have none). Returns `{ gui, overlay, frame, titleBar, ribbon (= titleBar, kept for older callers), title, icon (nil), body, close, open(), hide(), toggle(), setTitle(text), setColor(color), setSize(height?, phoneHeight?) }`; fill `win.body`. A caller that changes the frame's aspect constraint keeps that shape. Open it with `UIManager.open(key)` / `win.open()` (respects the tutorial lock).
 - `styleButton(button, variant?)` → restyles an existing TextButton (`"close"` = red X). Legacy.
 - `fitToScreen(object, { margin?=8, belowTopBar? })` → `UIScale, refresh`; shrinks (never grows) an offset-sized object to fit its ScreenGui. `fitScale(object)` → the current fit (end pop tweens there).
 
@@ -170,7 +171,7 @@ All builders take `(parent, props)` and return the instance. **Common props** (e
 8. **Spec**: run `tests/UIManager.spec.lua` with the template's TestRunner.
 9. **LayoutCheck**: `template/tools/LayoutCheck.lua` `sweep()` at each size (from a temporary LocalScript in `.sandbox/` for `watch()`: a loop started from `execute_luau` stops when the call returns).
 
-**Verified on 2026-12-01** (template look) in the hub sandbox (fresh Baseplate, Rojo 34873, every system installed plus a temporary gallery of the template pieces): 155 specs pass; LayoutCheck finds nothing on the HUD or any window at 749 x 388 (phone emulator), 1339 x 798 (tablet emulator, touch) and 1920 x 1080 (shown at 1728 x 972); screenshots above. The Robux glyph draws in Fredoka One. **Not checked:** 1366 x 768 and an ultra-wide screen (no emulator preset), real clicks on the Settings switches and the tooltip (mouse input does not reach the game while the emulator is on), a gamepad.
+**Verified on 2026-12-01** (template look) in the hub sandbox (fresh Baseplate, Rojo 34873, every system installed plus a temporary gallery of the template pieces): 155 specs pass; LayoutCheck finds nothing on the HUD or any window at 749 x 388 (phone), 1375 x 1032 (tablet), 1366 x 768, 1920 x 1080 and 2560 x 1080 (the last two custom emulator devices, see `roblox-lessons` studio-mcp); screenshots above. With the emulator off, real mouse clicks opened Settings and turned MUSIC and SFX off and on (`SoundService.Music` and `SFX` volume 0, then 1), the X closed it, and hovering a menu icon and a status icon showed the template's tooltips (one and two lines). The Robux glyph draws in Fredoka One. **Not checked:** a gamepad.
 
 ## 7. Origin
 

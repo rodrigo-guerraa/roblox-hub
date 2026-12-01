@@ -124,8 +124,9 @@ task.spawn(function()
 	end
 	local ratio = win.frame:FindFirstChildOfClass("UIAspectRatioConstraint")
 	if ratio then
-		ratio.AspectRatio = 1.3
+		ratio.AspectRatio = 1.45
 	end
+	win.setSize(0.66, 1)
 	section.Size = UDim2.fromScale(1, 0.56)
 	GroupRewards.mountCard(win.body, {
 		anchor = Vector2.new(0.5, 0),
