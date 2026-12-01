@@ -124,3 +124,4 @@ TestEZ is archived upstream but works; jest-lua is Roblox's successor if the pro
 - RemoteEvents (name, direction, payload, validation)
 - Gamepasses & developer products (ids, prices, effects)
 - World (how it's built, named objects other code relies on)
+- Rojo port (messages asking the maintainer to test start with it) and where the Studio test recipes are (`docs/testing.md`)

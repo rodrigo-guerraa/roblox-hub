@@ -6,7 +6,8 @@ The details `CLAUDE.md` points to. `CLAUDE.md` stays short (rules, contracts, wh
 | --- | --- |
 | `look.md` | The agreed look and feel: references, palette, fonts, mood, the approved vertical-slice screenshots. Written and approved **before** any area is built at scale. |
 | `decisions.md` | Every decision the maintainer made (or an unattended session made on its own), dated, with how to undo it. |
-| `<system>.md` | One per system as it lands: what it does, its remotes, saved fields, config, contracts other code relies on, how it was verified. |
+| `<system>.md` | One per system as it lands: what it does, its remotes, saved fields, config, contracts other code relies on. Ends with **Verified** (what, how, numbers) and **Not verified** (and why) lists. |
+| `testing.md` | How to test in Studio: starting a test, the dev commands, camera and input tricks, and every testing gotcha found. A new session reads it before its first Play. |
 | `release.md` | The release checklist, the publish log (date, commit hash, what changed) and the rollback notes. |
 
 Rules:

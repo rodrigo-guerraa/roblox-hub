@@ -23,7 +23,8 @@ Default split of work: **the AI (Claude Code) writes, tests and commits all code
 Start from `docs/reuse-catalog.md`. Typical simulator: core (data, economy, remotes, format) → UI kit → monetization (receipts, gamepasses, paid-random-items, offline earnings) → live-ops (codes, playtime gifts, group rewards, badges, social prompts). Each system's README has the exact files, saved fields and config. Document each one in the game's `CLAUDE.md` as it lands.
 
 ## 3. Build the game (AI, you review in Studio)
-- One vertical slice at a time, each verified in Studio through the MCP (skill: `roblox-to-issues`).
+- One vertical slice at a time, each verified in Studio through the MCP (skill: `roblox-to-issues`). Each system's doc ends with what was verified and what wasn't; the not-verified lists become your test list for real devices, alts and live servers.
+- Studio test recipes and every testing gotcha go in `docs/testing.md`, so a new session doesn't rediscover them.
 - Every session loads the skills for its area first (the template's CLAUDE.md lists which); briefs to other sessions name them.
 - Parallel sessions: two or three at most, each in its own worktree and Rojo port, merged into the default branch after every finished step (you run one Studio window, so each test is a reconnect).
 - Worlds come from a builder script in `tools/` that's re-run, not hand-placed objects.
