@@ -28,7 +28,7 @@ These lessons and the reusable systems live in the public `roblox-hub` repo (usu
 
 | File | Covers |
 | --- | --- |
-| `references/ui.md` | Text scaling, insets, canvas sizing, aspect constraints, layering, phone controls, fonts, live-updating lists |
+| `references/ui.md` | Text scaling, insets, canvas sizing, aspect constraints, layering, phone controls, fonts, live-updating lists, layout audits, menus with no character, painted minimaps |
 | `references/studio-mcp.md` | Driving Studio through the MCP: contexts, Play, prompts, screenshots, keys and cameras, emulator, uploads, multi-client, Rojo sync |
 | `references/data.md` | ProfileStore, Studio-only stores, migrations, initial-sync remotes, reading live saves |
 | `references/monetization.md` | Receipts, passes vs products, pricing, paid random items, ownership gotchas |
