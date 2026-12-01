@@ -35,7 +35,7 @@ bash scripts/assemble-sandbox.sh
 cd .sandbox
 
 echo "== lint"
-selene src tests
+selene src tests tools
 
 echo "== build"
 # TestEZ is only needed in Studio; an empty DevPackages folder is enough to build

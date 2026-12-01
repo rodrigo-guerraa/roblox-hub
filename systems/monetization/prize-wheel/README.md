@@ -1,0 +1,97 @@
+# monetization/prize-wheel: a prize wheel with honest odds
+
+| Desktop | Phone |
+| --- | --- |
+| ![The wheel window on a desktop](../../../docs/images/prize-wheel-desktop.jpg) | ![The wheel window on a phone](../../../docs/images/prize-wheel-phone.jpg) |
+
+## 1. What it does
+
+**Player-facing:** a WHEEL tile (with the spin count as a gold badge) opens the PRIZE WHEEL window:
+- **Left:** every prize with its exact chance, rarest first, each tagged with a rarity word and colour.
+- **Middle:** the prizes as cards in a ring around the TOP PRIZE.
+- **Right:** a free spin, if on, and the spin packs.
+
+SPIN lights the cards one after another, easing into the prize: three turns, a click per card. The prize card and its row stay gold, with "You won ..." as a toast and coins flying from the card. Tapping the ring ends the run at once on the same prize, and closing the window does too.
+
+**Technical:**
+- **The server rolls and grants first.** `WheelAction("Spin")` carries nothing. The server needs a loaded save, a spin and an unrestricted player, and accepts one request per `SPIN_GAP` (0.5 s). It takes the spin, rolls, grants the prize, and only then sends `WheelResult(prizeKey)`. The animation is decoration: closing the window or skipping changes nothing, and the coins are already in the balance when the run starts.
+- **The odds are the roll's own table.** `WheelMath.odds` and `WheelMath.roll` both run through `paid-random-items`' `OddsDisclosure` over the same enabled rows, so what the window prints is exactly what the server rolls. A spec checks the shipped table sums to 100% and is exact at two decimals.
+- **Paid random item policy:** spins are bought with Robux, so a restricted player (`PaidRandomRestricted` not exactly `false`, unknown included):
+  - never sees the tile or the window;
+  - has spin and free-spin requests ignored;
+  - has spin-pack receipts answered `NotProcessedYet` by the wheel's own handler, on top of the `BLOCKED_PRODUCT_KINDS` hook.
+- **Rarity** is only a word and a colour from the chance (`RARITIES`), never part of the roll.
+- **Prize kinds:** `"currency"` (through `EconomyAPI.Grant`) is built in; add your own with `PrizeWheelAPI.RegisterPrizeKind`.
+- On a phone the window widens, the rows and buttons grow, and the ring cards drop their icons so their text stays readable.
+
+## 2. Depends on
+
+- `systems/core`: remotes, data, economy (`Grant`).
+- `systems/ui/kit`: `UIStyle`, `UIManager`, `Effects`, `Notice`, `SoundFX`, `Icons`.
+- `monetization/receipts` (spin packs), `monetization/paid-random-items` (`OddsDisclosure`, `PaidRandomItems`).
+
+## 3. Install
+
+| File | Destination |
+| --- | --- |
+| `server/PrizeWheelService.server.lua` | `src/server/` |
+| `client/PrizeWheelUI.client.lua` | `src/client/` |
+| `shared/PrizeWheelConfig.lua` | `src/shared/` |
+| `shared/WheelMath.lua` | `src/shared/` |
+| `tests/WheelMath.spec.lua` | `tests/` |
+
+**DataTemplate:** add `wheelSpins = 0` and `wheelFreeAt = 0` (additive).
+
+**PaidRandomItemsConfig:** add `spins = true` to `BLOCKED_PRODUCT_KINDS`. If your currency can be bought with Robux, a wheel prize paid in it is fine; a spin bought with that currency would itself be a paid random item.
+
+**Config (`PrizeWheelConfig.lua`):**
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `PRIZES` | seven currency rows, 0.5% to 40.5% | `{ key, kind, weight, amount, label, chip, featured?, enabled?, icon? }`. Keys are permanent. Keep the weights summing to 100 so every chance is exact |
+| `SPIN_PRODUCTS` | 1 / 5 / 12 spins, ids `0` | Developer products; `id 0` = not on sale (the button says so) |
+| `FREE_SPIN` | `{ enabled = false, every = 86400 }` | One free spin every `every` seconds, saved |
+| `RARITIES` | Legendary < 1% … Common | Word and colour by chance |
+| `NOTE` | | Printed under the odds (e.g. what a prize pays instead) |
+| `SPIN_SECONDS` / `TURNS` | `4` / `3` | The highlight's run |
+
+**Ids:** create the spin products and paste their ids. **Answer yes to paid random items** in the Creator Dashboard's Maturity & Compliance questionnaire before selling spins.
+
+### `shared.PrizeWheelAPI` (server)
+
+| Function | Purpose |
+| --- | --- |
+| `RegisterPrizeKind(kind, handler(player, prize) -> boolean)` | Grant a new kind of prize (an item, a timed boost). The spin is used either way, so give fallbacks inside the handler |
+| `GetSpins(player)` | Spins held |
+| `DevGiveSpins(player, n)`, `DevRolls(n)` | Studio only: add spins; roll `n` times without granting and tally the keys |
+
+## 4. Remotes
+
+| Remote | Direction | Payload |
+| --- | --- | --- |
+| `WheelAction` | client → server | `"Spin"` or `"FreeSpin"`, nothing else. Anything else, too fast, restricted, or with no spin is ignored |
+| `WheelResult` | server → client | `prizeKey`, after the prize is granted |
+
+Attributes: `WheelSpins`, `WheelFreeAt` (Unix time of the next free spin, only while `FREE_SPIN.enabled`).
+
+## 5. Verify in Studio (MCP)
+
+Give the first spin product a stand-in id (in `.sandbox/` only) and switch the free spin on. Then:
+1. **Receipt:** a temporary Script calls `shared.ReceiptAPI.HandleReceipt({ ProductId = <id>, PlayerId = <you>, PurchaseId = "t1" })` → `PurchaseGranted`, `WheelSpins` + 1. The same receipt again → granted, no second spin. With `PaidRandomRestricted = true` a new receipt → `NotProcessedYet`.
+2. **Odds:** `DevRolls(20000)` lands within a fraction of a percent of the printed chances.
+3. **Spin (real click):** coins rise by the prize, `WheelSpins` − 1, the highlight stops on the card `WheelResult` named, and its row is marked.
+4. **Forged:** fire `WheelAction` with `"spin"`, `5`, `{}`, `"Grant"`, `WheelResult` at the server, and ten `"Spin"` in one frame: spins and currency change only by one real spin.
+5. **Restricted:** `PaidRandomRestricted = true` hides the tile, and `Spin` / `FreeSpin` are ignored.
+6. **Free spin (real clicks):** the first click adds one spin; the second is refused and the button reads `FREE IN 23:59:59`.
+7. Run the specs: `WheelMath.spec` passes. `LayoutCheck.sweep()` at desktop and phone sizes.
+
+**Verified on 2026-12-01** in the hub sandbox (Baseplate, Rojo 34873): all of the above. 20,000 dev rolls gave the 0.5% prize 97 times and the 40.5% prize 8,101 times. A real spin landed on the server's prize (500), and the coins were already in the balance when the run started. LayoutCheck at 1242 x 580 flagged nothing. At 749 x 388 (phone emulator) the only flag was the window's close button (34 px), which comes from `ui/kit` and is the same in every hub window. **Not exercised:** tapping the ring or closing the window mid-run (both end on the same `finish`; neither was clicked), a real Robux purchase, a custom prize kind, a gamepad.
+
+## 6. Origin
+
+Extracted from `dino-evolution` (`src/client/WheelScreen.client.lua`; the wheel parts of `src/server/Purchases.server.lua`; `ProductConfig.PRIZES`, `odds`, `roll`, `rarity`, `wheelSegments`, `wheelStop` / `wheelAt` and their specs; `docs/monetization.md` wheel sections). Changes for the hub:
+- Prizes are currency rows only. Left in the game: its levels, boost, dino and skin kinds, with their fallback coins; `RegisterPrizeKind` is the hook for those.
+- The roll and the odds go through `OddsDisclosure` instead of the game's own weight walk. The highlight maths (`hops`, `slotAfter`, `ease`) replaced `wheelStop` / `wheelAt`.
+- The window is a `UIStyle.window` with the game's three columns. Left in the game: the 3D preview of the top prize and the full-screen blur. Added: the phone re-layout.
+- Spins are sold by the wheel itself through `ReceiptAPI.Register`, with kind `spins`, instead of the game's single receipt handler.
+- Left in the game: the game's coin-counter hold, so the counter here rises as soon as the server grants.

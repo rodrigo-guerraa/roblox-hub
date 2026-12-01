@@ -29,6 +29,11 @@ function UIManager.getOpenPanels()
 	return open
 end
 
+function UIManager.isOpen(name)
+	local panel = panels[name]
+	return panel ~= nil and panel.Visible
+end
+
 local tutorialTargets = {}
 local tutorialTargetRegistered = Instance.new("BindableEvent")
 local tutorialLocked = false

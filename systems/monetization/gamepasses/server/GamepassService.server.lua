@@ -7,167 +7,222 @@ local GamepassConfig = require(ReplicatedStorage:WaitForChild("GamepassConfig"))
 local Remotes = require(ReplicatedStorage:WaitForChild("Remotes"))
 
 local REQUEST_COOLDOWN = 2
+local CHECK = GamepassConfig.CHECK
 
-local ownership = {}
--- monotonic per-UserId join tokens: a load that yielded past a leave/rejoin must not write
-local joinTokens = {}
-local erroredKeys = {}
+-- per player, per pass key: { owned = true | false | nil (not known yet), nextCheck, confirmUntil, checking }
+local passes = {}
 local loaded = {}
+local shownMap = {}
 local lastRequest = {}
+-- Studio only: pretend a pass is owned (true) or not (false)
+local overrides = {}
 
+local studioForce = RunService:IsStudio() and GamepassConfig.FORCE_OWNED_IN_STUDIO == true
 local changed = Instance.new("BindableEvent")
+local ownershipEvent = Remotes.event("GamepassOwnership")
+local requestEvent = Remotes.event("RequestGamepasses")
+
+-- the passes this player owns themselves (bundles not yet expanded)
+local function ownedOwn(player)
+	local own = {}
+	local states = passes[player]
+	local forced = overrides[player] or {}
+	for _, def in ipairs(GamepassConfig.Passes) do
+		if forced[def.key] ~= nil then
+			own[def.key] = forced[def.key]
+		elseif studioForce then
+			own[def.key] = true
+		else
+			local state = states and states[def.key]
+			own[def.key] = state ~= nil and state.owned == true
+		end
+	end
+	return own
+end
 
 local API = {}
 
 API.Changed = changed.Event
 
 function API.HasPass(player, key)
-	local map = ownership[player.UserId]
-	return map ~= nil and map[key] == true
+	return GamepassConfig.Effective(ownedOwn(player))[key] == true
+end
+
+-- whether ownership of this key is settled: Roblox answered, the pass is not on sale, or a bundle
+-- that includes it is owned. An unknown pass counts as not owned; code that sells it should wait.
+function API.Knows(player, key)
+	if studioForce or (overrides[player] and overrides[player][key] ~= nil) or API.HasPass(player, key) then
+		return true
+	end
+	local state = passes[player] and passes[player][key]
+	return state ~= nil and state.owned ~= nil
 end
 
 function API.GetOwnership(player)
-	local map = ownership[player.UserId]
-	return map and table.clone(map) or {}
+	local have = GamepassConfig.Effective(ownedOwn(player))
+	local map = {}
+	for _, def in ipairs(GamepassConfig.Passes) do
+		map[def.key] = have[def.key] == true
+	end
+	return map
 end
 
 function API.IsLoaded(player)
-	return loaded[player.UserId] == true
+	return loaded[player] == true
 end
 
 function API.WaitForOwnership(player, timeout)
 	local deadline = os.clock() + (timeout or 10)
-	while not loaded[player.UserId] and player.Parent == Players and os.clock() < deadline do
+	while not loaded[player] and player.Parent == Players and os.clock() < deadline do
 		task.wait(0.1)
 	end
-	return loaded[player.UserId] == true
+	return loaded[player] == true
+end
+
+-- pushes the attributes and the map, and fires Changed for every key that became owned
+function API.Refresh(player)
+	if not loaded[player] or player.Parent ~= Players then
+		return
+	end
+	local map = API.GetOwnership(player)
+	local before = shownMap[player] or {}
+	shownMap[player] = map
+	for _, def in ipairs(GamepassConfig.Passes) do
+		player:SetAttribute(GamepassConfig.Attribute(def.key), map[def.key])
+	end
+	ownershipEvent:FireClient(player, map)
+	for key, owns in pairs(map) do
+		if owns and not before[key] then
+			changed:Fire(player, key)
+		end
+	end
+end
+
+-- Studio only: `on` true/false pretends the pass is owned or not; nil goes back to Roblox's answer
+function API.SetStudioOverride(player, key, on)
+	if not RunService:IsStudio() or not GamepassConfig.ByKey[key] then
+		return false
+	end
+	overrides[player] = overrides[player] or {}
+	overrides[player][key] = on
+	API.Refresh(player)
+	return API.HasPass(player, key)
 end
 
 shared.GamepassAPI = API
 
-local studioOverride = RunService:IsStudio() and GamepassConfig.FORCE_OWNED_IN_STUDIO == true
-
-local ownershipEvent = Remotes.event("GamepassOwnership")
-local requestEvent = Remotes.event("RequestGamepasses")
-
-local function checkOwnership(player, id)
-	if type(id) ~= "number" or id == 0 then
-		return false, true
-	end
-	local ok, owns = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, id)
-	if not ok then
-		warn("GamepassService: ownership check failed for", player.Name, id)
-		return false, false
-	end
-	return owns == true, true
-end
-
-local function push(player)
-	local map = ownership[player.UserId]
-	if not map then
+-- one lookup; an answer is kept, a failure leaves the pass "not known yet"
+local function check(player, def, state)
+	if state.checking then
 		return
 	end
-	for _, def in ipairs(GamepassConfig.Passes) do
-		player:SetAttribute(GamepassConfig.Attribute(def.key), map[def.key] == true)
+	state.checking = true
+	local ok, owns = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, def.id)
+	state.checking = false
+	if player.Parent ~= Players or passes[player] == nil then
+		return
 	end
-	ownershipEvent:FireClient(player, map)
-end
-
-local function loadOwnership(player, token)
-	local map, errs = {}, {}
-	for _, def in ipairs(GamepassConfig.Passes) do
-		if studioOverride then
-			map[def.key] = true
-		else
-			local owns, ok = checkOwnership(player, def.id)
-			map[def.key] = owns
-			if not ok then
-				errs[def.key] = true
-			end
+	local now = os.clock()
+	if ok and type(owns) == "boolean" then
+		-- "no" straight after a purchase can be Roblox's cache: it is asked again until confirmUntil
+		if owns or now >= state.confirmUntil then
+			state.owned = owns
 		end
-	end
-	if player.Parent ~= Players or joinTokens[player.UserId] ~= token then
-		return false
-	end
-	local existing = ownership[player.UserId]
-	if existing then
-		-- OR-merge: a purchase that landed mid-load must not be downgraded by a stale false
-		for key, owns in pairs(map) do
-			existing[key] = existing[key] == true or owns
-		end
+		state.nextCheck = now + (owns and math.huge or CHECK.confirmEvery)
 	else
-		ownership[player.UserId] = map
+		warn("GamepassService: ownership check failed for", player.Name, def.key)
+		state.nextCheck = now + CHECK.retry
 	end
-	erroredKeys[player.UserId] = next(errs) and errs or nil
-	return true
+	API.Refresh(player)
 end
 
 local function onPlayerAdded(player)
-	local token = (joinTokens[player.UserId] or 0) + 1
-	joinTokens[player.UserId] = token
-	if loadOwnership(player, token) then
-		loaded[player.UserId] = true
-		push(player)
+	local states = {}
+	passes[player] = states
+	local pending = 0
+	for _, def in ipairs(GamepassConfig.Passes) do
+		-- a pass not on sale is known: nobody owns it
+		local state = { owned = nil, nextCheck = 0, confirmUntil = 0, checking = false }
+		if def.id == 0 then
+			state.owned = false
+		end
+		states[def.key] = state
+		if def.id ~= 0 and not studioForce then
+			pending += 1
+			task.spawn(function()
+				for attempt = 1, CHECK.attempts do
+					check(player, def, state)
+					if attempt == 1 then
+						pending -= 1
+					end
+					if state.owned ~= nil or player.Parent ~= Players then
+						return
+					end
+					task.wait(2 * attempt)
+				end
+			end)
+		end
+	end
+	while pending > 0 and player.Parent == Players do
+		task.wait()
+	end
+	if player.Parent == Players and passes[player] == states then
+		loaded[player] = true
+		API.Refresh(player)
 		changed:Fire(player, nil)
 	end
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)
 Players.PlayerRemoving:Connect(function(player)
-	ownership[player.UserId] = nil
-	erroredKeys[player.UserId] = nil
-	loaded[player.UserId] = nil
-	lastRequest[player.UserId] = nil
+	passes[player] = nil
+	loaded[player] = nil
+	shownMap[player] = nil
+	lastRequest[player] = nil
+	overrides[player] = nil
 end)
 for _, player in ipairs(Players:GetPlayers()) do
 	task.spawn(onPlayerAdded, player)
 end
 
+-- the client asks for the map again; any pass not known yet is looked up on the next tick
 requestEvent.OnServerEvent:Connect(function(player)
 	local now = os.clock()
-	if lastRequest[player.UserId] and now - lastRequest[player.UserId] < REQUEST_COOLDOWN then
+	if lastRequest[player] and now - lastRequest[player] < REQUEST_COOLDOWN then
 		return
 	end
-	lastRequest[player.UserId] = now
-	local map = ownership[player.UserId]
-	local errs = erroredKeys[player.UserId]
-	if map and errs then
-		for key in pairs(errs) do
-			local def = GamepassConfig.ByKey[key]
-			local owns, ok = checkOwnership(player, def and def.id)
-			if ok then
-				map[key] = map[key] == true or owns
-				errs[key] = nil
-			end
-		end
-		if not next(errs) then
-			erroredKeys[player.UserId] = nil
+	lastRequest[player] = now
+	for _, state in pairs(passes[player] or {}) do
+		if state.owned == nil then
+			state.nextCheck = 0
 		end
 	end
-	push(player)
+	API.Refresh(player)
 end)
 
-MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, gamePassId, wasPurchased)
-	if not wasPurchased or gamePassId == 0 then
+-- A client can raise this signal itself, so it grants nothing: it only starts a fresh lookup, and
+-- the pass follows from Roblox's answer alone.
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
+	local def = GamepassConfig.ById(passId)
+	local state = def and passes[player] and passes[player][def.key]
+	if not state or purchased ~= true or state.owned == true then
 		return
 	end
-	local key
-	for _, def in ipairs(GamepassConfig.Passes) do
-		if def.id == gamePassId then
-			key = def.key
-			break
+	state.confirmUntil = os.clock() + CHECK.confirm
+	task.spawn(check, player, def, state)
+end)
+
+-- unknown passes are asked again every CHECK.retry seconds; a fresh purchase every confirmEvery
+while true do
+	task.wait(1)
+	local now = os.clock()
+	for player, states in pairs(passes) do
+		for key, state in pairs(states) do
+			local def = GamepassConfig.ByKey[key]
+			local waiting = state.owned == nil or now < state.confirmUntil
+			if def and def.id ~= 0 and state.owned ~= true and waiting and now >= state.nextCheck then
+				task.spawn(check, player, def, state)
+			end
 		end
 	end
-	if not key then
-		return
-	end
-	-- the join-time load may still be in flight: store now, loadOwnership merges instead of replacing
-	local map = ownership[player.UserId]
-	if not map then
-		map = {}
-		ownership[player.UserId] = map
-	end
-	map[key] = true
-	push(player)
-	changed:Fire(player, key)
-end)
+end

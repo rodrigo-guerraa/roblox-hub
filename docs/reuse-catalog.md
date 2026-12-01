@@ -2,7 +2,7 @@
 
 Everything in the hub that a new game can take, and what it costs to take it. Each system's README has exact install steps; `systems/CONVENTIONS.md` is the contract they share.
 
-**Status legend:** 🧪 run in Studio as a generic system: the template with every system installed, all specs passing (84) and the behaviour exercised in a playtest through the Studio MCP, including forged remotes and fake receipts · ✅ also proven in the reference game (a shipped Roblox simulator) · 🔁 extracted and made generic, builds and lints clean, but the part noted has not been exercised in Studio yet.
+**Status legend:** 🧪 run in Studio as a generic system: the template with every system installed, all specs passing (155) and the behaviour exercised in a playtest through the Studio MCP, including forged remotes and fake receipts · ✅ also proven in the reference game (a shipped Roblox simulator) · 🔁 extracted and made generic, builds and lints clean, but the part noted has not been exercised in Studio yet.
 
 ## Systems (`systems/`)
 
@@ -23,7 +23,9 @@ Everything in the hub that a new game can take, and what it costs to take it. Ea
 | System | What you get | Saved fields | Status |
 | --- | --- | --- | --- |
 | `monetization/receipts` | The single `ProcessReceipt`, PurchaseId dedupe in the save, `ReceiptAPI.Register(productId, handler)`, income-scaled currency packs from config | — | 🧪 ✅ |
-| `monetization/gamepasses` | Live ownership (join + purchase), Studio force-own switch, `Pass_<KEY>` attributes, `PassPrompt.Offer` for in-world pitches | — | 🧪 join · 🔁 live purchase (needs a published game) |
+| `monetization/gamepasses` | Ownership looked up on join, "not known yet" retried (never counted as owned), the purchase signal only starts a fresh lookup, bundle passes (`includes`), `Knows` for code that sells, Studio force-own and per-pass override, `Pass_<KEY>` attributes, `PassPrompt.Offer` | — | 🧪 join, forged purchase signal, bundle · 🔁 a failed lookup's retry, live purchase (needs a published game) |
+| `monetization/offer-prompts` | Roblox's purchase prompt at moments the game reports (`OffersAPI.Moment`): every Nth time, bursts, none in the first minutes, a gap, a cap per visit, never in a fight, held, dead, before the policy answer, over a window or for something owned; `OfferRules` + spec | — | 🧪 ✅ every limit and the notice in Studio · 🔁 a real prompt (needs real ids) |
+| `monetization/prize-wheel` | Server rolls and grants before the window's highlight runs; odds printed from the roll's own `OddsDisclosure` table (spec: sums to 100, exact); free and paid spins; restricted players see nothing and are refused; rarity from the chance; desktop and phone layouts; `RegisterPrizeKind` | `wheelSpins`, `wheelFreeAt` | 🧪 ✅ fake receipts, forged remotes, real spins and free spin, odds over 20,000 rolls, both screen sizes · 🔁 a real Robux purchase |
 | `monetization/paid-random-items` | Policy lookup (`PaidRandomRestricted`), blocking hooks for receipts/passes, `OddsDisclosure` (exact odds that match the roll) + specs | — | 🧪 ✅ |
 | `monetization/offline-earnings` | Offline pool at a reduced rate with a cap, booster pass, welcome-back popup, exploit-proof doubling ladder (example prices 9/19/39/79/159 R$) | `offlinePool`, `offlineDoubles` | 🧪 ✅ |
 
@@ -34,6 +36,9 @@ Everything in the hub that a new game can take, and what it costs to take it. Ea
 | `liveops/playtime-gifts` | Gift every 10 min online, stops at ready (no stacking), grows within a session, Gift tile + window | `giftProgress` | 🧪 ✅ |
 | `liveops/group-rewards` | Group members' income bonus, one-time join reward (in-game join prompt), group card, `GroupPad`-tagged world pads | `groupJoinClaimed` | 🧪 join reward · 🔁 10-minute income |
 | `liveops/badges` | Badge engine: definitions judged from the save, award loop with retry (`AwardBadgeAsync`), ids 0 = off | `badgesAwarded` | 🧪 engine · 🔁 awarding (needs real badge ids) |
+| `liveops/onboarding` | First-steps chain: one objective at a time in a top strip with a beam/arrow or pulsing tile, skip-ahead, two-press SKIP, returning saves skipped, Roblox onboarding-funnel logging (fixed step numbers), `OnboardingAPI.Track` / `Active` / `OnClose`; `OnboardingChain` + spec | `onboarding` | 🧪 ✅ whole chain out of order, forged remotes, skip, phone strip · 🔁 the world pointer (no targets in the sandbox), the funnel dashboard |
+| `liveops/quests` | Quick (three a visit, replaced after they pay) and Hourly (three from the hour number, same on every server, saved) quests counted from `QuestAPI.Track` and time alive, paid through `EconomyAPI.Grant`; right-edge panel; `QuestRules` + spec | `quests` | 🧪 ✅ tracking, kinds, junk, payout once, both tabs, both screen sizes · 🔁 replacement after 20 s, hour change, save across a rejoin |
+| `liveops/daily-reward` | UTC-day streak (grows each day in a row, resets after a missed day), DAILY tile and week window, auto-open once a visit; `DailyStreak` + spec | `dailyReward` | 🧪 ✅ claim by click, forged claims, next and missed day (`DevShiftDays`), both screen sizes · 🔁 a real midnight, save across a rejoin |
 | `liveops/social-prompts` | Invite tile (no rewards), favorite prompt once at a moment the game chooses | `favoritePromptShown` | 🧪 invite tile · 🔁 favorite prompt |
 
 ### world
@@ -41,9 +46,9 @@ Everything in the hub that a new game can take, and what it costs to take it. Ea
 | --- | --- | --- | --- |
 | `world/pickups` | Spatial-grid world pickups (`PickupGrid` with swept `nearSegment`), 9-byte binary snapshot/diff replication, per-Heartbeat swept collection with rate limit, pooled `BulkMoveTo` client renderer with Minecraft-style magnet pull | — | 🔁 builds, lints and specs written; `.sandbox` Studio playtest pending (origin logic verified in `dino-evolution`) |
 
-**Typical simulator install order:** core (remotes → format → data → economy) → ui/kit → monetization (receipts → gamepasses → paid-random-items → offline-earnings) → liveops.
+**Typical simulator install order:** core (remotes → format → data → economy) → ui/kit → monetization (receipts → gamepasses → paid-random-items → offline-earnings → offer-prompts → prize-wheel) → liveops (onboarding first, so quests and prompts wait for it).
 
-**Not in the hub (game-specific in the reference game, rebuild per game):** the core loop (dig/hatch/plates/rebirth), map builder, quests, cosmetics shop, money boost ×N, clone, Hatch Now / Free Hatch products, tutorial, shopkeeper dialogue. Patterns from them live in `skills/roblox-lessons`.
+**Not in the hub (game-specific in the reference game, rebuild per game):** the core loop (dig/hatch/plates/rebirth, the dino loop), map builders, cosmetics shop, money boost ×N, clone, Hatch Now / Free Hatch / Evolve Now products, the quest panel's Tracking tab, onboarding's shelter and starter meal, shopkeeper dialogue. Patterns from them live in `skills/roblox-lessons`.
 
 ## Skills (`skills/`, installed user-wide by `scripts/sync-skills.ps1`)
 
@@ -59,7 +64,7 @@ Everything in the hub that a new game can take, and what it costs to take it. Ea
 Vendored skills live in `skills/vendored/` (index: [`skills/vendored/README.md`](../skills/vendored/README.md)). Every one has `SOURCE.md` (pinned commit, license, local changes) and says `roblox-lessons` wins on conflicts.
 
 ## Template (`template/`)
-Empty game with pinned tools (Rojo 7.7.1, Wally, Selene 0.32, StyLua 2.6, luau-lsp 1.70.1, Lune 0.11), lint/format/type-check configs, TestEZ runner, starter `CLAUDE.md`. 🧪 builds, lints and format-checks in CI; run in Studio with every system installed.
+Empty game with pinned tools (Rojo 7.7.1, Wally, Selene 0.32, StyLua 2.6, luau-lsp 1.70.1, Lune 0.11), lint/format/type-check configs, TestEZ runner, starter `CLAUDE.md`, and `tools/LayoutCheck.lua`: a Studio-only audit of every screen at the current size (text under 11 px, clipped text, targets under 44 px, off screen, under the thumbstick, jump button, player list or top-bar buttons, overlaps), `run` / `sweep` (HUD, then every `UIStyle.window`) / `watch` across emulator sizes. 🧪 swept at 1242 x 580 and on the phone emulator in the sandbox. 🧪 builds, lints and format-checks in CI; run in Studio with every system installed.
 
 ## Docs
 - `onboarding.md` — starting a game; who does what.

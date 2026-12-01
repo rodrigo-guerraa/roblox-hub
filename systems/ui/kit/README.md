@@ -107,7 +107,7 @@ All builders take `(parent, props)` and return the instance. **Common props** (e
 - `hudButton({ label, icon, color?, order?, dock? })` → `button, slot`. `icon` is an `rbxassetid://` image (or a text glyph). `dock = "travel"` puts a round tile in the bottom-right row, else the 2-wide menu grid. Tiles covered by an open UIManager panel hide themselves.
 - `UIStyle.LeftDock`, `UIStyle.TravelDock` → the dock frames (in `PlayerGui.HudDock`).
 
-**UIManager** (`ReplicatedStorage.UIManager`): `register(name, frame)` (opening one closes the others), `open/close/toggle(name)`, `getOpenPanels()`, `panelsChanged`, `setTutorialLock(locked, allowList?)`, `canOpen(name)`, `registerTutorialTarget(key, instance)`, `getTutorialTarget(key)`, `tutorialTargetRegistered`.
+**UIManager** (`ReplicatedStorage.UIManager`): `register(name, frame)` (opening one closes the others), `open/close/toggle(name)`, `isOpen(name)`, `getOpenPanels()`, `panelsChanged`, `setTutorialLock(locked, allowList?)`, `canOpen(name)`, `registerTutorialTarget(key, instance)`, `getTutorialTarget(key)`, `tutorialTargetRegistered`.
 
 **Notice**: `Notice.Show(text)` — pill toast at 72% height, `DisplayOrder` 6 (above windows).
 

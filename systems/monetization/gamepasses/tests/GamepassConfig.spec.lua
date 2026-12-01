@@ -34,4 +34,50 @@ return function()
 	it("builds the Player attribute name from the key", function()
 		expect(GamepassConfig.Attribute("VIP")).to.equal(GamepassConfig.ATTRIBUTE_PREFIX .. "VIP")
 	end)
+
+	it("only bundles keys that exist, never itself", function()
+		for _, def in ipairs(GamepassConfig.Passes) do
+			for _, key in ipairs(def.includes or {}) do
+				expect(GamepassConfig.ByKey[key]).never.to.equal(nil)
+				expect(key).never.to.equal(def.key)
+			end
+		end
+	end)
+
+	describe("Effective", function()
+		local PASSES = {
+			{ key = "A", id = 11 },
+			{ key = "B", id = 12 },
+			{ key = "PACK", id = 13, includes = { "A", "B" } },
+		}
+
+		it("gives what is owned and nothing else", function()
+			local have = GamepassConfig.Effective({ A = true, B = false }, PASSES)
+			expect(have.A).to.equal(true)
+			expect(have.B).to.equal(nil)
+			expect(have.PACK).to.equal(nil)
+		end)
+
+		it("counts a bundle as each pass it includes, once", function()
+			local have = GamepassConfig.Effective({ PACK = true, A = true }, PASSES)
+			expect(have.PACK).to.equal(true)
+			expect(have.A).to.equal(true)
+			expect(have.B).to.equal(true)
+		end)
+
+		it("never counts an unknown answer as owned", function()
+			local have = GamepassConfig.Effective({ A = "yes", B = 1 }, PASSES)
+			expect(next(have)).to.equal(nil)
+		end)
+	end)
+
+	it("finds a pass by id, never by 0", function()
+		expect(GamepassConfig.ById(0)).to.equal(nil)
+		expect(GamepassConfig.ById("1")).to.equal(nil)
+		for _, def in ipairs(GamepassConfig.Passes) do
+			if def.id ~= 0 then
+				expect(GamepassConfig.ById(def.id)).to.equal(def)
+			end
+		end
+	end)
 end
