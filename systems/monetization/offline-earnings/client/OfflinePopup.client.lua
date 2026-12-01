@@ -5,7 +5,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local OfflineConfig = require(ReplicatedStorage:WaitForChild("OfflineConfig"))
 local OfflineMath = require(ReplicatedStorage:WaitForChild("OfflineMath"))
 local NumberFormat = require(ReplicatedStorage:WaitForChild("NumberFormat"))
-local Icons = require(ReplicatedStorage:WaitForChild("Icons"))
 local Remotes = require(ReplicatedStorage:WaitForChild("Remotes"))
 local UIStyle = require(script.Parent:WaitForChild("UIStyle"))
 local Effects = require(script.Parent:WaitForChild("Effects"))
@@ -69,50 +68,21 @@ local function render()
 	local frame = UIStyle.panel(gui, {
 		name = "OfflinePopup",
 		color = Theme.panel,
-		corner = 0.08,
 		outlineWidth = 4,
+		checker = true,
 		z = 5,
 		anchor = Vector2.new(0.5, 0.5),
-		position = UDim2.fromScale(0.5, UIStyle.isPhone() and 0.58 or 0.54),
-		size = UIStyle.isPhone() and UDim2.fromScale(0.8, 0.62) or UDim2.fromScale(0.6, 0.42),
+		position = UDim2.fromScale(0.5, UIStyle.isPhone() and 0.55 or 0.52),
+		size = UIStyle.isPhone() and UDim2.fromScale(0.8, 0.7) or UDim2.fromScale(0.6, 0.44),
 		aspect = passKey and 1.35 or 1.65,
 	})
 	popup = frame
 
-	local ribbon = UIStyle.panel(frame, {
-		name = "Ribbon",
-		color = Colors.gold,
-		corner = 0.5,
-		outlineWidth = 4,
-		gloss = true,
-		z = 3,
-		anchor = Vector2.new(0.5, 0.5),
-		position = UDim2.fromScale(0.5, 0),
-		size = UDim2.fromScale(0.66, 0.17),
-	})
-	UIStyle.text(ribbon, {
-		name = "Title",
-		text = OfflineConfig.TITLE,
-		font = UIStyle.Fonts.title,
-		color = Theme.white,
-		outline = 3,
-		z = 4,
-		anchor = Vector2.new(0.5, 0.5),
-		position = UDim2.fromScale(0.57, 0.54),
-		size = UDim2.fromScale(0.7, 0.78),
-		max = 48,
-	})
-	UIStyle.image(ribbon, {
-		name = "Coin",
-		image = Icons.CoinStack or Icons.Coin or "",
-		z = 5,
-		anchor = Vector2.new(0.5, 0.5),
-		position = UDim2.fromScale(0.08, 0.42),
-		size = UDim2.fromScale(0.5, 1.9),
-	})
+	-- the template's title bar; no X: the popup goes away when the earnings are collected
+	UIStyle.headed(frame, { title = OfflineConfig.TITLE, color = UIStyle.TitleColors.Offline, share = 0.13 })
 
-	local rows = passKey and { lead = 0.14, amount = 0.25, amountH = 0.19, buttons = 0.5, buttonsH = 0.21 }
-		or { lead = 0.16, amount = 0.29, amountH = 0.22, buttons = 0.6, buttonsH = 0.27 }
+	local rows = passKey and { lead = 0.18, amount = 0.28, amountH = 0.18, buttons = 0.51, buttonsH = 0.2 }
+		or { lead = 0.2, amount = 0.32, amountH = 0.22, buttons = 0.62, buttonsH = 0.25 }
 
 	local doubles = info.doubles or 0
 	local suffix = info.capped and " (max)" or ""
@@ -122,6 +92,7 @@ local function render()
 	UIStyle.text(frame, {
 		name = "Lead",
 		text = OfflineConfig.LEAD,
+		font = UIStyle.Fonts.title,
 		color = Theme.ink,
 		anchor = Vector2.new(0.5, 0),
 		position = UDim2.fromScale(0.5, rows.lead),
@@ -145,7 +116,6 @@ local function render()
 			name = name,
 			text = text,
 			color = color,
-			font = UIStyle.Fonts.title,
 			max = 34,
 			anchor = Vector2.new(0.5, 0),
 			position = UDim2.fromScale(x, rows.buttons),
@@ -168,7 +138,8 @@ local function render()
 		end)
 	end)
 	if step then
-		local label = string.format("%s\nR$ %d", doubles == 0 and "COLLECT 2X" or "DOUBLE AGAIN", step.price)
+		local label =
+			string.format("%s\n%s %d", doubles == 0 and "COLLECT 2X" or "DOUBLE AGAIN", UIStyle.ROBUX, step.price)
 		button("DoubleButton", label, Colors.blue, 0.73).Activated:Connect(function()
 			if PaidRandomItems and PaidRandomItems.IsProductBlocked(player, step.id, OfflineConfig.PRODUCT_KIND) then
 				Notice.Show(PaidRandomItems.MESSAGE)

@@ -2,7 +2,7 @@
 
 ## 1. What it does
 
-**Player-facing:** coming back after a while shows a WELCOME BACK! popup with what they earned while away (a share of their income, up to a cap). COLLECT pays it out with flying coins. COLLECT 2X (R$) doubles the pending amount, then DOUBLE AGAIN at the next, higher price, up to ×32. Players without the Offline Booster pass see what it would do for them ("earn 2x while you're away!").
+**Player-facing:** coming back after a while shows a WELCOME BACK! popup (white checker panel with the template's purple title bar) with what they earned while away (a share of their income, up to a cap). COLLECT pays it out with flying coins. COLLECT 2X (R$) doubles the pending amount, then DOUBLE AGAIN at the next, higher price, up to ×32. Players without the Offline Booster pass see what it would do for them ("earn 2x while you're away!").
 
 **Technical:** on join, `OfflineEarningsService` reads `lastSeen` (kept by core), computes `OfflineMath.Earnings(income, secondsAway, rate, cap)` with `EconomyAPI.GetIncome`, adds it to the saved `offlinePool` and pushes it to the client. `CollectOffline` grants the pool via `EconomyAPI.Grant(player, pool, "offline")` and resets the pool and the ladder.
 
@@ -63,3 +63,5 @@
 ## 6. Origin
 
 Extracted from the reference game: the offline block of `src/server/PlateService.server.lua` (join computation, `CollectOffline`), `grantOfflineDouble` in `MonetizationService.server.lua`, `EconomyMath.OfflineEarnings`, the offline helpers in `DataService.server.lua`, and the welcome-back popup in `src/client/MonetizationUI.client.lua`. Changed: CPS → `EconomyAPI.GetIncome`; the `offlineCap` rebirth upgrade became `SetCapMultiplier`; data helpers became direct field access on the profile; the `nil` payload became `{ amount = 0, collected }`; added `MIN_AWAY_SECONDS`, `RequestOffline`, a collect-button debounce, and the product registration through `ReceiptAPI`; the popup lives in its own ScreenGui instead of the shop window's.
+
+**Template look (2026-12-01):** the gold ribbon became the kit's title bar and the panel got the checker; the doubling buttons show the Robux glyph. **Not seen in Studio in this pass** (it needs earnings from an earlier visit); the README image `docs/images/ui-kit-offline.jpg` still shows the old look.

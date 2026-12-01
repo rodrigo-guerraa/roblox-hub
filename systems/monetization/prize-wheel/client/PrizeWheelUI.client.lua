@@ -1,16 +1,19 @@
--- The prize wheel window: the odds list, a ring of prize cards round the top prize, SPIN, and the
--- spin packs. It only shows what the server decides: SPIN asks, the server rolls and grants, then
--- names the prize, and only then does the highlight run round the ring to it. Tapping the ring or
--- closing the window ends the run at once on the same prize.
+-- The prize wheel, full screen as in the template: "Spins Left" on top, a wheel of colour wedges under a
+-- pointer, SPIN and CLOSE under it, the spin packs stacked on the right and the odds on the left. It only
+-- shows what the server decides: SPIN asks, the server rolls and grants, then names the prize, and only then
+-- does the wheel turn to it. Tapping the wheel or closing ends the turn at once on the same prize.
+local GuiService = game:GetService("GuiService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage:WaitForChild("PrizeWheelConfig"))
 local WheelMath = require(ReplicatedStorage:WaitForChild("WheelMath"))
 local PaidRandomItems = require(ReplicatedStorage:WaitForChild("PaidRandomItems"))
 local Remotes = require(ReplicatedStorage:WaitForChild("Remotes"))
+local UIManager = require(ReplicatedStorage:WaitForChild("UIManager"))
 local Icons = require(ReplicatedStorage:WaitForChild("Icons"))
 local UIStyle = require(script.Parent:WaitForChild("UIStyle"))
 local Effects = require(script.Parent:WaitForChild("Effects"))
@@ -18,12 +21,24 @@ local Notice = require(script.Parent:WaitForChild("Notice"))
 local SoundFX = require(script.Parent:WaitForChild("SoundFX"))
 
 local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
 local Colors, Theme = UIStyle.Colors, UIStyle.Theme
 local actionRemote = Remotes.event(Config.REMOTE_ACTION)
 local resultRemote = Remotes.event(Config.REMOTE_RESULT)
 
 local ANSWER_SECONDS = 3
-local LIT = Color3.fromRGB(255, 214, 64)
+-- the template's rainbow, one colour a wedge in turn
+local WEDGE_COLORS = {
+	Color3.fromRGB(240, 32, 40),
+	Color3.fromRGB(200, 40, 230),
+	Color3.fromRGB(56, 72, 236),
+	Color3.fromRGB(32, 210, 236),
+	Color3.fromRGB(64, 210, 40),
+	Color3.fromRGB(255, 224, 24),
+	Color3.fromRGB(255, 142, 24),
+}
+-- each wedge is filled by thin bars fanned from the centre; this many degrees apart
+local BAR_DEGREES = 2
 
 local odds = WheelMath.odds()
 local chance = {}
@@ -31,12 +46,7 @@ for _, entry in odds do
 	chance[entry.prize] = entry.percent
 end
 local top = WheelMath.top()
-local ringPrizes = {}
-for _, prize in WheelMath.segments() do
-	if prize ~= top then
-		table.insert(ringPrizes, prize)
-	end
-end
+local segments = WheelMath.segments()
 
 local function iconOf(prize)
 	if prize.icon then
@@ -49,16 +59,15 @@ local function iconOf(prize)
 	return if prize == top then Icons.CashBag elseif amount >= 1000 then Icons.CoinStack else Icons.Coin
 end
 
-local tile, slot =
-	UIStyle.hudButton({ label = "Wheel", icon = Icons.Star, color = Colors.pink, order = Config.HUD_ORDER })
+local tile, slot = UIStyle.hudButton({ label = "Wheel", icon = Icons.Star, order = Config.HUD_ORDER, tooltip = "Spin" })
 local badge = UIStyle.panel(tile, {
 	name = "Badge",
 	anchor = Vector2.new(0.5, 0.5),
-	position = UDim2.fromScale(0.86, 0.18),
+	position = UDim2.fromScale(0.86, 0.14),
 	size = UDim2.fromScale(0.4, 0.4),
-	color = Colors.gold,
+	color = Colors.red,
 	corner = 0.5,
-	outlineWidth = 2,
+	outlineWidth = 2.2,
 	aspect = 1,
 	z = 4,
 	visible = false,
@@ -68,197 +77,143 @@ local badgeText = UIStyle.text(
 	{ name = "Count", text = "0", font = UIStyle.Fonts.title, color = Theme.white, outline = 2, z = 5 }
 )
 
-local win = UIStyle.window({
-	name = "PrizeWheelUI",
-	key = Config.WINDOW_KEY,
-	title = "PRIZE WHEEL",
-	color = Colors.pink,
-	icon = Icons.Star,
-	aspect = 1.8,
-})
-local body = win.body
+-- the screen: a dim backdrop over everything, registered like any window
+local gui = UIStyle.screen("PrizeWheelUI", 5)
+local overlay = Instance.new("Frame")
+overlay.Name = "Overlay"
+overlay.Size = UDim2.fromScale(1, 1)
+overlay.BackgroundColor3 = Theme.dim
+overlay.BackgroundTransparency = 0.45
+overlay.Active = true
+overlay.Visible = false
+overlay.Parent = gui
 
--- left: every prize with its exact chance, rarest first
-local left =
-	UIStyle.card(body, { name = "Odds", position = UDim2.fromScale(0, 0.02), size = UDim2.fromScale(0.27, 0.84) })
-UIStyle.text(left, {
-	name = "Heading",
-	text = "ODDS",
+local spinsTitle = UIStyle.text(overlay, {
+	name = "SpinsLeft",
+	text = "Spins Left: 0",
 	font = UIStyle.Fonts.title,
-	color = Theme.ink,
+	color = Theme.white,
+	outline = 3,
 	wrap = false,
-	position = UDim2.fromScale(0.06, 0.02),
-	size = UDim2.fromScale(0.88, 0.1),
-	max = 28,
-})
-local list = UIStyle.scroll(
-	left,
-	{ name = "List", position = UDim2.fromScale(0.04, 0.13), size = UDim2.fromScale(0.92, 0.85), gap = 4 }
-)
-UIStyle.text(body, {
-	name = "Note",
-	text = Config.NOTE,
-	color = Theme.inkSoft,
-	alignX = Enum.TextXAlignment.Left,
-	position = UDim2.fromScale(0, 0.88),
-	size = UDim2.fromScale(0.27, 0.12),
-	max = 14,
+	anchor = Vector2.new(0.5, 1),
+	max = 56,
 })
 
-local rows = {}
-for index, entry in odds do
-	local prize, tier = entry.prize, WheelMath.rarity(entry.percent)
-	local row = UIStyle.panel(list, {
-		name = prize.key,
-		size = UDim2.fromScale(1, 0),
-		order = index,
-		aspect = 4,
-		color = Theme.well,
-		corner = 0.2,
-		outlineWidth = 0,
-	})
-	UIStyle.panel(row, {
-		name = "Stripe",
-		size = UDim2.fromScale(0.035, 0.8),
-		anchor = Vector2.new(0, 0.5),
-		position = UDim2.fromScale(0.02, 0.5),
-		color = tier.color,
-		corner = 0.5,
-		outlineWidth = 0,
-	})
-	UIStyle.image(row, {
-		name = "Icon",
-		image = iconOf(prize),
-		anchor = Vector2.new(0, 0.5),
-		position = UDim2.fromScale(0.08, 0.5),
-		size = UDim2.fromScale(0.16, 0.8),
-	})
-	UIStyle.text(row, {
-		name = "Prize",
-		text = prize.label,
-		font = UIStyle.Fonts.title,
-		alignX = Enum.TextXAlignment.Left,
-		wrap = false,
-		position = UDim2.fromScale(0.27, 0.08),
-		size = UDim2.fromScale(0.48, 0.5),
-		max = 18,
-	})
-	UIStyle.text(row, {
-		name = "Rarity",
-		text = tier.name,
-		color = tier.color,
-		alignX = Enum.TextXAlignment.Left,
-		wrap = false,
-		outline = 1,
-		position = UDim2.fromScale(0.27, 0.56),
-		size = UDim2.fromScale(0.48, 0.36),
-		max = 14,
-	})
-	UIStyle.text(row, {
-		name = "Chance",
-		text = WheelMath.formatPercent(entry.percent),
-		font = UIStyle.Fonts.title,
-		alignX = Enum.TextXAlignment.Right,
-		wrap = false,
-		position = UDim2.fromScale(0.74, 0.2),
-		size = UDim2.fromScale(0.23, 0.6),
-		max = 18,
-	})
-	rows[prize] = row
-end
+-- the wheel: a black-outlined disc of wedges that turns, with the pointer fixed over its top
+local wheel = Instance.new("Frame")
+wheel.Name = "Wheel"
+wheel.AnchorPoint = Vector2.new(0.5, 0.5)
+wheel.BackgroundTransparency = 1
+wheel.Parent = overlay
 
--- middle: the ring of prize cards round the top prize, SPIN under it
-local ring = Instance.new("Frame")
-ring.Name = "Ring"
-ring.BackgroundTransparency = 1
-ring.AnchorPoint = Vector2.new(0.5, 0)
-ring.Position = UDim2.fromScale(0.5, 0)
-ring.Size = UDim2.fromScale(0.42, 0.76)
-ring.Parent = body
-UIStyle.aspect(ring, 1)
+local disc = Instance.new("Frame")
+disc.Name = "Disc"
+disc.AnchorPoint = Vector2.new(0.5, 0.5)
+disc.Position = UDim2.fromScale(0.5, 0.5)
+disc.Size = UDim2.fromScale(1, 1)
+disc.BackgroundColor3 = Theme.white
+disc.Parent = wheel
+UIStyle.corner(disc, 0.5)
 
-local slots = {}
-local function prizeCard(prize, props)
-	local tier = WheelMath.rarity(chance[prize])
-	local card = UIStyle.panel(ring, {
-		name = prize.key,
-		anchor = Vector2.new(0.5, 0.5),
-		position = props.position,
-		size = props.size,
-		color = Theme.card:Lerp(tier.color, 0.22),
-		corner = props.corner or 0.16,
-		outlineWidth = props.outline or 2.5,
-		outlineColor = tier.color,
-		gloss = true,
-		z = props.z or 2,
-	})
-	local scale = Instance.new("UIScale")
-	scale.Name = "LitScale"
-	scale.Parent = card
-	UIStyle.image(card, {
+local count = math.max(#segments, 1)
+local step = 360 / count
+for index, prize in segments do
+	local color = WEDGE_COLORS[(index - 1) % #WEDGE_COLORS + 1]
+	if index == count and count > 1 and (index - 1) % #WEDGE_COLORS == 0 then
+		-- the last wedge never matches the first one it touches
+		color = WEDGE_COLORS[2]
+	end
+	local wedge = Instance.new("Frame")
+	wedge.Name = prize.key
+	wedge.BackgroundTransparency = 1
+	wedge.Size = UDim2.fromScale(1, 1)
+	wedge.Parent = disc
+	local bars = math.max(2, math.ceil(step / BAR_DEGREES))
+	for bar = 0, bars - 1 do
+		-- a bar twice the radius long, turned round the centre; only its outer half is coloured
+		local spoke = Instance.new("Frame")
+		spoke.Name = "Spoke"
+		spoke.AnchorPoint = Vector2.new(0.5, 0.5)
+		spoke.Position = UDim2.fromScale(0.5, 0.5)
+		spoke.Size = UDim2.fromScale(math.rad(step / bars) * 0.5 + 0.012, 1)
+		spoke.BackgroundTransparency = 1
+		spoke.Rotation = (index - 1) * step + (bar + 0.5) * step / bars
+		spoke.Parent = wedge
+		local fill = Instance.new("Frame")
+		fill.Name = "Fill"
+		fill.Size = UDim2.fromScale(1, 0.5)
+		fill.BackgroundColor3 = color
+		fill.BorderSizePixel = 0
+		fill.Parent = spoke
+	end
+	-- the prize along the middle of its wedge: icon outside, amount inside, reading outwards
+	local label = Instance.new("Frame")
+	label.Name = "Label"
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.Position = UDim2.fromScale(0.5, 0.5)
+	label.Size = UDim2.fromScale(0.26, 1)
+	label.BackgroundTransparency = 1
+	label.Rotation = (index - 0.5) * step
+	label.ZIndex = 3
+	label.Parent = disc
+	UIStyle.image(label, {
 		name = "Icon",
 		image = iconOf(prize),
 		anchor = Vector2.new(0.5, 0.5),
-		position = UDim2.fromScale(0.5, props.iconY or 0.3),
-		size = UDim2.fromScale(props.iconSize or 0.4, props.iconSize or 0.4),
-		z = (props.z or 2) + 1,
+		position = UDim2.fromScale(0.5, 0.13),
+		size = UDim2.fromScale(0.8, 0.2),
+		z = 4,
 	})
-	UIStyle.text(card, {
+	UIStyle.text(label, {
 		name = "Prize",
-		text = props.title or prize.chip or prize.label,
+		text = "+" .. (prize.chip or prize.label),
 		font = UIStyle.Fonts.title,
 		color = Theme.white,
-		outline = 2,
+		outline = 2.4,
 		wrap = false,
-		position = UDim2.fromScale(0.05, props.nameY or 0.52),
-		size = UDim2.fromScale(0.9, 0.22),
-		max = 22,
-		z = (props.z or 2) + 1,
-	})
-	UIStyle.text(card, {
-		name = "Chance",
-		text = WheelMath.formatPercent(chance[prize]),
-		font = UIStyle.Fonts.title,
-		color = Theme.ink,
-		wrap = false,
-		position = UDim2.fromScale(0.08, props.chanceY or 0.75),
-		size = UDim2.fromScale(0.84, 0.22),
-		max = 16,
-		z = (props.z or 2) + 1,
-	})
-	local entry = {
-		prize = prize,
-		card = card,
-		scale = scale,
-		stroke = card:FindFirstChildOfClass("UIStroke"),
-		color = tier.color,
-	}
-	table.insert(slots, entry)
-	return entry
-end
-
-for index, prize in ringPrizes do
-	local angle = math.rad((index - 1) * 360 / math.max(#ringPrizes, 1))
-	local size = math.min(0.27, 2.1 / math.max(#ringPrizes, 1))
-	prizeCard(prize, {
-		position = UDim2.fromScale(0.5 + 0.37 * math.sin(angle), 0.5 - 0.37 * math.cos(angle)),
-		size = UDim2.fromScale(size, size),
-	})
-end
-if top then
-	prizeCard(top, {
-		position = UDim2.fromScale(0.5, 0.5),
-		size = UDim2.fromScale(0.36, 0.36),
-		corner = 0.5,
-		outline = 4,
-		title = "TOP PRIZE",
-		iconY = 0.36,
-		iconSize = 0.44,
-		nameY = 0.6,
-		chanceY = 0.8,
+		anchor = Vector2.new(0.5, 0.5),
+		position = UDim2.fromScale(0.5, 0.28),
+		size = UDim2.fromScale(1, 0.09),
+		max = 40,
 		z = 4,
 	})
 end
+
+local rim = Instance.new("Frame")
+rim.Name = "Rim"
+rim.AnchorPoint = Vector2.new(0.5, 0.5)
+rim.Position = UDim2.fromScale(0.5, 0.5)
+rim.Size = UDim2.fromScale(1, 1)
+rim.BackgroundTransparency = 1
+rim.ZIndex = 5
+rim.Parent = wheel
+UIStyle.corner(rim, 0.5)
+UIStyle.stroke(rim, 5)
+
+UIStyle.panel(wheel, {
+	name = "Hub",
+	anchor = Vector2.new(0.5, 0.5),
+	position = UDim2.fromScale(0.5, 0.5),
+	size = UDim2.fromScale(0.1, 0.1),
+	color = Theme.white,
+	corner = 0.5,
+	outlineWidth = 3,
+	z = 6,
+})
+
+local pointer = UIStyle.text(wheel, {
+	name = "Pointer",
+	text = "▼",
+	font = UIStyle.Fonts.symbol,
+	color = Theme.white,
+	outline = 3,
+	outlineColor = Theme.outline,
+	anchor = Vector2.new(0.5, 0.5),
+	position = UDim2.fromScale(0.5, 0),
+	size = UDim2.fromScale(0.14, 0.14),
+	max = 200,
+	z = 7,
+})
 
 local skip = Instance.new("TextButton")
 skip.Name = "Skip"
@@ -267,73 +222,98 @@ skip.BackgroundTransparency = 1
 skip.Size = UDim2.fromScale(1, 1)
 skip.ZIndex = 9
 skip.Visible = false
-skip.Parent = ring
+skip.Parent = wheel
 
-local spinButton = UIStyle.button(body, {
+local spinButton = UIStyle.button(overlay, {
 	name = "Spin",
-	text = "SPIN!",
-	font = UIStyle.Fonts.title,
+	text = "SPIN",
 	color = Colors.green,
+	anchor = Vector2.new(1, 0),
+	max = 36,
+})
+local closeButton = UIStyle.button(overlay, {
+	name = "Close",
+	text = "CLOSE",
+	color = Colors.red,
+	anchor = Vector2.new(0, 0),
+	max = 36,
+})
+local status = UIStyle.text(overlay, {
+	name = "Status",
+	text = "",
+	font = UIStyle.Fonts.title,
+	color = Theme.white,
+	outline = 2.6,
+	wrap = false,
 	anchor = Vector2.new(0.5, 0),
-	position = UDim2.fromScale(0.5, 0.78),
-	size = UDim2.fromScale(0.3, 0.14),
 	max = 40,
 })
-local spinsLabel = UIStyle.text(body, {
-	name = "SpinsLeft",
-	text = "You have 0 spins",
-	color = Theme.inkSoft,
-	wrap = false,
-	anchor = Vector2.new(0.5, 0),
-	position = UDim2.fromScale(0.5, 0.92),
-	size = UDim2.fromScale(0.36, 0.08),
-	max = 20,
-})
 
--- right: the top prize's chance, a free spin and the spin packs
-local right = Instance.new("Frame")
-right.Name = "Packs"
-right.BackgroundTransparency = 1
-right.Position = UDim2.fromScale(0.73, 0.02)
-right.Size = UDim2.fromScale(0.27, 0.96)
-right.Parent = body
-local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0.025, 0)
-layout.SortOrder = Enum.SortOrder.LayoutOrder
-layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-layout.Parent = right
-UIStyle.text(right, {
-	name = "Headline",
-	text = top and ("TOP PRIZE " .. WheelMath.formatPercent(chance[top])) or "",
-	font = UIStyle.Fonts.title,
-	color = Colors.amber,
-	outline = 2,
-	wrap = false,
-	size = UDim2.fromScale(1, 0.1),
-	order = 0,
-	max = 24,
-})
-local freeButton = UIStyle.button(right, {
-	name = "FreeSpin",
-	text = "FREE SPIN",
-	font = UIStyle.Fonts.title,
-	color = Colors.teal,
-	size = UDim2.fromScale(1, 0.18),
-	order = 1,
-	max = 26,
-	visible = Config.FREE_SPIN.enabled,
-})
-local packButtons = {}
-for index, product in Config.SPIN_PRODUCTS do
-	local button = UIStyle.button(right, {
-		name = "Pack" .. index,
-		text = product.label .. "  R$ " .. product.price,
+-- right: a free spin (when on) and the packs, each a caption, a purple pill and its price
+local packs = Instance.new("Frame")
+packs.Name = "Packs"
+packs.AnchorPoint = Vector2.new(1, 0.5)
+packs.BackgroundTransparency = 1
+packs.Parent = overlay
+local packList = Instance.new("UIListLayout")
+packList.SortOrder = Enum.SortOrder.LayoutOrder
+packList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+packList.VerticalAlignment = Enum.VerticalAlignment.Center
+packList.Parent = packs
+
+local packEntries = {}
+local function packEntry(name, order, caption, text, color, price)
+	local holder = Instance.new("Frame")
+	holder.Name = name
+	holder.BackgroundTransparency = 1
+	holder.LayoutOrder = order
+	holder.Parent = packs
+	UIStyle.text(holder, {
+		name = "Caption",
+		text = string.upper(caption or ""),
 		font = UIStyle.Fonts.title,
-		color = Colors.orange,
-		size = UDim2.fromScale(1, 0.18),
-		order = 1 + index,
-		max = 26,
+		color = Theme.white,
+		outline = 2,
+		wrap = false,
+		size = UDim2.fromScale(1, 0.24),
+		max = 22,
 	})
+	local button = UIStyle.button(holder, {
+		name = "Buy",
+		text = text,
+		icon = Icons.Star,
+		color = color,
+		position = UDim2.fromScale(0, 0.26),
+		size = UDim2.fromScale(1, 0.48),
+		max = 30,
+	})
+	UIStyle.text(holder, {
+		name = "Price",
+		text = price or "",
+		font = UIStyle.Fonts.title,
+		color = Colors.green,
+		outline = 2,
+		wrap = false,
+		position = UDim2.fromScale(0, 0.76),
+		size = UDim2.fromScale(1, 0.22),
+		max = 20,
+	})
+	table.insert(packEntries, holder)
+	return button
+end
+
+local freeButton = packEntry("FreeSpin", 0, "Free", "FREE SPIN", Colors.green, "")
+freeButton.Parent.Visible = Config.FREE_SPIN.enabled
+for index, product in Config.SPIN_PRODUCTS do
+	local spins = product.spins or 1
+	local button = packEntry(
+		"Pack" .. index,
+		index,
+		product.tag,
+		string.format("+%d Spin%s", spins, spins == 1 and "" or "s"),
+		Colors.purple,
+		UIStyle.ROBUX .. " " .. tostring(product.price)
+	)
 	button.Activated:Connect(function()
 		if PaidRandomItems.IsRestricted(player) then
 			Notice.Show(PaidRandomItems.MESSAGE)
@@ -343,87 +323,148 @@ for index, product in Config.SPIN_PRODUCTS do
 			MarketplaceService:PromptProductPurchase(player, product.id)
 		end
 	end)
-	packButtons[index] = button
 end
 
--- a phone's window is short: widen it, give the rows and buttons more height, and drop the ring
--- cards' icons so their text stays readable (the full odds stay in the list)
+-- left: every prize with its exact chance, rarest first (the roll's own table)
+local oddsPanel = UIStyle.panel(overlay, { name = "Odds", anchor = Vector2.new(0, 0.5), checker = true })
+local list = UIStyle.scroll(oddsPanel, { name = "List", gap = 5 })
+UIStyle.headed(oddsPanel, {
+	title = "Odds",
+	color = UIStyle.TitleColors.Wheel,
+	share = 0.1,
+	least = 28,
+	most = 44,
+	onFit = function(barHeight)
+		list.Position = UDim2.fromOffset(4, barHeight + 4)
+		list.Size = UDim2.new(1, -8, 1, -(barHeight + 8))
+	end,
+})
+local note = UIStyle.text(overlay, {
+	name = "Note",
+	text = Config.NOTE,
+	font = UIStyle.Fonts.title,
+	color = Theme.white,
+	outline = 1.8,
+	alignX = Enum.TextXAlignment.Left,
+	anchor = Vector2.new(0, 0),
+	max = 16,
+})
+
+local rows = {}
+for index, entry in odds do
+	local prize, tier = entry.prize, WheelMath.rarity(entry.percent)
+	local row = UIStyle.card(list, { name = prize.key, size = UDim2.fromScale(1, 0), order = index, corner = 0.22 })
+	UIStyle.aspect(row, 3.6)
+	UIStyle.image(row, {
+		name = "Icon",
+		image = iconOf(prize),
+		anchor = Vector2.new(0, 0.5),
+		position = UDim2.fromScale(0.04, 0.5),
+		size = UDim2.fromScale(0.2, 0.78),
+		z = 2,
+	})
+	UIStyle.text(row, {
+		name = "Prize",
+		text = prize.label,
+		font = UIStyle.Fonts.title,
+		color = Theme.white,
+		outline = 2,
+		alignX = Enum.TextXAlignment.Left,
+		wrap = false,
+		position = UDim2.fromScale(0.27, 0.1),
+		size = UDim2.fromScale(0.46, 0.46),
+		max = 20,
+		z = 2,
+	})
+	UIStyle.text(row, {
+		name = "Rarity",
+		text = tier.name,
+		font = UIStyle.Fonts.title,
+		color = tier.color,
+		outline = 1.6,
+		outlineColor = Theme.outline,
+		alignX = Enum.TextXAlignment.Left,
+		wrap = false,
+		position = UDim2.fromScale(0.27, 0.56),
+		size = UDim2.fromScale(0.46, 0.34),
+		max = 16,
+		z = 2,
+	})
+	UIStyle.text(row, {
+		name = "Chance",
+		text = WheelMath.formatPercent(entry.percent),
+		font = UIStyle.Fonts.title,
+		color = Theme.white,
+		outline = 2,
+		alignX = Enum.TextXAlignment.Right,
+		wrap = false,
+		position = UDim2.fromScale(0.72, 0.2),
+		size = UDim2.fromScale(0.25, 0.6),
+		max = 20,
+		z = 2,
+	})
+	rows[prize] = row
+end
+
+-- pixel layout from the screen: the wheel in the middle, odds left, packs right; a phone keeps the same plan
 local function place()
+	local view = camera.ViewportSize
+	local inset = GuiService:GetGuiInset().Y
 	local phone = UIStyle.isPhone()
-	local shape = win.frame:FindFirstChildOfClass("UIAspectRatioConstraint")
-	if shape then
-		shape.AspectRatio = phone and 2.4 or 1.8
+	local usable = view.Y - inset
+	local diameter = math.floor(math.min(usable * (phone and 0.56 or 0.6), view.X * 0.4))
+	local centreY = inset + usable * (phone and 0.47 or 0.46)
+	local title = math.floor(math.clamp(usable * 0.07, 24, 52))
+	local buttonHeight = math.floor(math.clamp(usable * 0.07, 44, 60))
+	local side = math.floor(math.clamp(view.X * 0.21, 150, 300))
+	local edge = phone and 10 or 24
+
+	wheel.Size = UDim2.fromOffset(diameter, diameter)
+	wheel.Position = UDim2.fromOffset(view.X / 2, centreY)
+	spinsTitle.Size = UDim2.fromOffset(diameter * 1.2, title)
+	spinsTitle.Position = UDim2.fromOffset(view.X / 2, centreY - diameter * 0.57)
+	local below = centreY + diameter / 2 + 8
+	local buttonWidth = math.floor(math.max(diameter * 0.36, 110))
+	spinButton.Size = UDim2.fromOffset(buttonWidth, buttonHeight)
+	spinButton.Position = UDim2.fromOffset(view.X / 2 - 6, below)
+	closeButton.Size = UDim2.fromOffset(buttonWidth, buttonHeight)
+	closeButton.Position = UDim2.fromOffset(view.X / 2 + 6, below)
+	status.Size = UDim2.fromOffset(diameter * 1.3, math.floor(buttonHeight * 0.6))
+	status.Position = UDim2.fromOffset(view.X / 2, below + buttonHeight + 4)
+
+	local packHeight = math.floor(math.clamp(usable * 0.17, 92, 120))
+	for _, holder in packEntries do
+		holder.Size = UDim2.fromOffset(side, packHeight)
 	end
-	for _, row in rows do
-		local rowShape = row:FindFirstChildOfClass("UIAspectRatioConstraint")
-		if rowShape then
-			rowShape.AspectRatio = phone and 2.6 or 4
-		end
-	end
-	local note = body:FindFirstChild("Note")
-	if note then
-		note.Visible = not phone
-	end
-	left.Size = UDim2.fromScale(0.27, phone and 0.98 or 0.84)
-	right.Headline.Visible = not phone
-	for _, button in right:GetChildren() do
-		if button:IsA("GuiButton") then
-			button.Size = UDim2.fromScale(1, phone and 0.235 or 0.18)
-		end
-	end
-	ring.Size = UDim2.fromScale(0.42, phone and 0.74 or 0.76)
-	spinButton.Position = UDim2.fromScale(0.5, phone and 0.73 or 0.78)
-	spinButton.Size = UDim2.fromScale(0.3, phone and 0.2 or 0.14)
-	spinsLabel.Position = UDim2.fromScale(0.5, phone and 0.93 or 0.92)
-	spinsLabel.Size = UDim2.fromScale(0.36, 0.07)
-	for _, entry in slots do
-		if entry.prize ~= top then
-			entry.card.Icon.Visible = not phone
-			entry.card.Prize.Position = UDim2.fromScale(0.05, phone and 0.08 or 0.52)
-			entry.card.Prize.Size = UDim2.fromScale(0.9, phone and 0.44 or 0.22)
-			entry.card.Chance.Position = UDim2.fromScale(0.08, phone and 0.52 or 0.75)
-			entry.card.Chance.Size = UDim2.fromScale(0.84, phone and 0.4 or 0.22)
-		end
-	end
+	packs.Size = UDim2.fromOffset(side, usable * 0.8)
+	packs.Position = UDim2.fromOffset(view.X - edge, centreY)
+
+	local oddsHeight = math.floor(math.min(usable * (phone and 0.8 or 0.66), diameter * 1.2))
+	oddsPanel.Size = UDim2.fromOffset(side, oddsHeight)
+	oddsPanel.Position = UDim2.fromOffset(edge, centreY - (phone and 0 or 16))
+	note.Visible = not phone
+	note.Size = UDim2.fromOffset(side, 32)
+	note.Position = UDim2.fromOffset(edge, centreY - 16 + oddsHeight / 2 + 6)
 end
 place()
-workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(place)
+camera:GetPropertyChangedSignal("ViewportSize"):Connect(place)
 
-local spinning, waiting, turn, lit, won = false, false, nil, #slots, nil
-
-local function light(index)
-	local before = slots[lit]
-	if before then
-		before.scale.Scale = 1
-		if before.stroke then
-			before.stroke.Color = before.color
-		end
-		before.card.BackgroundColor3 = Theme.card:Lerp(before.color, 0.22)
-	end
-	lit = index
-	local now = slots[index]
-	if now then
-		now.scale.Scale = 1.08
-		if now.stroke then
-			now.stroke.Color = Theme.white
-		end
-		now.card.BackgroundColor3 = LIT
-	end
-end
+local spinning, waiting, turn, won = false, false, nil, nil
+local shownMessage = 0
 
 local function markRow(prize)
 	if won and rows[won] then
-		rows[won].BackgroundColor3 = Theme.well
+		rows[won].BackgroundColor3 = Theme.card
 	end
 	won = prize
 	if prize and rows[prize] then
-		rows[prize].BackgroundColor3 = LIT
+		rows[prize].BackgroundColor3 = Colors.gold
 	end
 end
 
-local function slotOf(prize)
-	for index, entry in slots do
-		if entry.prize == prize then
+local function indexOf(prize)
+	for index, entry in segments do
+		if entry == prize then
 			return index
 		end
 	end
@@ -439,17 +480,23 @@ local function refresh()
 	local spins = player:GetAttribute(Config.SPINS_ATTRIBUTE) or 0
 	local restricted = PaidRandomItems.IsRestricted(player)
 	slot.Visible = not restricted
-	if restricted and win.overlay.Visible then
-		win.hide()
+	if restricted and overlay.Visible then
+		overlay.Visible = false
 	end
 	badge.Visible = spins > 0
 	badgeText.Text = spins > 99 and "99+" or tostring(spins)
-	spinsLabel.Text = string.format("You have %d spin%s", spins, spins == 1 and "" or "s")
+	spinsTitle.Text = "Spins Left: " .. spins
 	UIStyle.setEnabled(spinButton, spins > 0 and not spinning)
+	local freeIn = (player:GetAttribute(Config.FREE_ATTRIBUTE) or 0) - os.time()
 	if Config.FREE_SPIN.enabled then
-		local freeIn = (player:GetAttribute(Config.FREE_ATTRIBUTE) or 0) - os.time()
-		UIStyle.setText(freeButton, freeIn > 0 and ("FREE IN " .. clock(freeIn)) or "FREE SPIN")
+		UIStyle.setText(freeButton, freeIn > 0 and "WAIT" or "FREE SPIN")
 		UIStyle.setEnabled(freeButton, freeIn <= 0)
+	end
+	if os.clock() > shownMessage and not spinning then
+		status.Text = if Config.FREE_SPIN.enabled and freeIn > 0
+			then "Next spin in: (" .. clock(freeIn) .. ")"
+			elseif spins == 0 then "Get spins on the right!"
+			else ""
 	end
 end
 
@@ -460,37 +507,45 @@ local function finish()
 	end
 	turn = nil
 	current.connection:Disconnect()
-	light(current.target)
+	disc.Rotation = current.to % 360
 	skip.Visible = false
 	spinning = false
 	local prize = current.prize
 	markRow(prize)
 	SoundFX.play("victory")
-	Notice.Show("You won " .. prize.label .. "!")
-	if win.overlay.Visible then
-		local from = Effects.CenterOf(slots[current.target].card)
+	status.Text = "You won " .. prize.label .. "!"
+	shownMessage = os.clock() + 4
+	if overlay.Visible then
+		local from = Effects.CenterOf(pointer)
 		if prize.kind == "currency" then
 			Effects.FlyCoins(from, 14)
 		end
-		Effects.FloatText("+" .. prize.label, from - Vector2.new(0, 30), Colors.gold, 28)
+		Effects.FloatText("+" .. prize.label, from + Vector2.new(0, 40), Colors.gold, 28)
+	else
+		Notice.Show("You won " .. prize.label .. "!")
 	end
 	refresh()
 end
 
+-- turns the wheel clockwise, whole turns first, easing onto the prize the server already gave
 local function start(prize)
-	local target = slotOf(prize)
-	local from = lit
-	local hops = WheelMath.hops(from, target, #slots, Config.TURNS)
-	local began, lastStep = os.clock(), 0
-	turn = { prize = prize, target = target }
+	local index = indexOf(prize)
+	local from = disc.Rotation % 360
+	local centre = (index - 0.5) * step + (math.random() - 0.5) * step * 0.6
+	local to = from + Config.TURNS * 360 + (-centre - from) % 360
+	local began = os.clock()
+	local lastWedge = math.floor(from / step)
+	turn = { prize = prize, to = to }
 	markRow(nil)
 	skip.Visible = true
+	status.Text = ""
 	turn.connection = RunService.Heartbeat:Connect(function()
 		local t = (os.clock() - began) / Config.SPIN_SECONDS
-		local step = math.min(hops, math.floor(WheelMath.ease(t) * hops))
-		if step ~= lastStep then
-			lastStep = step
-			light(WheelMath.slotAfter(from, step, #slots))
+		local angle = from + (to - from) * WheelMath.ease(t)
+		disc.Rotation = angle
+		local wedge = math.floor(angle / step)
+		if wedge ~= lastWedge then
+			lastWedge = wedge
 			SoundFX.play("click", { gap = 0.03 })
 		end
 		if t >= 1 then
@@ -499,7 +554,12 @@ local function start(prize)
 	end)
 end
 
+local function hide()
+	overlay.Visible = false
+end
+
 skip.Activated:Connect(finish)
+closeButton.Activated:Connect(hide)
 
 spinButton.Activated:Connect(function()
 	if spinning or not UIStyle.isEnabled(spinButton) then
@@ -529,29 +589,41 @@ resultRemote.OnClientEvent:Connect(function(key)
 	finish()
 	spinning = true
 	start(prize)
-	if not win.overlay.Visible then
+	if not overlay.Visible then
 		finish()
 	end
 end)
 
-win.overlay:GetPropertyChangedSignal("Visible"):Connect(function()
-	if not win.overlay.Visible then
+UIManager.register(Config.WINDOW_KEY, overlay)
+overlay:GetPropertyChangedSignal("Visible"):Connect(function()
+	if not overlay.Visible then
 		finish()
 	elseif PaidRandomItems.IsRestricted(player) then
 		-- never shown to a restricted player, whoever asks to open it
-		win.hide()
+		overlay.Visible = false
+	else
+		UIStyle.pop(wheel, 0.8)
+		refresh()
 	end
 end)
-tile.Activated:Connect(win.toggle)
+UserInputService.InputBegan:Connect(function(input, processed)
+	if not processed and input.KeyCode == Enum.KeyCode.Escape and overlay.Visible then
+		hide()
+	end
+end)
+tile.Activated:Connect(function()
+	if overlay.Visible then
+		hide()
+	else
+		UIManager.open(Config.WINDOW_KEY)
+	end
+end)
 for _, name in { Config.SPINS_ATTRIBUTE, Config.FREE_ATTRIBUTE, PaidRandomItems.ATTRIBUTE } do
 	player:GetAttributeChangedSignal(name):Connect(refresh)
 end
 
-light(#slots)
 refresh()
 while true do
 	task.wait(1)
-	if Config.FREE_SPIN.enabled then
-		refresh()
-	end
+	refresh()
 end

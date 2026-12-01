@@ -6,12 +6,13 @@
 
 ## 1. What it does
 
-**Player-facing:** a WHEEL tile (with the spin count as a gold badge) opens the PRIZE WHEEL window:
-- **Left:** every prize with its exact chance, rarest first, each tagged with a rarity word and colour.
-- **Middle:** the prizes as cards in a ring around the TOP PRIZE.
-- **Right:** a free spin, if on, and the spin packs.
+**Player-facing:** a WHEEL tile (with the spin count as a red badge) opens the wheel, full screen over a dim backdrop as in the simulator template:
+- **Top:** "Spins Left: N".
+- **Middle:** a wheel of colour wedges (one per prize, its icon and "+amount" along the wedge) under a white pointer, drawn without images. SPIN (green) and CLOSE (red) under it, and a status line ("You won ...", "Next spin in: (...)" while a free spin waits, "Get spins on the right!" with none).
+- **Left:** the ODDS panel: every prize with its exact chance, rarest first, each tagged with a rarity word and colour.
+- **Right:** a free spin, if on, and the spin packs stacked, each a caption (`tag` in the config), a purple "+N Spins" pill and its Robux price.
 
-SPIN lights the cards one after another, easing into the prize: three turns, a click per card. The prize card and its row stay gold, with "You won ..." as a toast and coins flying from the card. Tapping the ring ends the run at once on the same prize, and closing the window does too.
+SPIN turns the wheel clockwise, three whole turns, easing onto the prize's wedge with a click per wedge. The prize's row turns gold, "You won ..." shows under the buttons and coins fly from the pointer. Tapping the wheel ends the turn at once on the same prize, and closing does too.
 
 **Technical:**
 - **The server rolls and grants first.** `WheelAction("Spin")` carries nothing. The server needs a loaded save, a spin and an unrestricted player, and accepts one request per `SPIN_GAP` (0.5 s). It takes the spin, rolls, grants the prize, and only then sends `WheelResult(prizeKey)`. The animation is decoration: closing the window or skipping changes nothing, and the coins are already in the balance when the run starts.
@@ -22,7 +23,7 @@ SPIN lights the cards one after another, easing into the prize: three turns, a c
   - has spin-pack receipts answered `NotProcessedYet` by the wheel's own handler, on top of the `BLOCKED_PRODUCT_KINDS` hook.
 - **Rarity** is only a word and a colour from the chance (`RARITIES`), never part of the roll.
 - **Prize kinds:** `"currency"` (through `EconomyAPI.Grant`) is built in; add your own with `PrizeWheelAPI.RegisterPrizeKind`.
-- On a phone the window widens, the rows and buttons grow, and the ring cards drop their icons so their text stays readable.
+- The layout is worked out in pixels from the screen: the wheel takes about 60% of the height, the odds and packs a fifth of the width each; on a phone the note under the odds is dropped. Every button is at least 44 px.
 
 ## 2. Depends on
 
@@ -95,3 +96,5 @@ Extracted from the reference creature-growth game (`src/client/WheelScreen.clien
 - The window is a `UIStyle.window` with the game's three columns. Left in the game: the 3D preview of the top prize and the full-screen blur. Added: the phone re-layout.
 - Spins are sold by the wheel itself through `ReceiptAPI.Register`, with kind `spins`, instead of the game's single receipt handler.
 - Left in the game: the game's coin-counter hold, so the counter here rises as soon as the server grants.
+
+**Template look (2026-12-01):** the ring of cards was replaced by the full-screen wheel above; the server, the remotes, the odds table and the restricted-player rules did not change. Verified in the hub sandbox (Rojo 34873) at 749 x 388 (phone emulator) and 1920 x 1080: real spins landed on the server's prize (+100, +250) with the coins already in the balance when the wheel started; junk payloads changed nothing; `PaidRandomRestricted = true` closed the wheel, kept it closed and hid the tile; LayoutCheck clean at phone, tablet and 1920 x 1080. **Not exercised:** tapping the wheel or CLOSE mid-turn (both run the same `finish`), the free spin, a real purchase.

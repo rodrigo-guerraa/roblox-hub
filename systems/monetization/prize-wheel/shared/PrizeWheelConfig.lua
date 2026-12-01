@@ -25,11 +25,12 @@ PrizeWheelConfig.PRIZES = {
 	},
 }
 
--- Developer products that sell spins. id 0 = not on sale yet; price is display-only.
+-- Developer products that sell spins. id 0 = not on sale yet; price is display-only; tag is the caption over
+-- the pack (optional).
 PrizeWheelConfig.SPIN_PRODUCTS = {
-	{ id = 0, spins = 1, price = 25, label = "1 Spin" },
-	{ id = 0, spins = 5, price = 99, label = "5 Spins" },
-	{ id = 0, spins = 12, price = 199, label = "12 Spins" },
+	{ id = 0, spins = 1, price = 25, label = "1 Spin", tag = "Small pack" },
+	{ id = 0, spins = 5, price = 99, label = "5 Spins", tag = "Popular" },
+	{ id = 0, spins = 12, price = 199, label = "12 Spins", tag = "Best deal" },
 }
 -- the ReceiptAPI kind of those products: add it to PaidRandomItemsConfig.BLOCKED_PRODUCT_KINDS
 PrizeWheelConfig.PRODUCT_KIND = "spins"
