@@ -92,9 +92,9 @@ From a temporary Script that calls `shared.QuestAPI`:
 
 ## 6. Origin
 
-Extracted from `dino-evolution` (`src/shared/QuestConfig.lua` with its spec, `src/server/Quests.server.lua`, `src/client/QuestPanel.client.lua`, `docs/quests.md`). Changes for the hub:
+Extracted from the reference creature-growth game (`src/shared/QuestConfig.lua` with its spec, `src/server/Quests.server.lua`, `src/client/QuestPanel.client.lua`, `docs/quests.md`). Changes for the hub:
 - The templates became neutral examples, and the rules moved to `QuestRules`, which takes its config as an argument.
 - The game's prey kinds by map area became a `kinds` list on the template. Its egg and herbivore filters, and its `grow` level cap, were left in the game.
-- The level comes from `LEVEL_ATTRIBUTE` instead of the dino's level. "Alive" means a living Humanoid. Quick quests are no longer re-dealt after every death; death only resets an unfinished `Alive` quick quest.
-- Left in the game: the **Tracking** tab (next dino on the tree), the game's cost meter, and its playtime-card layout rules. The panel sits at 30% of the height on desktops, clear of Roblox's player list, and stops above `UIStyle.TravelDock` and the jump button.
+- The level comes from `LEVEL_ATTRIBUTE` instead of the character's level. "Alive" means a living Humanoid. Quick quests are no longer re-dealt after every death; death only resets an unfinished `Alive` quick quest.
+- Left in the game: the **Tracking** tab (next unlock on the tree), the game's cost meter, and its playtime-card layout rules. The panel sits at 30% of the height on desktops, clear of Roblox's player list, and stops above `UIStyle.TravelDock` and the jump button.
 - Tabs are 44 px everywhere: the layout check flagged 36 px tabs on a desktop.

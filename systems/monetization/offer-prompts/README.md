@@ -77,8 +77,8 @@ From a temporary Script that calls `shared.OffersAPI` (the MCP's own `shared` is
 
 ## 6. Origin
 
-Extracted from `dino-evolution` (`src/shared/OfferConfig.lua` with its spec, `src/server/Offers.server.lua`, `src/client/Offers.client.lua`, `docs/monetization.md` "Purchase prompts"). Changes for the hub:
-- The game's four moments, which picked stamina, evolve, XP and dino products in code, became config rows with candidate lists. The `levels` burst became a `burst` field on any moment. Rules and numbers were split into `OfferRules` (pure) and `OfferPromptsConfig`.
+Extracted from the reference creature-growth game (`src/shared/OfferConfig.lua` with its spec, `src/server/Offers.server.lua`, `src/client/Offers.client.lua`, `docs/monetization.md` "Purchase prompts"). Changes for the hub:
+- The game's four moments, which picked stamina, evolve, XP and unlock products in code, became config rows with candidate lists. The `levels` burst became a `burst` field on any moment. Rules and numbers were split into `OfferRules` (pure) and `OfferPromptsConfig`.
 - The game's checks became config. Its menu and death-screen checks are now `HOLD_ATTRIBUTES` and a dead humanoid. Its `LastHurt` / `LastBit` are now one `COMBAT_ATTRIBUTE`, in server time. Its policy attribute is now the one from `paid-random-items`.
 - Ownership comes from `GamepassAPI.Knows` / `HasPass` and `ReceiptAPI.IsBlocked`, not from the game's own pass table.
 - Left in the game: the 10 s of bite protection given while the prompt covers the screen, and the exception that answers the tree's own Unlock press over its window.

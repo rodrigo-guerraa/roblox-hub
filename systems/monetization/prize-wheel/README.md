@@ -89,8 +89,8 @@ Give the first spin product a stand-in id (in `.sandbox/` only) and switch the f
 
 ## 6. Origin
 
-Extracted from `dino-evolution` (`src/client/WheelScreen.client.lua`; the wheel parts of `src/server/Purchases.server.lua`; `ProductConfig.PRIZES`, `odds`, `roll`, `rarity`, `wheelSegments`, `wheelStop` / `wheelAt` and their specs; `docs/monetization.md` wheel sections). Changes for the hub:
-- Prizes are currency rows only. Left in the game: its levels, boost, dino and skin kinds, with their fallback coins; `RegisterPrizeKind` is the hook for those.
+Extracted from the reference creature-growth game (`src/client/WheelScreen.client.lua`; the wheel parts of `src/server/Purchases.server.lua`; `ProductConfig.PRIZES`, `odds`, `roll`, `rarity`, `wheelSegments`, `wheelStop` / `wheelAt` and their specs; `docs/monetization.md` wheel sections). Changes for the hub:
+- Prizes are currency rows only. Left in the game: its levels, boost, creature and skin kinds, with their fallback coins; `RegisterPrizeKind` is the hook for those.
 - The roll and the odds go through `OddsDisclosure` instead of the game's own weight walk. The highlight maths (`hops`, `slotAfter`, `ease`) replaced `wheelStop` / `wheelAt`.
 - The window is a `UIStyle.window` with the game's three columns. Left in the game: the 3D preview of the top prize and the full-screen blur. Added: the phone re-layout.
 - Spins are sold by the wheel itself through `ReceiptAPI.Register`, with kind `spins`, instead of the game's single receipt handler.

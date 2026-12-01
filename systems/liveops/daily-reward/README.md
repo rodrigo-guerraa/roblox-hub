@@ -72,7 +72,7 @@ No ids to create.
 
 ## 6. Origin
 
-Extracted from `dino-evolution` (`src/shared/DailyReward.lua` with `tests/DailyReward.spec.lua`, the daily part of `src/server/Rewards.server.lua`, `docs/rewards.md`). The hub had no daily reward before (`playtime-gifts` pays for minutes online, `group-rewards` for membership). Changes for the hub:
+Extracted from the reference creature-growth game (`src/shared/DailyReward.lua` with `tests/DailyReward.spec.lua`, the daily part of `src/server/Rewards.server.lua`, `docs/rewards.md`). The hub had no daily reward before (`playtime-gifts` pays for minutes online, `group-rewards` for membership). Changes for the hub:
 - The amounts moved to `DailyRewardConfig`, and `DailyStreak` gained `dates` and `untilNext`.
 - The claim got its own remote instead of the game's shared `RewardClaim("Daily")`.
 - New for the hub: the tile and window (in the game the reward sat on the main menu), the auto-open, and `DevShiftDays`.

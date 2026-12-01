@@ -54,7 +54,7 @@
 
 ## 6. Origin
 
-Extracted from `dino-evolution` (`src/shared/OrbGrid.lua`, `src/shared/OrbConfig.lua`, `src/server/Orbs.server.lua`, `src/client/Orbs.client.lua`, and their specs). Changes for the hub:
-- Removed dinosaur/map/area/quest/bot/onboarding couplings (`xp` became generic `value`, `Orbs` became `WorldPickups`, `Reach` became `PickupConfig.REACH_ATTRIBUTE`).
+Extracted from the reference creature-growth game (`src/shared/OrbGrid.lua`, `src/shared/OrbConfig.lua`, `src/server/Orbs.server.lua`, `src/client/Orbs.client.lua`, and their specs). Changes for the hub:
+- Removed creature/map/area/quest/bot/onboarding couplings (`xp` became generic `value`, `Orbs` became `WorldPickups`, `Reach` became `PickupConfig.REACH_ATTRIBUTE`).
 - Added `shared.PickupAPI.Add` / `Remove` / `Clear` / `Count` / `List` / `OnCollect` so any game can place pickups and route payouts.
 - Made `ui/kit` (`SoundFX` and `Effects`) optional on the client.

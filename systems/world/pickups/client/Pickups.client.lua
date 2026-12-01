@@ -313,7 +313,7 @@ RunService.RenderStepped:Connect(function(dt)
 		and humanoid.Health > 0
 		and not character:GetAttribute("Dead")
 	local feet, sweepFrom, bodyTarget = Vector3.zero, Vector3.zero, nil :: Vector3?
-	local pickupRadius, magnetRadius, dinoSpeed = 0, 0, 0
+	local pickupRadius, magnetRadius, bodySpeed = 0, 0, 0
 	if alive and character and root and humanoid then
 		feet = root.Position - Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2, 0)
 		bodyTarget = root.Position
@@ -322,10 +322,10 @@ RunService.RenderStepped:Connect(function(dt)
 		magnetRadius = PickupConfig.magnetRadius(reach)
 		if prevCharacter == character and prevFeet and (feet - prevFeet).Magnitude <= PickupConfig.PICKUP.maxStep then
 			sweepFrom = prevFeet
-			dinoSpeed = if dt > 0 then (feet - prevFeet).Magnitude / dt else 0
+			bodySpeed = if dt > 0 then (feet - prevFeet).Magnitude / dt else 0
 		else
 			sweepFrom = feet
-			dinoSpeed = root.AssemblyLinearVelocity.Magnitude
+			bodySpeed = root.AssemblyLinearVelocity.Magnitude
 		end
 		prevCharacter = character
 		prevFeet = feet
@@ -389,7 +389,7 @@ RunService.RenderStepped:Connect(function(dt)
 		local homeY = item.y + math.sin(turn + item.phase) * draw.bob
 		if alive and bodyTarget and item.capturedUntil and now < item.capturedUntil then
 			local px, py, pz = item.vx or item.x, item.vy or homeY, item.vz or item.z
-			local step = math.max(magnet.pullSpeed, dinoSpeed * magnet.speedFactor + 28) * dt
+			local step = math.max(magnet.pullSpeed, bodySpeed * magnet.speedFactor + 28) * dt
 			local nx, ny, nz, left = stepTowards(px, py, pz, bodyTarget.X, bodyTarget.Y, bodyTarget.Z, step)
 			item.vx, item.vy, item.vz = nx, ny, nz
 			if left <= magnet.absorbRadius then
@@ -418,7 +418,7 @@ RunService.RenderStepped:Connect(function(dt)
 			local gx = item.x + (bodyTarget.X - item.x) * leanFrac
 			local gy = homeY + (bodyTarget.Y - homeY) * leanFrac
 			local gz = item.z + (bodyTarget.Z - item.z) * leanFrac
-			local step = math.max(magnet.pullSpeed * 0.75, dinoSpeed * 1.1 + 16) * dt
+			local step = math.max(magnet.pullSpeed * 0.75, bodySpeed * 1.1 + 16) * dt
 			local nx, ny, nz = stepTowards(item.vx or item.x, item.vy or homeY, item.vz or item.z, gx, gy, gz, step)
 			item.vx, item.vy, item.vz = nx, ny, nz
 			table.insert(moveParts, part)

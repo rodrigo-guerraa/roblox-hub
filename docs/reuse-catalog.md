@@ -44,11 +44,11 @@ Everything in the hub that a new game can take, and what it costs to take it. Ea
 ### world
 | System | What you get | Saved fields | Status |
 | --- | --- | --- | --- |
-| `world/pickups` | Spatial-grid world pickups (`PickupGrid` with swept `nearSegment`), 9-byte binary snapshot/diff replication, per-Heartbeat swept collection with rate limit, pooled `BulkMoveTo` client renderer with Minecraft-style magnet pull | — | 🔁 builds, lints and specs written; `.sandbox` Studio playtest pending (origin logic verified in `dino-evolution`) |
+| `world/pickups` | Spatial-grid world pickups (`PickupGrid` with swept `nearSegment`), 9-byte binary snapshot/diff replication, per-Heartbeat swept collection with rate limit, pooled `BulkMoveTo` client renderer with Minecraft-style magnet pull | — | 🔁 builds, lints and specs written; `.sandbox` Studio playtest pending (origin logic verified in the reference creature-growth game) |
 
 **Typical simulator install order:** core (remotes → format → data → economy) → ui/kit → monetization (receipts → gamepasses → paid-random-items → offline-earnings → offer-prompts → prize-wheel) → liveops (onboarding first, so quests and prompts wait for it).
 
-**Not in the hub (game-specific in the reference game, rebuild per game):** the core loop (dig/hatch/plates/rebirth, the dino loop), map builders, cosmetics shop, money boost ×N, clone, Hatch Now / Free Hatch / Evolve Now products, the quest panel's Tracking tab, onboarding's shelter and starter meal, shopkeeper dialogue. Patterns from them live in `skills/roblox-lessons`.
+**Not in the hub (game-specific in the reference game, rebuild per game):** the core loop (dig/hatch/plates/rebirth, the creature-growth loop), map builders, cosmetics shop, money boost ×N, clone, Hatch Now / Free Hatch / skip-a-stage products, the quest panel's Tracking tab, onboarding's shelter and starter meal, shopkeeper dialogue. Patterns from them live in `skills/roblox-lessons`.
 
 ## Skills (`skills/`, installed user-wide by `scripts/sync-skills.ps1`)
 

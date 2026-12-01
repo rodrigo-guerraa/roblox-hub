@@ -93,9 +93,9 @@ The state shown is the `OnboardingJson` Player attribute (display only).
 
 ## 6. Origin
 
-Extracted from `dino-evolution` (`src/shared/OnboardingConfig.lua` with `tests/OnboardingConfig.spec.lua`, `src/server/Onboarding.server.lua`, `src/client/Guide.client.lua`, `docs/onboarding.md`). Changes for the hub:
-- The nine dino steps became four neutral examples. The pure rules moved to `OnboardingChain`, which takes its config as an argument so the spec uses fixed steps.
-- `returning` reads `RETURNING_FIELDS` instead of the game's dino and purchase fields. The game's `level` steps became generic `attribute` steps, and the prey-only filter became `kinds`.
+Extracted from the reference creature-growth game (`src/shared/OnboardingConfig.lua` with `tests/OnboardingConfig.spec.lua`, `src/server/Onboarding.server.lua`, `src/client/Guide.client.lua`, `docs/onboarding.md`). Changes for the hub:
+- The nine game steps became four neutral examples. The pure rules moved to `OnboardingChain`, which takes its config as an argument so the spec uses fixed steps.
+- `returning` reads `RETURNING_FIELDS` instead of the game's character and purchase fields. The game's `level` steps became generic `attribute` steps, and the prey-only filter became `kinds`.
 - Left in the game: the egg ("eat to hatch") stand-in, the shelter from bites, the meat and orb trail dropped in front of a new player, and the menu skip. The tree step became the generic `"Opened"` event, reported by the client and checked against `UIManager.isOpen`; it unlocks nothing.
 - Pointer targets are a CollectionService `tag`, a workspace `folder` or a HUD `tile`, instead of the game's food, prey and carcass lookups.
 - The quests coupling became `OnboardingAPI.OnClose`. `ui/kit`'s `UIManager` gained `isOpen(name)` for the window step.
