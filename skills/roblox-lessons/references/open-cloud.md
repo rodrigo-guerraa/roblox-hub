@@ -18,6 +18,8 @@ Base URL `https://apis.roblox.com`, header `x-api-key`. Docs index: `https://cre
 | Voice chat and other universe settings | `PATCH /cloud/v2/universes/{u}?updateMask=voiceChatEnabled` | `universe:write` |
 | Read a player's save | `GET /cloud/v2/universes/{u}/data-stores/{store}/entries/{key}` | `universe-datastores.objects:read` |
 
+- Retiring a product: `PATCH` it with `isForSale=false` (products can't be deleted), then read it back.
+- The Studio MCP's `open_cloud_invoke` only has the scopes granted in Studio's Assistant settings; without `game-pass:write` there, creating passes needs the maintainer's own key.
 - Creating passes/products: set `isRegionalPricingEnabled=false` if displayed prices must match exactly. Rate limits ~3–5 req/s; pause between calls.
 - Icons go through moderation (minutes). Read back after writing — but a product's `iconImageAssetId` is non-zero even with the default image, so track what you uploaded yourself.
 - Universe description is set through the root **place** (the universe field mirrors it). Emoji need UTF-8 JSON (`--data-binary @file`, Python with `PYTHONIOENCODING=utf-8`).
