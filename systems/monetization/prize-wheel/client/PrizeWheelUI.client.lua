@@ -432,11 +432,25 @@ local function place()
 	status.Size = UDim2.fromOffset(diameter * 1.3, math.floor(buttonHeight * 0.6))
 	status.Position = UDim2.fromOffset(view.X / 2, below + buttonHeight + 4)
 
+	-- too many packs for the height (a phone with the free spin on): drop the captions, keep 44 px buttons
+	local shown = 0
+	for _, holder in packEntries do
+		shown += holder.Visible and 1 or 0
+	end
 	local packHeight = math.floor(math.clamp(usable * 0.17, 92, 120))
+	local compact = packHeight * shown > usable * 0.9
+	if compact then
+		packHeight = math.max(70, math.floor(usable * 0.9 / math.max(shown, 1)))
+	end
 	for _, holder in packEntries do
 		holder.Size = UDim2.fromOffset(side, packHeight)
+		holder.Caption.Visible = not compact
+		holder.Buy.Position = UDim2.fromScale(0, compact and 0 or 0.26)
+		holder.Buy.Size = UDim2.fromScale(1, compact and 0.64 or 0.48)
+		holder.Price.Position = UDim2.fromScale(0, compact and 0.66 or 0.76)
+		holder.Price.Size = UDim2.fromScale(1, compact and 0.3 or 0.22)
 	end
-	packs.Size = UDim2.fromOffset(side, usable * 0.8)
+	packs.Size = UDim2.fromOffset(side, usable * 0.92)
 	packs.Position = UDim2.fromOffset(view.X - edge, centreY)
 
 	local oddsHeight = math.floor(math.min(usable * (phone and 0.8 or 0.66), diameter * 1.2))
