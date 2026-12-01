@@ -12,15 +12,16 @@ local toast = UIStyle.panel(gui, {
 	name = "Toast",
 	anchor = Vector2.new(0.5, 0.5),
 	position = UDim2.fromScale(0.5, 0.72),
-	color = UIStyle.Theme.card,
+	color = UIStyle.Theme.panel,
 	corner = 0.5,
-	outlineWidth = 3,
+	outlineWidth = 3.2,
 	visible = false,
 })
 local stroke = toast:FindFirstChildOfClass("UIStroke")
 
 local label = UIStyle.text(toast, {
 	name = "Label",
+	font = UIStyle.Fonts.title,
 	color = UIStyle.Theme.ink,
 	max = 40,
 	anchor = Vector2.new(0.5, 0.5),

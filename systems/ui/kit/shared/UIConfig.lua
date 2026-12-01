@@ -14,6 +14,21 @@ return {
 		incomeAttribute = "IncomePerSecond",
 	},
 
+	-- the level label and bar under the currency pill; shown only while the player has the `attribute` attribute
+	Level = {
+		enabled = true,
+		prefix = "Lvl ",
+		attribute = "Level",
+		xpAttribute = "LevelXP",
+		xpNeededAttribute = "LevelXPNeeded",
+	},
+
+	-- a Settings tile and window (MUSIC and SFX switches); when on, it replaces the Music mute tile
+	Settings = {
+		enabled = true,
+		buttonOrder = 9,
+	},
+
 	LoadingScreen = {
 		enabled = true,
 		icon = Icons.Star,
@@ -21,9 +36,9 @@ return {
 		-- each entry: "EventName", or { event = "UpdateX", request = "RequestX" } to re-pull a payload another script consumed
 		waitEvents = {},
 		waitAttributes = { "Currency" },
-		topColor = C(110, 206, 92),
-		bottomColor = C(34, 118, 64),
-		barColor = C(255, 142, 36),
+		topColor = C(64, 150, 255),
+		bottomColor = C(36, 96, 214),
+		barColor = C(92, 214, 46),
 	},
 
 	Music = {

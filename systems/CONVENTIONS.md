@@ -38,7 +38,7 @@ Each system ships `shared/<System>Config.lua` with all its tunables and their de
 - `GetIncome(player)` → currency per second (used for income-scaled rewards; `0` if the game has no idle income).
 - The default also mirrors `Currency` and `IncomePerSecond` as **Player attributes** — client UIs read those (never a game-specific remote).
 
-**UI** — `systems/ui/kit` provides `UIStyle` (cartoon kit, windows, buttons, HUD dock), `UIManager` (panel registry, tutorial lock), `Notice`, `Effects`, `SoundFX`, `NumberFormat` lives in core. Client UIs of other systems use these.
+**UI** — `systems/ui/kit` provides `UIStyle` (the template look: windows, buttons, shop cards, rows, HUD dock), `UIManager` (panel registry, tutorial lock), `Notice`, `Effects`, `SoundFX`, `NumberFormat` lives in core. Client UIs of other systems use these.
 
 ## Code rules (same as the template CLAUDE.md)
 - No comments unless the WHY is non-obvious; one short line max.

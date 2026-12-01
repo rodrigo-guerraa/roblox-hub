@@ -1,14 +1,32 @@
 # UI kit
 
-The shared client UI layer every hub system builds on: a bright cartoon style kit (`UIStyle`), panel coordination (`UIManager`), toasts (`Notice`), screen/world feedback (`Effects`), sound (`SoundFX`, `Music`), a loading screen and a top-centre currency counter.
+The shared client UI layer every hub system builds on: a style kit in the look of a free Roblox simulator UI template (`UIStyle`), panel coordination (`UIManager`), toasts (`Notice`), screen/world feedback (`Effects`), sound (`SoundFX`, `Music`, a Settings window), a loading screen and a bottom-centre money block.
+
+| ![The HUD on a desktop](../../../docs/images/ui-kit-hud-desktop.jpg) | ![The HUD on a phone](../../../docs/images/ui-kit-hud-phone.jpg) |
+| --- | --- |
+| ![A shop built from productCard and productTile](../../../docs/images/ui-kit-shop.jpg) | ![The Settings window](../../../docs/images/ui-kit-settings.jpg) |
+| ![Upgrade rows](../../../docs/images/ui-kit-upgrades.jpg) | ![List rows](../../../docs/images/ui-kit-teleport.jpg) |
+
+## The look
+
+Copied from the pictures of a free simulator UI template. No file, model or icon of it was imported: every shape is rebuilt in `UIStyle`. It replaces the kit's earlier glossy cartoon look.
+- **Windows:** a white body with a faint grey checker, a thick black outline, round corners, and a flat coloured title bar with a small white upper-case title on the left and a white X on the right (its target is never under 44 px). Each window has its own title colour (`UIStyle.TitleColors`, keyed by the window's UIManager key: Shop red, Pets orange, Upgrades green, Teleport purple, Codes and Trade blue, Settings grey, Changelogs yellow, plus the hub's own windows).
+- **The checker** is drawn without an image: rows of frames whose gradient steps between clear and tinted cells, cut short near round corners.
+- **Shop pieces:** cards in one bright colour with a white checker, a big icon, an outlined title, a description and a gold price pill; small square tiles in rows of three; a thin black divider; a "More coming soon!" footer.
+- **Rows:** level-to-level upgrade rows ("x1 → x1.25" and a green price button) and list rows with a coloured action pill, on grey checker cards.
+- **Buttons and switches:** green pills with a black outline and stroked white text; green ON / grey OFF pills; inputs are checker fields.
+- **Text:** Fredoka One everywhere (the closest built-in font to the template's chunky rounded type). Light or coloured text gets a black stroke; dark text on white goes without, as in the template. Labels made only of symbols use Gotham Bold (`Fonts.symbol`).
+- **HUD:** the menu is a two-column stack of bare icons on the left; with a mouse the name shows in a white tooltip with a black border on hover. On touch screens the icons stand alone, as in the template (a tile with a live timer keeps its text, `caption = true`). The money block sits at the bottom centre: a big green currency pill, a small white income pill above it and, while the player has a `Level` attribute, a level label with a progress bar under it. A row of small status icons sits bottom-left (with touch controls: right of the menu, since the thumbstick owns that corner). Travel tiles bottom-right are bare icons with a label, like the template's "?".
+
+**Icons that look out of place** (ours are kept; the template's were not copied): `Codes` (the "ABX" card) and `Friends` read as stickers next to the template's flat icons; the wheel tile uses `Star` (the template has a small wheel); `Gift` serves both the playtime gift and the daily reward, so the two tiles look the same; the status icons reuse `Click` and `CashBag`. Replace them with your game's pack.
 
 ## 1. What it does
 
 **Player-facing**
-- A loading screen (game title, bouncing icon, progress bar) that stays up until the game's initial data has arrived and the cartoon fonts have loaded (10 s safety timeout).
-- A currency counter at the top centre: icon, balance that counts up on gains and flashes red on spends, and a green income pill ("$37.5/s").
-- Glossy chunky buttons that bounce and click, modal windows with a title ribbon and round X (Escape closes), a HUD dock (2-wide menu grid mid-left, round travel row bottom-right) that avoids the phone thumbstick and jump button, pill toasts, flying coins, confetti, banners, floating text.
-- Background music playlist with a Music HUD tile to mute it.
+- A loading screen (game title, bouncing icon, progress bar over a checker) that stays up until the game's initial data has arrived and the fonts have loaded (10 s safety timeout).
+- The money block at the bottom centre: a green pill whose balance counts up on gains and flashes red on spends, a white income pill ("$37.5/s") and an optional level bar.
+- Pill buttons that bounce and click, windows with a coloured title bar and X (Escape closes), a HUD dock (bare icons in two columns mid-left, travel row bottom-right, status row bottom-left) that avoids the phone thumbstick and jump button, pill toasts, flying coins, confetti, banners, floating text.
+- Background music playlist and a Settings window with MUSIC and SFX switches (or, with Settings off, the old Music mute tile).
 
 **Technical**
 - Every ScreenGui is created by `UIStyle.screen` with `IgnoreGuiInset = true` and a `DisplayOrder` from the layering table below.
@@ -16,6 +34,8 @@ The shared client UI layer every hub system builds on: a bright cartoon style ki
 - The kit's fixes for known traps are built in (see `skills/roblox-lessons/references/ui.md`): `TextScaled` set after `TextWrapped`, `ScaleWithParentSize` for zero-height rows and grid cells, `CanvasSize` from `AbsoluteContentSize`, `screenTop/screenBottom` for AbsolutePosition vs the top-bar inset, separate named `UIScale`s (`PressScale`, `PopScale`, `FitScale`, `BumpScale`), windows sized from the screen with a max-size cap, font preload before the loading screen hides.
 
 Layering (`DisplayOrder`): HUD 2–4 (CurrencyDisplay 2, HudDock 3) · windows 5 · notices/dialogue 6 · reveals 7 · tutorial 9 · effects 20 · loading 100.
+
+Every target the kit draws is at least 44 px: the menu tiles stay at 46 px or more (when the room under the top bar runs out, the dock adds columns instead of shrinking), and the buttons inside upgrade rows, list rows and switches have a 44 px minimum.
 
 ## 2. Depends on
 
@@ -29,9 +49,9 @@ Layering (`DisplayOrder`): HUD 2–4 (CurrencyDisplay 2, HudDock 3) · windows 5
 | `client/Notice.lua` | `src/client/` | ModuleScript — `Notice.Show(text)` pill toast |
 | `client/Effects.lua` | `src/client/` | ModuleScript — flying coins, float text, confetti, banners, world bursts |
 | `client/SoundFX.lua` | `src/client/` | ModuleScript — named one-shot sounds in `SoundService.SFX` |
-| `client/Music.client.lua` | `src/client/` | LocalScript — playlist/ambience in `SoundService.Music` + Music mute tile |
+| `client/Music.client.lua` | `src/client/` | LocalScript — playlist/ambience in `SoundService.Music`, the Settings window (or the Music mute tile) |
 | `client/LoadingScreen.client.lua` | `src/client/` | LocalScript — loading overlay |
-| `client/CurrencyDisplay.client.lua` | `src/client/` | LocalScript — top-centre currency counter |
+| `client/CurrencyDisplay.client.lua` | `src/client/` | LocalScript — bottom-centre money block |
 | `shared/UIManager.lua` | `src/shared/` | ModuleScript — panel registry, mutual exclusion, tutorial lock |
 | `shared/UIConfig.lua` | `src/shared/` | ModuleScript — settings |
 | `shared/Icons.lua` | `src/shared/` | ModuleScript — icon asset ids |
@@ -42,15 +62,18 @@ Then edit `src/shared/UIConfig.lua`:
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `Title` | `"MY GAME"` | Loading-screen title |
-| `Currency.icon` / `prefix` / `rateSuffix` | `Icons.Coin`, `"$"`, `"/s"` | Counter icon (also the flying-coin image) and text format |
+| `Currency.icon` / `prefix` / `rateSuffix` | `Icons.Coin`, `"$"`, `"/s"` | The flying-coin image and the text format |
 | `Currency.showIncome` | `true` | Show the income pill (only while the income attribute exists) |
 | `Currency.attribute` / `incomeAttribute` | `"Currency"`, `"IncomePerSecond"` | Player attributes the counter reads |
+| `Level.enabled` / `prefix` | `true`, `"Lvl "` | The level label and bar under the currency pill |
+| `Level.attribute` / `xpAttribute` / `xpNeededAttribute` | `"Level"`, `"LevelXP"`, `"LevelXPNeeded"` | Player attributes it reads; the row shows only while `Level` exists |
+| `Settings.enabled` / `buttonOrder` | `true`, `9` | The Settings tile and window (MUSIC and SFX switches); it replaces the Music mute tile |
 | `LoadingScreen.enabled` | `true` | |
 | `LoadingScreen.waitEvents` | `{}` | RemoteEvents the screen waits for: `"UpdateX"` or `{ event = "UpdateX", request = "RequestX" }` (the request is fired once after connecting, because a queued payload only reaches the first listener) |
 | `LoadingScreen.waitAttributes` | `{ "Currency" }` | Player attributes that must be set |
 | `LoadingScreen.timeout` | `10` | Seconds before it hides anyway and `warn`s the missing names |
-| `LoadingScreen.icon`, `topColor`, `bottomColor`, `barColor` | star, greens, orange | Look |
-| `Music.enabled` / `muteButton` / `buttonOrder` | `true`, `true`, `9` | |
+| `LoadingScreen.icon`, `topColor`, `bottomColor`, `barColor` | star, blues, green | Look |
+| `Music.enabled` / `muteButton` / `buttonOrder` | `true`, `true`, `9` | The mute tile shows only with `Settings.enabled = false` |
 | `Music.tracks` | 3 APM library tracks | `{ id, volume }` list, shuffled |
 | `Music.ambience` | `nil` | A looped `{ id, volume }` bed. The reference game used jungle ambience `rbxassetid://9112805601` (volume 0.3) |
 | `Sounds` | `{}` | Extra or replacement `SoundFX` entries, `name = { id, volume?, pitch? }` |
@@ -70,30 +93,47 @@ None. `LoadingScreen` only listens to (and optionally fires) the remotes named i
 All builders take `(parent, props)` and return the instance. **Common props** (every builder): `name`, `anchor` (Vector2), `position` (UDim2), `size` (UDim2, default full), `order` (LayoutOrder), `z` (ZIndex), `visible` (false hides), `aspect` (number → adds `UIStyle.aspect`).
 
 **Theme tables**
-- `UIStyle.Colors`: `green blue purple gold orange red teal pink amber brown grey`
-- `UIStyle.Theme`: `outline panel panelEnd card cardLine well ink inkSoft white dim`
-- `UIStyle.Fonts`: `title` (LuckiestGuy), `body` (FredokaOne). Glyphs like ✓ are missing from these; use `Enum.Font.GothamBold` for them.
+- `UIStyle.Colors`: `green blue purple gold yellow orange red teal cyan pink amber brown grey dark`
+- `UIStyle.Theme`: `outline textOutline panel panelEnd card cardLine well ink inkSoft white dim checker disabled`
+- `UIStyle.TitleColors`: a window's title-bar colour by its UIManager key (add your own keys)
+- `UIStyle.Fonts`: `title` and `body` (FredokaOne), `symbol` (GothamBold, for ✓, arrows and shapes, which Fredoka One lacks)
+- `UIStyle.ROBUX`: the Robux glyph for price labels (`UIStyle.ROBUX .. " 29"`)
 
 **Helpers**
 - `isPhone()` → `ViewportSize.Y < 520`
 - `stroke(parent, width?=3, color?=Theme.outline, mode?=Border)` → UIStroke whose thickness follows screen height (authored for 720p)
 - `corner(parent, scale?=0.2)` → UICorner (reuses an existing one)
-- `gloss(parent)` → vertical white→grey UIGradient (multiplies `BackgroundColor3`, so recolouring keeps the shine)
+- `gloss(parent)` → a plain white UIGradient (the look is flat; kept so older callers still get a gradient back)
+- `textStroke(label, width?=2.4, color?)` → the black text stroke, on only while the text is light or coloured (always with `color`)
+- `checker(parent, { color?, alpha?, cell?, z? })` → the template's checker over a frame
+- `bounce(button)` → the press/hover scale and click sound every kit button has
 - `aspect(parent, ratio, dominant?=Width)` → UIAspectRatioConstraint; picks `ScaleWithParentSize` for a UIGridLayout or a zero-size other axis, else `FitWithinMaxSize`
 - `padding(parent, x?=0.04, y?=x)` → scale UIPadding
 
 **Builders**
-- `text(parent, props)` → TextLabel. `text`, `font`(=body), `color`(=ink), `wrap`(default true; false for one-liners), `rich`, `alignX`, `alignY`, `max` (MaxTextSize, 48), `outline` (true or width), `outlineColor`
+- `text(parent, props)` → TextLabel. `text`, `font`(=body), `color`(=ink), `wrap`(default true; false for one-liners), `rich`, `alignX`, `alignY`, `max` (MaxTextSize, 48), `outline` (width; `false` = no stroke; light text is stroked by default), `outlineColor`
 - `image(parent, props)` → ImageLabel. `image`, `square` (default true → 1:1 aspect unless `aspect` given)
-- `button(parent, props)` → glossy TextButton; text lives in child `Label`. `text`, `icon` (image id, left side), `color`(=green), `textColor`, `font`, `max`(40), `round` (pill), `outlineWidth`(3). Bounces and plays `click`.
+- `button(parent, props)` → pill TextButton with a black outline; text lives in child `Label`. `text`, `icon` (image id, left side), `color`(=green), `textColor`, `font`, `max`(40), `round` (`false` = rounded rectangle), `corner`, `outlineWidth`(3.2). Bounces and plays `click`.
 - `setText(button, text)`; `setEnabled(button, enabled, color?)` (greys out, sets `Active` and `Interactable`; `color` replaces the base colour); `isEnabled(button)`
-- `panel(parent, props)` → Frame. `color`(=Theme.panel), `transparency`, `corner`(0.12), `outlineWidth`(3; 0 = none), `outlineColor`, `gloss`
-- `card(parent, props)` → white `panel` with `cardLine` outline, width 2, corner 0.14
+- `panel(parent, props)` → Frame. `color`(=Theme.panel, white), `transparency`, `corner`(0.12), `outlineWidth`(3.2; 0 = none), `outlineColor`, `checker` (true or checker props)
+- `card(parent, props)` → a row or tile inside a window: light grey, checker, black outline 2.6, corner 0.16
+- `colorCard(parent, props)` → one bright `color` with a white checker; `button = true` makes it a bouncing TextButton
+- `pill(parent, props)` → small pill with `text`, `color`(white), `textColor`, `icon`; text in child `Label`
 - `scroll(parent, props)` → `ScrollingFrame, layout`. `gap`(8), `columns` (grid; else list), `cellAspect`(1). List rows: `Size = UDim2.new(1, 0, 0, 0)` + `UIStyle.aspect(row, ratio)`. CanvasSize follows the layout.
 - `bar(parent, props)` → `frame, set(fraction, text?)`. `color`, `outlineWidth`(2), `text = false` for no label; plus common positional props
 - `screen(name, order?=5, ignoreInset?=true)` → ScreenGui in PlayerGui, `ResetOnSpawn = false`
+- `titleBar(frame, { title, color, close? })` → `{ bar, title, close, place(height, radius) }`; `headed(frame, { title, color, close?, share?=0.1, least?=30, most?=56, onFit? })` puts that bar on any panel and keeps it sized in pixels (used by windows, the offline popup, the quest panel and the wheel's odds list)
+
+**Template pieces** (all take the common props too)
+- `productCard(parent, { color, icon, title, description, price, aspect?=3.9 })` → the shop card (a TextButton); use it for the wide "Starter Pack" banner as well
+- `productTile(parent, { color, icon, title, price })` → the small square shop tile; three to a row in a grid
+- `divider(parent)` → thin black rule; `footer(parent, { text?="More coming soon!" })`
+- `upgradeRow(parent, { icon, fromLabel?, toLabel?, from, to, price })` → `row, button, set({ fromLabel?, toLabel?, from?, to?, price?, maxed? })`
+- `listRow(parent, { icon, title, upper?, subtitle, action?, actionColor?, color? })` → `row, button`; `upper = false` keeps a player's name as typed
+- `toggle(parent, { value, onChange, onText?, offText? })` → `button, set(value), get()`; `toggleRow(parent, { label, value, onChange })` → `row, toggle, set`
+- `input(parent, { placeholder, text, max })` → `box, field` (a TextBox in a checker field)
 - `pop(object, from?=0.85)` → pop-in tween on the object's `PopScale`
-- `window(props)` → `win` modal. Props: `name` (ScreenGui), `key` (UIManager name), `title`, `icon`, `color` (ribbon, orange), `aspect`(1.55), `order`(5), `onOpen`, `onClose`. Returns `{ gui, overlay, frame, ribbon, title, icon, body, close, open(), hide(), toggle(), setTitle(text) }`; fill `win.body`. Open it with `UIManager.open(key)` / `win.open()` (respects the tutorial lock).
+- `window(props)` → `win` modal. Props: `name` (ScreenGui), `key` (UIManager name), `title` (shown upper-case), `color` (title bar; default `TitleColors[key]`, else red), `aspect`(1.55; a phone widens it), `height` (share of the screen height, 0.74), `phoneHeight` (1), `order`(5), `onOpen`, `onClose`; `icon` is accepted and not drawn (the template's bars have none). Returns `{ gui, overlay, frame, titleBar, ribbon (= titleBar, kept for older callers), title, icon (nil), body, close, open(), hide(), toggle(), setTitle(text), setColor(color) }`; fill `win.body`. A caller that changes the frame's aspect constraint keeps that shape. Open it with `UIManager.open(key)` / `win.open()` (respects the tutorial lock).
 - `styleButton(button, variant?)` → restyles an existing TextButton (`"close"` = red X). Legacy.
 - `fitToScreen(object, { margin?=8, belowTopBar? })` → `UIScale, refresh`; shrinks (never grows) an offset-sized object to fit its ScreenGui. `fitScale(object)` → the current fit (end pop tweens there).
 
@@ -104,8 +144,9 @@ All builders take `(parent, props)` and return the instance. **Common props** (e
 - `registerTopCard(guiObject)` → a top-centre element; `topLaneY(gap?=8, skip?)` → screen Y just below every visible registered top card (the currency counter's `Footprint` is registered; a banner registers itself and passes itself as `skip` when placing).
 
 **HUD dock**
-- `hudButton({ label, icon, color?, order?, dock? })` → `button, slot`. `icon` is an `rbxassetid://` image (or a text glyph). `dock = "travel"` puts a round tile in the bottom-right row, else the 2-wide menu grid. Tiles covered by an open UIManager panel hide themselves.
-- `UIStyle.LeftDock`, `UIStyle.TravelDock` → the dock frames (in `PlayerGui.HudDock`).
+- `hudButton({ label, icon, order?, dock?, tooltip?, caption? })` → `button, slot`. `icon` is an `rbxassetid://` image (or a text glyph). `dock = "travel"` puts a bare icon with its label in the bottom-right row, else the menu. `tooltip` is the hover text (default `label`); `caption = true` keeps the label under the icon on every device, for a live timer. `color` is still accepted and ignored. Tiles covered by an open UIManager panel hide themselves.
+- `statusIcon({ name, icon, title, detail?, text?, order? })` → `icon, set({ text?, title?, detail?, visible? })`: a small icon in the status row with a two-line tooltip on hover (a running boost, a bonus).
+- `UIStyle.LeftDock`, `UIStyle.TravelDock`, `UIStyle.StatusDock` → the dock frames (in `PlayerGui.HudDock`).
 
 **UIManager** (`ReplicatedStorage.UIManager`): `register(name, frame)` (opening one closes the others), `open/close/toggle(name)`, `isOpen(name)`, `getOpenPanels()`, `panelsChanged`, `setTutorialLock(locked, allowList?)`, `canOpen(name)`, `registerTutorialTarget(key, instance)`, `getTutorialTarget(key)`, `tutorialTargetRegistered`.
 
@@ -121,12 +162,15 @@ All builders take `(parent, props)` and return the instance. **Common props** (e
 
 1. **Play** (`start_stop_play`), then `get_console_output`: no errors; no `LoadingScreen: timeout` warning (if there is one, it names the missing event/attribute).
 2. **Loading screen**: in the `Client` datamodel, `PlayerGui.LoadingScreen` exists right after join and is gone within a few seconds once `Currency` is set.
-3. **Currency counter**: on the `Server`, `player:SetAttribute("Currency", 1234)` (or `EconomyAPI.Grant`) and `IncomePerSecond`; on the `Client`, `PlayerGui.CurrencyDisplay.Panel.Amount.Text` reads `$1.2K` after ~0.7 s and `Panel.Rate.Income.Text` the rate. Lower the balance: the text turns red then fades back. With `IncomePerSecond` unset the pill is hidden.
+3. **Money block**: on the `Server`, `player:SetAttribute("Currency", 1234)` (or `EconomyAPI.Grant`) and `IncomePerSecond`; on the `Client`, `PlayerGui.CurrencyDisplay.Panel.Amount.Text` reads `$1.2K` after ~0.7 s and `CurrencyDisplay.Rate.Income.Text` the rate. Lower the balance: the text turns red then fades back. With `IncomePerSecond` unset the income pill is hidden; with a `Level` attribute the level row appears under the pill.
 4. **Effects**: in the `Client`, `require(PlayerScripts.Effects).FlyCoins(Vector2.new(400, 400), 8, "+$50")` → coins fly to the counter; `screen_capture` mid-flight.
 5. **Windows / HUD**: build a test `UIStyle.window({ key = "Test", title = "TEST" })`, `UIManager.open("Test")`, screenshot; HUD tiles under it hide (`Visible = false`). Escape or the X closes it.
 6. **Layout on two screens** — `screen_capture` on desktop, then with Studio's device emulator on **iPhone 14 landscape**. For each window/HUD element, read `AbsolutePosition`/`AbsoluteSize` and confirm it lies inside `workspace.CurrentCamera.ViewportSize` (convert with `screenTop/screenBottom`), that labels' `TextBounds` aren't tiny inside big boxes, and that the menu sits above `TouchGui…ThumbstickStart` and the travel row left of `JumpButton`.
 7. **Known MCP limits**: mouse clicks don't reach the game while the device emulator is on (tap-test by hand, or fire the `Activated` handler logic from `execute_luau`); emulator screenshots don't render the 3D world or ViewportFrames; `execute_luau` connections die when the call returns (store captured values as attributes); moving the camera cancels ProximityPrompt holds.
 8. **Spec**: run `tests/UIManager.spec.lua` with the template's TestRunner.
+9. **LayoutCheck**: `template/tools/LayoutCheck.lua` `sweep()` at each size (from a temporary LocalScript in `.sandbox/` for `watch()`: a loop started from `execute_luau` stops when the call returns).
+
+**Verified on 2026-12-01** (template look) in the hub sandbox (fresh Baseplate, Rojo 34873, every system installed plus a temporary gallery of the template pieces): 155 specs pass; LayoutCheck finds nothing on the HUD or any window at 749 x 388 (phone emulator), 1339 x 798 (tablet emulator, touch) and 1920 x 1080 (shown at 1728 x 972); screenshots above. The Robux glyph draws in Fredoka One. **Not checked:** 1366 x 768 and an ultra-wide screen (no emulator preset), real clicks on the Settings switches and the tooltip (mouse input does not reach the game while the emulator is on), a gamepad.
 
 ## 7. Origin
 
@@ -141,3 +185,5 @@ Extracted from the reference game's `src` (a shipped Roblox simulator):
 | `Music.client.lua` | `client/Music.client.lua` | Reads `UIConfig.Music` (enable, mute tile, order, tracks, optional ambience). |
 | `LoadingScreen.client.lua` | `client/LoadingScreen.client.lua` | Wait list (events with optional re-pull request, and Player attributes), title, icon, colours and timeout come from `UIConfig`; remotes resolved through core `Remotes`. |
 | `CurrencyDisplay.client.lua` | `client/CoinDisplay.client.lua` | Reads the `Currency` / `IncomePerSecond` Player attributes instead of the reference game's remotes and client-side CPS math; ScreenGui renamed `CurrencyDisplay`; registers its `Footprint` as a top card and its `Panel` as the Effects target; the income pill hides when there is no income attribute. |
+
+**2026-12-01:** `UIStyle`, `CurrencyDisplay`, `Notice`, `LoadingScreen`, `Music` and `UIConfig` were restyled to the simulator-template look (see "The look"). Every earlier function and returned field still works; new ones were added, none renamed.

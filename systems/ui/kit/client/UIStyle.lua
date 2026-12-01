@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
+local TextService = game:GetService("TextService")
 
 local UIManager = require(ReplicatedStorage:WaitForChild("UIManager"))
 local SoundFX = require(script.Parent:WaitForChild("SoundFX"))
@@ -14,43 +15,76 @@ local C = Color3.fromRGB
 
 local UIStyle = {}
 
+-- The simulator-template look: white windows with a faint grey checker, thick black outlines, round corners,
+-- a flat coloured title bar, bright flat fills, and a chunky rounded font with a black stroke.
 UIStyle.Colors = {
-	green = C(92, 214, 64),
-	blue = C(58, 164, 255),
-	purple = C(168, 96, 255),
-	gold = C(255, 204, 40),
-	orange = C(255, 142, 36),
-	red = C(242, 66, 66),
-	teal = C(36, 204, 192),
-	pink = C(255, 104, 182),
-	amber = C(255, 172, 30),
-	brown = C(196, 128, 64),
-	grey = C(150, 150, 166),
+	green = C(92, 214, 46),
+	blue = C(48, 128, 242),
+	purple = C(148, 58, 232),
+	gold = C(255, 196, 28),
+	yellow = C(255, 196, 28),
+	orange = C(255, 132, 32),
+	red = C(232, 44, 62),
+	teal = C(32, 196, 226),
+	cyan = C(32, 196, 226),
+	pink = C(236, 62, 196),
+	amber = C(255, 176, 20),
+	brown = C(176, 112, 60),
+	grey = C(150, 152, 162),
+	dark = C(72, 74, 88),
 }
 
 UIStyle.Theme = {
-	outline = C(28, 20, 24),
-	panel = C(255, 247, 228),
-	panelEnd = C(246, 224, 186),
-	card = C(255, 255, 255),
-	cardLine = C(222, 198, 160),
-	well = C(238, 220, 188),
-	ink = C(74, 46, 26),
-	inkSoft = C(150, 116, 82),
+	outline = C(18, 18, 22),
+	textOutline = C(18, 18, 22),
+	panel = C(255, 255, 255),
+	panelEnd = C(255, 255, 255),
+	card = C(232, 232, 238),
+	cardLine = C(18, 18, 22),
+	well = C(48, 50, 60),
+	ink = C(34, 34, 42),
+	inkSoft = C(104, 106, 118),
 	white = C(255, 255, 255),
-	dim = C(10, 8, 14),
+	dim = C(0, 0, 0),
+	checker = C(0, 0, 0),
+	disabled = C(150, 152, 162),
+}
+
+-- each window has its own title-bar colour, keyed by its UIManager key (a window's `color` prop wins)
+UIStyle.TitleColors = {
+	Shop = C(232, 44, 62),
+	Pets = C(255, 132, 32),
+	Upgrades = C(92, 200, 46),
+	Rebirth = C(232, 44, 62),
+	Teleport = C(148, 58, 232),
+	Codes = C(48, 128, 242),
+	Trade = C(48, 128, 242),
+	Settings = C(120, 122, 134),
+	Changelogs = C(255, 176, 20),
+	Rewards = C(232, 44, 62),
+	Gift = C(232, 44, 62),
+	Daily = C(32, 176, 226),
+	Group = C(48, 128, 242),
+	Offline = C(148, 58, 232),
+	Quests = C(255, 176, 20),
+	Wheel = C(236, 62, 196),
 }
 
 UIStyle.Fonts = {
-	title = Enum.Font.LuckiestGuy,
+	title = Enum.Font.FredokaOne,
 	body = Enum.Font.FredokaOne,
+	-- Fredoka One has no ✓, arrows or shapes: labels made only of those use this
+	symbol = Enum.Font.GothamBold,
 }
+
+-- the Robux glyph Roblox draws in any font, for price labels
+UIStyle.ROBUX = utf8.char(0xE002)
 
 function UIStyle.isPhone()
 	return camera.ViewportSize.Y < 520
 end
 
--- outline widths are authored for a 720p screen and follow the screen height, so cartoon outlines stay in proportion
+-- outline widths are authored for a 720p screen and follow the screen height, so outlines stay in proportion
 local strokes = setmetatable({}, { __mode = "k" })
 
 local function strokeFactor()
@@ -82,15 +116,12 @@ function UIStyle.corner(parent, scale)
 	return corner
 end
 
--- the gradient multiplies BackgroundColor3, so recolouring a button by state keeps its shine
+-- flat fills: the gradient is plain white (multiplying by white changes nothing). Kept so callers of the old glossy
+-- kit still get a UIGradient back
 function UIStyle.gloss(parent)
 	local gradient = parent:FindFirstChildOfClass("UIGradient") or Instance.new("UIGradient")
 	gradient.Rotation = 90
-	gradient.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, C(255, 255, 255)),
-		ColorSequenceKeypoint.new(0.45, C(238, 238, 238)),
-		ColorSequenceKeypoint.new(1, C(176, 176, 176)),
-	})
+	gradient.Color = ColorSequence.new(C(255, 255, 255))
 	gradient.Parent = parent
 	return gradient
 end
@@ -136,7 +167,23 @@ local function applyCommon(object, props)
 	end
 end
 
--- scaled text with a size cap; `outline` gives it the cartoon text outline
+local function isDark(color)
+	return 0.299 * color.R + 0.587 * color.G + 0.114 * color.B < 0.45
+end
+
+-- the black stroke on light or coloured text; dark text on a light panel goes without, as in the template
+function UIStyle.textStroke(label, width, color)
+	local stroke =
+		UIStyle.stroke(label, width or 2.4, color or UIStyle.Theme.textOutline, Enum.ApplyStrokeMode.Contextual)
+	local function follow()
+		stroke.Enabled = color ~= nil or not isDark(label.TextColor3)
+	end
+	follow()
+	label:GetPropertyChangedSignal("TextColor3"):Connect(follow)
+	return stroke
+end
+
+-- scaled text with a size cap; light or coloured text gets the black stroke (`outline` = width, false = none)
 function UIStyle.text(parent, props)
 	props = props or {}
 	local label = Instance.new("TextLabel")
@@ -155,13 +202,8 @@ function UIStyle.text(parent, props)
 	cap.MaxTextSize = props.max or 48
 	cap.MinTextSize = 6
 	cap.Parent = label
-	if props.outline then
-		UIStyle.stroke(
-			label,
-			type(props.outline) == "number" and props.outline or 2,
-			props.outlineColor,
-			Enum.ApplyStrokeMode.Contextual
-		)
+	if props.outline ~= false then
+		UIStyle.textStroke(label, type(props.outline) == "number" and props.outline or 2.4, props.outlineColor)
 	end
 	label.Parent = parent
 	return label
@@ -188,10 +230,12 @@ local function bounce(button)
 		scale.Name = "PressScale"
 		scale.Parent = button
 	end
-	local function to(value)
-		TweenService
-			:Create(scale, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = value })
-			:Play()
+	local function to(value, seconds)
+		TweenService:Create(
+			scale,
+			TweenInfo.new(seconds or 0.12, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+			{ Scale = value }
+		):Play()
 	end
 	button.MouseEnter:Connect(function()
 		to(1.06)
@@ -200,7 +244,7 @@ local function bounce(button)
 		to(1)
 	end)
 	button.MouseButton1Down:Connect(function()
-		to(0.92)
+		to(0.92, 0.08)
 	end)
 	button.MouseButton1Up:Connect(function()
 		to(1)
@@ -209,8 +253,117 @@ local function bounce(button)
 		SoundFX.play("click")
 	end)
 end
+UIStyle.bounce = bounce
 
--- a chunky glossy button; its text lives in the child "Label" (UIStyle.setText) so it can carry a real outline
+-- A faint checker over a frame, the template's background. Drawn without an image: each row is a frame whose
+-- gradient steps between clear and tinted cells (a gradient holds 20 keypoints, so at most ten cells a piece).
+-- Rows near a round corner are cut short so no cell shows outside the curve.
+local CHECKER_CELLS = 10
+
+local stepped = {}
+local function steppedSequence(count, first, alpha)
+	local key = count .. ":" .. first .. ":" .. alpha
+	if stepped[key] then
+		return stepped[key]
+	end
+	local points = {}
+	for index = 0, count - 1 do
+		local value = if (index + first) % 2 == 0 then alpha else 1
+		table.insert(points, NumberSequenceKeypoint.new(index / count, value))
+		table.insert(points, NumberSequenceKeypoint.new(math.max((index + 1) / count - 0.0005, index / count), value))
+	end
+	points[#points] = NumberSequenceKeypoint.new(1, points[#points].Value)
+	stepped[key] = NumberSequence.new(points)
+	return stepped[key]
+end
+
+-- props: color (cell tint, black), alpha (cell transparency, 0.955), cell (pixels; default follows the screen), z
+function UIStyle.checker(parent, props)
+	props = props or {}
+	local holder = Instance.new("Frame")
+	holder.Name = "Checker"
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromScale(1, 1)
+	holder.ZIndex = props.z or 0
+	holder.Parent = parent
+	local color = props.color or UIStyle.Theme.checker
+	local alpha = props.alpha or 0.955
+	local built = nil
+
+	local function build()
+		local size = parent.AbsoluteSize
+		if size.X < 4 or size.Y < 4 then
+			return
+		end
+		-- a pop-in tween scales the frame but keeps its shape: only a new shape or a real resize rebuilds
+		if built then
+			local ratio = size.X / built.X
+			if
+				math.abs(size.X / size.Y - built.X / built.Y) < 0.03 * (built.X / built.Y)
+				and ratio > 0.7
+				and ratio < 1.4
+			then
+				return
+			end
+		end
+		built = size
+		holder:ClearAllChildren()
+		local cell = props.cell or math.clamp(camera.ViewportSize.Y * 0.032, 9, 30)
+		local cols = math.max(2, math.floor(size.X / cell + 0.5))
+		local rows = math.max(1, math.floor(size.Y / cell + 0.5))
+		local corner = parent:FindFirstChildOfClass("UICorner")
+		local radius = 0
+		if corner then
+			radius = math.min(
+				corner.CornerRadius.Scale * math.min(size.X, size.Y) + corner.CornerRadius.Offset,
+				math.min(size.X, size.Y) / 2
+			)
+		end
+		local rowHeight = size.Y / rows
+		for row = 0, rows - 1 do
+			local top, bottom = row * rowHeight, (row + 1) * rowHeight
+			local inset = 0
+			if radius > 0 then
+				local into = math.max(radius - top, bottom - (size.Y - radius), 0)
+				if into > 0 then
+					into = math.min(into, radius)
+					inset = radius - math.sqrt(math.max(radius * radius - into * into, 0))
+				end
+			end
+			local strip = Instance.new("Frame")
+			strip.Name = "Row" .. row
+			strip.BackgroundTransparency = 1
+			strip.BorderSizePixel = 0
+			strip.ClipsDescendants = inset > 0
+			strip.Position = UDim2.new(0, math.ceil(inset), row / rows, 0)
+			strip.Size = UDim2.new(1, -2 * math.ceil(inset), 1 / rows, 0)
+			strip.ZIndex = holder.ZIndex
+			for first = 0, cols - 1, CHECKER_CELLS do
+				local count = math.min(CHECKER_CELLS, cols - first)
+				local piece = Instance.new("Frame")
+				piece.Name = "Cells" .. first
+				piece.BorderSizePixel = 0
+				piece.BackgroundColor3 = color
+				piece.ZIndex = holder.ZIndex
+				piece.Position = UDim2.new(first / cols, -math.ceil(inset), 0, 0)
+				piece.Size = UDim2.fromScale(count / cols, 1)
+				local gradient = Instance.new("UIGradient")
+				gradient.Transparency = steppedSequence(count, (first + row) % 2, alpha)
+				gradient.Parent = piece
+				piece.Parent = strip
+			end
+			strip.Parent = holder
+		end
+	end
+	parent:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		task.defer(build)
+	end)
+	task.defer(build)
+	return holder
+end
+
+-- a pill button with a thick black outline; its text lives in the child "Label" (UIStyle.setText) so it carries the
+-- stroke. `round = false` gives a rounded rectangle instead of a pill
 function UIStyle.button(parent, props)
 	props = props or {}
 	local button = Instance.new("TextButton")
@@ -220,9 +373,8 @@ function UIStyle.button(parent, props)
 	button.BorderSizePixel = 0
 	button.Text = ""
 	button:SetAttribute("BaseColor", button.BackgroundColor3)
-	UIStyle.corner(button, props.round and 0.5 or 0.28)
-	UIStyle.stroke(button, props.outlineWidth or 3)
-	UIStyle.gloss(button)
+	UIStyle.corner(button, props.corner or (if props.round == false then 0.3 else 0.5))
+	UIStyle.stroke(button, props.outlineWidth or 3.2)
 
 	local hasIcon = props.icon ~= nil and props.icon ~= ""
 	if hasIcon then
@@ -238,13 +390,13 @@ function UIStyle.button(parent, props)
 		UIStyle.text(button, {
 			name = "Label",
 			text = props.text,
-			font = props.font or UIStyle.Fonts.body,
+			font = props.font or UIStyle.Fonts.title,
 			color = props.textColor or UIStyle.Theme.white,
-			outline = 2,
+			outline = 2.4,
 			max = props.max or 40,
 			anchor = Vector2.new(hasIcon and 1 or 0.5, 0.5),
 			position = hasIcon and UDim2.fromScale(0.95, 0.5) or UDim2.fromScale(0.5, 0.5),
-			size = hasIcon and UDim2.fromScale(0.6, 0.72) or UDim2.fromScale(0.86, 0.72),
+			size = hasIcon and UDim2.fromScale(0.6, 0.72) or UDim2.fromScale(0.84, 0.7),
 		})
 	end
 	bounce(button)
@@ -269,7 +421,7 @@ function UIStyle.setEnabled(button, enabled, color)
 	button.Active = enabled
 	button.Interactable = enabled
 	button.BackgroundColor3 = enabled and (button:GetAttribute("BaseColor") or UIStyle.Colors.green)
-		or UIStyle.Colors.grey
+		or UIStyle.Theme.disabled
 	button:SetAttribute("Enabled", enabled)
 end
 
@@ -277,34 +429,73 @@ function UIStyle.isEnabled(button)
 	return button:GetAttribute("Enabled") ~= false
 end
 
--- a rounded, outlined frame: the base for windows, cards and wells
+-- a thumb-sized target however small the row that holds the button gets
+local function minTarget(button)
+	local cap = Instance.new("UISizeConstraint")
+	cap.MinSize = Vector2.new(44, 44)
+	cap.Parent = button
+end
+
+local function surface(object, props)
+	applyCommon(object, props)
+	object.BackgroundColor3 = props.color or UIStyle.Theme.panel
+	object.BorderSizePixel = 0
+	if props.transparency then
+		object.BackgroundTransparency = props.transparency
+	end
+	UIStyle.corner(object, props.corner or 0.12)
+	if props.outlineWidth ~= 0 then
+		UIStyle.stroke(object, props.outlineWidth or 3.2, props.outlineColor)
+	end
+	if props.checker then
+		UIStyle.checker(object, type(props.checker) == "table" and props.checker or nil)
+	end
+	if props.gloss then
+		UIStyle.gloss(object)
+	end
+end
+
+-- a rounded frame with a thick black outline: the base for windows, cards and wells. `checker = true` (or checker
+-- props) adds the template's faint checker
 function UIStyle.panel(parent, props)
 	props = props or {}
 	local frame = Instance.new("Frame")
-	applyCommon(frame, props)
-	frame.BackgroundColor3 = props.color or UIStyle.Theme.panel
-	frame.BorderSizePixel = 0
-	if props.transparency then
-		frame.BackgroundTransparency = props.transparency
-	end
-	UIStyle.corner(frame, props.corner or 0.12)
-	if props.outlineWidth ~= 0 then
-		UIStyle.stroke(frame, props.outlineWidth or 3, props.outlineColor)
-	end
-	if props.gloss then
-		UIStyle.gloss(frame)
-	end
+	surface(frame, props)
 	frame.Parent = parent
 	return frame
 end
 
+-- a row or tile inside a window: light grey with the checker and a black outline
 function UIStyle.card(parent, props)
 	props = props or {}
 	props.color = props.color or UIStyle.Theme.card
 	props.outlineColor = props.outlineColor or UIStyle.Theme.cardLine
-	props.outlineWidth = props.outlineWidth or 2
-	props.corner = props.corner or 0.14
+	props.outlineWidth = props.outlineWidth or 2.6
+	props.corner = props.corner or 0.16
+	if props.checker == nil then
+		props.checker = true
+	end
 	return UIStyle.panel(parent, props)
+end
+
+local WHITE_CHECKER = { color = C(255, 255, 255), alpha = 0.84 }
+
+-- a bright card from the template's shop: one colour with a light checker over it. `button = true` makes it a
+-- TextButton that bounces and clicks
+function UIStyle.colorCard(parent, props)
+	props = props or {}
+	props.outlineWidth = props.outlineWidth or 3
+	props.corner = props.corner or 0.16
+	props.checker = WHITE_CHECKER
+	local object = Instance.new(props.button and "TextButton" or "Frame")
+	surface(object, props)
+	if props.button then
+		object.Text = ""
+		object.AutoButtonColor = false
+		bounce(object)
+	end
+	object.Parent = parent
+	return object
 end
 
 -- a scrolling list (rows stack) or grid (`columns` per row); rows/cells get their height from an aspect ratio, so the
@@ -317,8 +508,8 @@ function UIStyle.scroll(parent, props)
 	scroll.BorderSizePixel = 0
 	scroll.CanvasSize = UDim2.new()
 	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
-	scroll.ScrollBarThickness = UIStyle.isPhone() and 4 or 7
-	scroll.ScrollBarImageColor3 = UIStyle.Theme.inkSoft
+	scroll.ScrollBarThickness = UIStyle.isPhone() and 5 or 8
+	scroll.ScrollBarImageColor3 = UIStyle.Theme.outline
 	scroll.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
 
 	local gap = props.gap or 8
@@ -336,17 +527,17 @@ function UIStyle.scroll(parent, props)
 	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	layout.Parent = scroll
 
-	-- room for the outlines of the first and last rows
+	-- room for the thick outlines of the first and last rows
 	local padding = Instance.new("UIPadding")
-	padding.PaddingTop = UDim.new(0, 6)
-	padding.PaddingBottom = UDim.new(0, 6)
-	padding.PaddingLeft = UDim.new(0, 4)
-	padding.PaddingRight = UDim.new(0, 4)
+	padding.PaddingTop = UDim.new(0, 7)
+	padding.PaddingBottom = UDim.new(0, 7)
+	padding.PaddingLeft = UDim.new(0, 6)
+	padding.PaddingRight = UDim.new(0, 6)
 	padding.Parent = scroll
 
 	-- AutomaticCanvasSize undercounts rows sized by aspect constraints, cutting off the end of the list
 	local function fitCanvas()
-		scroll.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 12)
+		scroll.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 14)
 	end
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitCanvas)
 	fitCanvas()
@@ -355,7 +546,7 @@ function UIStyle.scroll(parent, props)
 	return scroll, layout
 end
 
--- a progress bar; returns the frame and set(fraction)
+-- a progress bar: a dark pill with a black outline and a bright fill; returns the frame and set(fraction, text?)
 function UIStyle.bar(parent, props)
 	props = props or {}
 	local back = UIStyle.panel(parent, {
@@ -366,7 +557,7 @@ function UIStyle.bar(parent, props)
 		order = props.order,
 		color = UIStyle.Theme.well,
 		corner = 0.5,
-		outlineWidth = props.outlineWidth or 2,
+		outlineWidth = props.outlineWidth or 2.6,
 	})
 	local fill = UIStyle.panel(back, {
 		name = "Fill",
@@ -374,15 +565,15 @@ function UIStyle.bar(parent, props)
 		color = props.color or UIStyle.Colors.green,
 		corner = 0.5,
 		outlineWidth = 0,
-		gloss = true,
 	})
 	local label
 	if props.text ~= false then
 		label = UIStyle.text(back, {
 			name = "Label",
+			font = UIStyle.Fonts.title,
 			color = UIStyle.Theme.white,
 			outline = 2,
-			size = UDim2.fromScale(0.94, 0.8),
+			size = UDim2.fromScale(0.94, 0.82),
 			anchor = Vector2.new(0.5, 0.5),
 			position = UDim2.fromScale(0.5, 0.5),
 			z = 2,
@@ -436,8 +627,116 @@ function UIStyle.pop(object, from)
 		:Play()
 end
 
--- a modal window: dimmed backdrop, cream panel, coloured title ribbon over the top edge, round close button.
--- Registered with UIManager under props.key; fill win.body. Sized from the screen with a fixed aspect ratio
+-- the template's title bar: a flat coloured strip across the top of a panel, round only at the top, a small white
+-- upper-case title on the left and, with `close = true`, a white X on the right. Call the returned
+-- place(height, radius) when the panel changes size (UIStyle.headed does it for you)
+function UIStyle.titleBar(frame, props)
+	local bar = Instance.new("Frame")
+	bar.Name = "TitleBar"
+	bar.BackgroundColor3 = props.color or UIStyle.Colors.red
+	bar.BorderSizePixel = 0
+	bar.ZIndex = 3
+	bar.Parent = frame
+	local barCorner = Instance.new("UICorner")
+	barCorner.Parent = bar
+	-- squares off the bottom corners
+	local square = Instance.new("Frame")
+	square.Name = "Square"
+	square.AnchorPoint = Vector2.new(0, 1)
+	square.Position = UDim2.fromScale(0, 1)
+	square.Size = UDim2.fromScale(1, 0.5)
+	square.BackgroundColor3 = bar.BackgroundColor3
+	square.BorderSizePixel = 0
+	square.ZIndex = 3
+	square.Parent = bar
+	bar:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
+		square.BackgroundColor3 = bar.BackgroundColor3
+	end)
+	local title = UIStyle.text(bar, {
+		name = "Title",
+		text = string.upper(props.title or ""),
+		font = UIStyle.Fonts.title,
+		color = UIStyle.Theme.white,
+		outline = 1.8,
+		alignX = Enum.TextXAlignment.Left,
+		wrap = false,
+		max = 40,
+		position = UDim2.fromScale(0.035, 0.2),
+		size = UDim2.fromScale(0.78, 0.6),
+		z = 4,
+	})
+	local close
+	if props.close then
+		close = Instance.new("TextButton")
+		close.Name = "Close"
+		close.AnchorPoint = Vector2.new(1, 0.5)
+		close.BackgroundTransparency = 1
+		close.AutoButtonColor = false
+		close.Text = ""
+		close.ZIndex = 5
+		close.Parent = bar
+		UIStyle.text(close, {
+			name = "Label",
+			text = "X",
+			font = UIStyle.Fonts.title,
+			color = UIStyle.Theme.white,
+			outline = 2,
+			anchor = Vector2.new(0.5, 0.5),
+			position = UDim2.fromScale(0.5, 0.5),
+			size = UDim2.fromScale(0.62, 0.56),
+			max = 40,
+			z = 6,
+		})
+		bounce(close)
+	end
+	local function place(height, radius)
+		bar.Size = UDim2.new(1, 0, 0, height)
+		barCorner.CornerRadius = UDim.new(0, radius)
+		square.Visible = radius > 0
+		if close then
+			-- the X is drawn the bar's height but takes a thumb-sized target
+			local target = math.max(height, 44)
+			close.Size = UDim2.fromOffset(target, target)
+			close.Position = UDim2.new(1, -math.floor(height * 0.12), 0.5, 0)
+		end
+	end
+	return { bar = bar, title = title, close = close, place = place }
+end
+
+-- A title bar on any panel, kept in pixels as the panel resizes: the bar's height is `share` of the panel's
+-- (clamped to `least`..`most`) and the panel's corners follow. `onFit(barHeight, size)` runs after each fit
+function UIStyle.headed(frame, props)
+	local head = UIStyle.titleBar(frame, props)
+	local corner = UIStyle.corner(frame, 0.1)
+	local function fit()
+		local size = frame.AbsoluteSize
+		for _, name in { "PopScale", "FitScale" } do
+			local scale = frame:FindFirstChild(name)
+			if scale and scale:IsA("UIScale") and scale.Scale > 0.01 then
+				size /= scale.Scale
+			end
+		end
+		if size.Y <= 0 then
+			return
+		end
+		local barHeight = math.floor(math.clamp(size.Y * (props.share or 0.1), props.least or 30, props.most or 56))
+		local radius = math.floor(math.clamp(math.min(size.X, size.Y) * 0.045, 8, 22))
+		corner.CornerRadius = UDim.new(0, radius)
+		head.place(barHeight, radius)
+		head.height = barHeight
+		if props.onFit then
+			props.onFit(barHeight, size)
+		end
+	end
+	frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	task.defer(fit)
+	head.fit = fit
+	return head
+end
+
+-- a modal window: dimmed backdrop, a white checker panel with a thick black outline and a coloured title bar
+-- (`color`, else UIStyle.TitleColors[key], else red). Registered with UIManager under props.key; fill win.body.
+-- Sized from the screen with a fixed aspect ratio: `height` is its share of the screen height (0.74; `phoneHeight` 1)
 function UIStyle.window(props)
 	local gui = UIStyle.screen(props.name, props.order or 5)
 
@@ -445,7 +744,7 @@ function UIStyle.window(props)
 	overlay.Name = "Overlay"
 	overlay.Size = UDim2.fromScale(1, 1)
 	overlay.BackgroundColor3 = UIStyle.Theme.dim
-	overlay.BackgroundTransparency = 0.45
+	overlay.BackgroundTransparency = 0.6
 	overlay.Active = true
 	overlay.Visible = false
 	overlay.Parent = gui
@@ -454,91 +753,61 @@ function UIStyle.window(props)
 		name = "Panel",
 		anchor = Vector2.new(0.5, 0.5),
 		color = UIStyle.Theme.panel,
-		corner = 0.05,
 		outlineWidth = 4,
+		checker = true,
 	})
-	local gradient = Instance.new("UIGradient")
-	gradient.Rotation = 90
-	gradient.Color = ColorSequence.new(C(255, 255, 255), C(240, 228, 206))
-	gradient.Parent = frame
-	UIStyle.aspect(frame, props.aspect or 1.55)
+	local ratio = UIStyle.aspect(frame, props.aspect or 1.55)
 	local cap = Instance.new("UISizeConstraint")
-	cap.MaxSize = Vector2.new(1320, 860)
+	cap.MaxSize = Vector2.new(1180, 780)
 	cap.Parent = frame
-
-	local function place()
-		local inset = GuiService:GetGuiInset().Y
-		frame.Position = UDim2.new(0.5, 0, 0.5, math.floor(inset / 2) + (UIStyle.isPhone() and 6 or 12))
-		frame.Size = UIStyle.isPhone() and UDim2.new(0.94, 0, 0.84, -inset) or UDim2.new(0.84, 0, 0.78, -inset)
-	end
-	place()
-	camera:GetPropertyChangedSignal("ViewportSize"):Connect(place)
-
-	local ribbon = UIStyle.panel(frame, {
-		name = "Ribbon",
-		anchor = Vector2.new(0.5, 0.5),
-		position = UDim2.fromScale(0.5, 0),
-		size = UDim2.fromScale(0.46, 0.13),
-		color = props.color or UIStyle.Colors.orange,
-		corner = 0.5,
-		outlineWidth = 4,
-		gloss = true,
-		z = 3,
-	})
-	local title = UIStyle.text(ribbon, {
-		name = "Title",
-		text = props.title or "",
-		font = UIStyle.Fonts.title,
-		color = UIStyle.Theme.white,
-		outline = 3,
-		max = 56,
-		anchor = Vector2.new(0.5, 0.5),
-		position = UDim2.fromScale(props.icon and 0.59 or 0.5, 0.54),
-		size = UDim2.fromScale(props.icon and 0.62 or 0.84, 0.78),
-		z = 4,
-	})
-	local icon
-	if props.icon then
-		icon = UIStyle.image(ribbon, {
-			name = "Icon",
-			image = props.icon,
-			anchor = Vector2.new(0.5, 0.5),
-			position = UDim2.fromScale(0.07, 0.42),
-			size = UDim2.fromScale(0.5, 1.7),
-			z = 5,
-		})
-	end
-
-	local close = UIStyle.button(frame, {
-		name = "Close",
-		text = "X",
-		font = UIStyle.Fonts.title,
-		color = UIStyle.Colors.red,
-		round = true,
-		outlineWidth = 3,
-		anchor = Vector2.new(0.5, 0.5),
-		position = UDim2.new(1, -6, 0, 6),
-		size = UDim2.fromScale(0.13, 0.13),
-		aspect = 1,
-		z = 5,
-	})
 
 	local body = Instance.new("Frame")
 	body.Name = "Body"
 	body.BackgroundTransparency = 1
-	body.Position = UDim2.fromScale(0.035, 0.12)
-	body.Size = UDim2.fromScale(0.93, 0.84)
+	body.ZIndex = 1
 	body.Parent = frame
+
+	local head = UIStyle.headed(frame, {
+		title = props.title,
+		color = props.color or UIStyle.TitleColors[props.key] or UIStyle.Colors.red,
+		close = true,
+		onFit = function(barHeight, size)
+			local pad = math.floor(math.clamp(size.Y * 0.025, 6, 16))
+			body.Position = UDim2.fromOffset(pad + 2, barHeight + pad)
+			body.Size = UDim2.new(1, -2 * (pad + 2), 1, -(barHeight + 2 * pad))
+		end,
+	})
+
+	-- a phone in landscape is short and wide: the window takes the height under the top bar and a wider shape.
+	-- A caller that sets the aspect constraint itself is respected: its value becomes the new base shape
+	local baseAspect, applied = props.aspect or 1.55, nil
+	local function place()
+		local inset = GuiService:GetGuiInset().Y
+		local phone = UIStyle.isPhone()
+		if applied and math.abs(ratio.AspectRatio - applied.value) > 0.001 then
+			baseAspect = ratio.AspectRatio / applied.factor
+		end
+		applied = { factor = phone and 1.25 or 1 }
+		applied.value = baseAspect * applied.factor
+		ratio.AspectRatio = applied.value
+		frame.Position = UDim2.new(0.5, 0, 0.5, math.floor(inset / 2) + (phone and 6 or 10))
+		frame.Size = phone and UDim2.new(0.94, 0, props.phoneHeight or 1, -(inset + 28))
+			or UDim2.new(0.84, 0, props.height or 0.74, -inset)
+		task.defer(head.fit)
+	end
+	place()
+	camera:GetPropertyChangedSignal("ViewportSize"):Connect(place)
 
 	local win = {
 		gui = gui,
 		overlay = overlay,
 		frame = frame,
-		ribbon = ribbon,
-		title = title,
-		icon = icon,
+		ribbon = head.bar,
+		titleBar = head.bar,
+		title = head.title,
+		icon = nil,
 		body = body,
-		close = close,
+		close = head.close,
 	}
 
 	function win.open()
@@ -555,7 +824,10 @@ function UIStyle.window(props)
 		end
 	end
 	function win.setTitle(text)
-		title.Text = text
+		head.title.Text = string.upper(text)
+	end
+	function win.setColor(color)
+		head.bar.BackgroundColor3 = color
 	end
 
 	UIManager.register(props.key, overlay)
@@ -569,7 +841,7 @@ function UIStyle.window(props)
 			props.onClose()
 		end
 	end)
-	close.Activated:Connect(win.hide)
+	head.close.Activated:Connect(win.hide)
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if not processed and input.KeyCode == Enum.KeyCode.Escape and overlay.Visible then
 			win.hide()
@@ -582,24 +854,512 @@ end
 function UIStyle.styleButton(button, variant)
 	button.AutoButtonColor = false
 	button.BorderSizePixel = 0
-	button.Font = UIStyle.Fonts.body
+	button.Font = UIStyle.Fonts.title
 	button.TextColor3 = UIStyle.Theme.white
-	button.TextStrokeColor3 = UIStyle.Theme.outline
-	button.TextStrokeTransparency = 0.2
+	button.TextStrokeColor3 = UIStyle.Theme.textOutline
+	button.TextStrokeTransparency = 0
 	button:SetAttribute("BaseColor", button.BackgroundColor3)
-	UIStyle.corner(button, variant == "close" and 0.5 or 0.28)
+	UIStyle.corner(button, 0.5)
 	if not button:FindFirstChildOfClass("UIStroke") then
-		UIStyle.stroke(button, 3)
+		UIStyle.stroke(button, 3.2)
 	end
-	UIStyle.gloss(button)
 	if variant == "close" then
 		button.BackgroundColor3 = UIStyle.Colors.red
 		button.Text = "X"
-		button.Font = UIStyle.Fonts.title
 		button.TextSize = math.max(button.TextSize, 16)
 	end
 	bounce(button)
 	return button
+end
+
+-- Template pieces ------------------------------------------------------------------------------------------------
+
+-- a small pill: `text`, `color` (white), `textColor` (ink on white, else white with a stroke), `icon` on the left
+function UIStyle.pill(parent, props)
+	props = props or {}
+	local color = props.color or UIStyle.Theme.panel
+	local pill = UIStyle.panel(parent, {
+		name = props.name or "Pill",
+		anchor = props.anchor,
+		position = props.position,
+		size = props.size,
+		order = props.order,
+		z = props.z,
+		visible = props.visible,
+		aspect = props.aspect,
+		color = color,
+		corner = 0.5,
+		outlineWidth = props.outlineWidth or 2.6,
+	})
+	local hasIcon = props.icon ~= nil and props.icon ~= ""
+	if hasIcon then
+		UIStyle.image(pill, {
+			name = "Icon",
+			image = props.icon,
+			anchor = Vector2.new(0.5, 0.5),
+			position = UDim2.fromScale(0.13, 0.5),
+			size = UDim2.fromScale(0.5, 1.15),
+			z = (props.z or 1) + 1,
+		})
+	end
+	UIStyle.text(pill, {
+		name = "Label",
+		text = props.text or "",
+		font = UIStyle.Fonts.title,
+		color = props.textColor or (isDark(color) and UIStyle.Theme.white or UIStyle.Theme.ink),
+		wrap = false,
+		max = props.max or 40,
+		anchor = Vector2.new(0.5, 0.5),
+		position = UDim2.fromScale(hasIcon and 0.58 or 0.5, 0.5),
+		size = UDim2.fromScale(hasIcon and 0.7 or 0.86, 0.72),
+		z = (props.z or 1) + 1,
+	})
+	return pill
+end
+
+-- a price pill as the template's shop shows it ("R$ 29" bottom right of a card)
+local function pricePill(parent, text, props)
+	return UIStyle.pill(parent, {
+		name = "Price",
+		text = text,
+		color = UIStyle.Colors.gold,
+		textColor = UIStyle.Theme.white,
+		anchor = props.anchor,
+		position = props.position,
+		size = props.size,
+		outlineWidth = 2.4,
+		z = 4,
+	})
+end
+
+-- The template's shop card: one bright colour + checker, a big icon on the left, a bold outlined title, a small
+-- description and a price pill at the bottom right. The whole card is the buy button. props: color, icon, title,
+-- description, price (text; nil hides the pill), aspect (3.9), order. Returns the card (a TextButton).
+-- Use it for the wide "Starter Pack" banner too
+function UIStyle.productCard(parent, props)
+	props = props or {}
+	local card = UIStyle.colorCard(parent, {
+		name = props.name or "Product",
+		button = true,
+		color = props.color or UIStyle.Colors.orange,
+		size = props.size or UDim2.fromScale(1, 0),
+		position = props.position,
+		anchor = props.anchor,
+		order = props.order,
+		corner = 0.2,
+	})
+	UIStyle.aspect(card, props.aspect or 3.9)
+	UIStyle.image(card, {
+		name = "Icon",
+		image = props.icon or "",
+		anchor = Vector2.new(0.5, 0.5),
+		position = UDim2.fromScale(0.15, 0.5),
+		size = UDim2.fromScale(0.3, 1.05),
+		z = 3,
+	})
+	UIStyle.text(card, {
+		name = "Title",
+		text = string.upper(props.title or ""),
+		font = UIStyle.Fonts.title,
+		color = UIStyle.Theme.white,
+		outline = 2.6,
+		wrap = false,
+		max = 42,
+		position = UDim2.fromScale(0.32, 0.1),
+		size = UDim2.fromScale(0.62, 0.36),
+		z = 3,
+	})
+	UIStyle.text(card, {
+		name = "Description",
+		text = props.description or "",
+		font = UIStyle.Fonts.body,
+		color = UIStyle.Theme.white,
+		outline = 1.6,
+		max = 20,
+		position = UDim2.fromScale(0.32, 0.46),
+		size = UDim2.fromScale(0.62, 0.22),
+		z = 3,
+	})
+	if props.price then
+		pricePill(card, props.price, {
+			anchor = Vector2.new(1, 1),
+			position = UDim2.fromScale(0.97, 0.9),
+			size = UDim2.fromScale(0.2, 0.26),
+		})
+	end
+	return card
+end
+
+-- the template's small square shop tile (rows of three): colour + checker, icon on top, name and price at the
+-- bottom. props: color, icon, title, price. Size it with a grid (UIStyle.scroll columns = 3) or `size` + `aspect`
+function UIStyle.productTile(parent, props)
+	props = props or {}
+	local tile = UIStyle.colorCard(parent, {
+		name = props.name or "Tile",
+		button = true,
+		color = props.color or UIStyle.Colors.gold,
+		size = props.size,
+		position = props.position,
+		anchor = props.anchor,
+		order = props.order,
+		aspect = props.aspect,
+		corner = 0.16,
+	})
+	UIStyle.image(tile, {
+		name = "Icon",
+		image = props.icon or "",
+		anchor = Vector2.new(0.5, 0.5),
+		position = UDim2.fromScale(0.5, 0.4),
+		size = UDim2.fromScale(0.7, 0.62),
+		z = 3,
+	})
+	UIStyle.text(tile, {
+		name = "Title",
+		text = string.upper(props.title or ""),
+		font = UIStyle.Fonts.title,
+		color = UIStyle.Theme.white,
+		outline = 2,
+		wrap = false,
+		max = 24,
+		anchor = Vector2.new(0.5, 1),
+		position = UDim2.fromScale(0.5, props.price and 0.76 or 0.92),
+		size = UDim2.fromScale(0.92, 0.16),
+		z = 3,
+	})
+	if props.price then
+		pricePill(tile, props.price, {
+			anchor = Vector2.new(0.5, 1),
+			position = UDim2.fromScale(0.5, 0.95),
+			size = UDim2.fromScale(0.56, 0.17),
+		})
+	end
+	return tile
+end
+
+-- a thin black rule between sections of a list (Size (1, 0, 0, 0) rows in a UIStyle.scroll)
+function UIStyle.divider(parent, props)
+	props = props or {}
+	local line = Instance.new("Frame")
+	applyCommon(line, props)
+	line.Size = props.size or UDim2.new(0.96, 0, 0, 3)
+	line.BackgroundColor3 = UIStyle.Theme.outline
+	line.BorderSizePixel = 0
+	UIStyle.corner(line, 0.5)
+	line.Parent = parent
+	return line
+end
+
+-- the "More coming soon!" line at the end of a shop list
+function UIStyle.footer(parent, props)
+	props = props or {}
+	local label = UIStyle.text(parent, {
+		name = props.name or "Footer",
+		text = props.text or "More coming soon!",
+		font = UIStyle.Fonts.title,
+		color = UIStyle.Theme.inkSoft,
+		outline = false,
+		wrap = false,
+		max = 26,
+		size = props.size or UDim2.fromScale(1, 0),
+		order = props.order,
+	})
+	if not props.size then
+		UIStyle.aspect(label, props.aspect or 12)
+	end
+	return label
+end
+
+-- The template's level-to-level upgrade row: a grey checker card, the icon, "Level 1 / x1" -> "Level 2 / x1.25" and a
+-- green price button. props: icon, fromLabel, toLabel, from, to, price, order, aspect (5.2).
+-- Returns row, button, set(props) (set updates any of those texts; `maxed = true` greys the button)
+function UIStyle.upgradeRow(parent, props)
+	props = props or {}
+	local row = UIStyle.card(parent, {
+		name = props.name or "Upgrade",
+		size = props.size or UDim2.fromScale(1, 0),
+		order = props.order,
+		color = props.color,
+	})
+	UIStyle.aspect(row, props.aspect or 5.2)
+	UIStyle.image(row, {
+		name = "Icon",
+		image = props.icon or "",
+		anchor = Vector2.new(0.5, 0.5),
+		position = UDim2.fromScale(0.1, 0.5),
+		size = UDim2.fromScale(0.16, 0.78),
+		z = 3,
+	})
+	local function column(name, x)
+		local caption = UIStyle.text(row, {
+			name = name .. "Label",
+			font = UIStyle.Fonts.title,
+			color = UIStyle.Theme.white,
+			outline = 1.6,
+			wrap = false,
+			max = 16,
+			anchor = Vector2.new(0.5, 0),
+			position = UDim2.fromScale(x, 0.12),
+			size = UDim2.fromScale(0.2, 0.2),
+			z = 3,
+		})
+		local value = UIStyle.text(row, {
+			name = name,
+			font = UIStyle.Fonts.title,
+			color = UIStyle.Theme.white,
+			outline = 2.6,
+			wrap = false,
+			max = 44,
+			anchor = Vector2.new(0.5, 0),
+			position = UDim2.fromScale(x, 0.34),
+			size = UDim2.fromScale(0.2, 0.48),
+			z = 3,
+		})
+		return caption, value
+	end
+	local fromCaption, fromValue = column("From", 0.33)
+	UIStyle.text(row, {
+		name = "Arrow",
+		text = "→",
+		font = UIStyle.Fonts.symbol,
+		color = UIStyle.Theme.white,
+		outline = 2.6,
+		anchor = Vector2.new(0.5, 0.5),
+		position = UDim2.fromScale(0.47, 0.58),
+		size = UDim2.fromScale(0.08, 0.5),
+		z = 3,
+	})
+	local toCaption, toValue = column("To", 0.6)
+	local button = UIStyle.button(row, {
+		name = "Buy",
+		text = props.price or "",
+		color = UIStyle.Colors.green,
+		anchor = Vector2.new(1, 0.5),
+		position = UDim2.fromScale(0.97, 0.5),
+		size = UDim2.fromScale(0.22, 0.46),
+		z = 3,
+	})
+	minTarget(button)
+	for _, child in button:GetChildren() do
+		if child:IsA("TextLabel") then
+			child.ZIndex = 4
+		end
+	end
+	local function set(values)
+		fromCaption.Text = values.fromLabel or fromCaption.Text
+		toCaption.Text = values.toLabel or toCaption.Text
+		fromValue.Text = values.from or fromValue.Text
+		toValue.Text = values.to or toValue.Text
+		if values.price then
+			UIStyle.setText(button, values.price)
+		end
+		if values.maxed ~= nil then
+			UIStyle.setEnabled(button, not values.maxed)
+		end
+	end
+	set({
+		fromLabel = props.fromLabel or "Level 1",
+		toLabel = props.toLabel or "Level 2",
+		from = props.from or "x1",
+		to = props.to or "x2",
+	})
+	return row, button, set
+end
+
+-- The template's list row (Teleport, Trade): a card (grey checker, or `color` + checker), icon, a bold title, a small
+-- subtitle and a coloured action pill on the right. props: icon, title (upper-cased unless `upper = false`, e.g. for
+-- player names), subtitle, action (text; nil = no pill),
+-- actionColor (green), color, order, aspect (5.2). Returns row, button (nil without `action`)
+function UIStyle.listRow(parent, props)
+	props = props or {}
+	local row
+	if props.color then
+		row = UIStyle.colorCard(parent, {
+			name = props.name or "Row",
+			color = props.color,
+			size = props.size or UDim2.fromScale(1, 0),
+			order = props.order,
+			outlineWidth = 2.6,
+		})
+	else
+		row = UIStyle.card(parent, {
+			name = props.name or "Row",
+			size = props.size or UDim2.fromScale(1, 0),
+			order = props.order,
+		})
+	end
+	UIStyle.aspect(row, props.aspect or 5.2)
+	local hasIcon = props.icon ~= nil and props.icon ~= ""
+	if hasIcon then
+		UIStyle.image(row, {
+			name = "Icon",
+			image = props.icon,
+			anchor = Vector2.new(0.5, 0.5),
+			position = UDim2.fromScale(0.1, 0.5),
+			size = UDim2.fromScale(0.16, 0.8),
+			z = 3,
+		})
+	end
+	local left = hasIcon and 0.21 or 0.04
+	local right = props.action and 0.72 or 0.96
+	UIStyle.text(row, {
+		name = "Title",
+		text = if props.upper == false then props.title or "" else string.upper(props.title or ""),
+		font = UIStyle.Fonts.title,
+		color = UIStyle.Theme.white,
+		outline = 2.4,
+		alignX = Enum.TextXAlignment.Left,
+		wrap = false,
+		max = 34,
+		position = UDim2.fromScale(left, props.subtitle and 0.14 or 0.25),
+		size = UDim2.fromScale(right - left, props.subtitle and 0.4 or 0.5),
+		z = 3,
+	})
+	if props.subtitle then
+		UIStyle.text(row, {
+			name = "Subtitle",
+			text = props.subtitle,
+			font = UIStyle.Fonts.body,
+			color = UIStyle.Theme.white,
+			outline = 1.6,
+			alignX = Enum.TextXAlignment.Left,
+			max = 20,
+			position = UDim2.fromScale(left, 0.54),
+			size = UDim2.fromScale(right - left, 0.3),
+			z = 3,
+		})
+	end
+	local button
+	if props.action then
+		button = UIStyle.button(row, {
+			name = "Action",
+			text = props.action,
+			color = props.actionColor or UIStyle.Colors.green,
+			anchor = Vector2.new(1, 0.5),
+			position = UDim2.fromScale(0.97, 0.5),
+			size = UDim2.fromScale(0.22, 0.38),
+			max = 22,
+			z = 3,
+		})
+		minTarget(button)
+		for _, child in button:GetChildren() do
+			if child:IsA("TextLabel") then
+				child.ZIndex = 4
+			end
+		end
+	end
+	return row, button
+end
+
+-- The template's ON / OFF pill: green "ON", grey "OFF". props: value, onChange(value), onText, offText + common
+-- props. Returns button, set(value) (no callback), get()
+function UIStyle.toggle(parent, props)
+	props = props or {}
+	local value = props.value ~= false
+	local button = UIStyle.button(parent, {
+		name = props.name or "Toggle",
+		text = "",
+		anchor = props.anchor,
+		position = props.position,
+		size = props.size,
+		order = props.order,
+		z = props.z,
+		aspect = props.aspect,
+		max = props.max or 22,
+		outlineWidth = 2.6,
+	})
+	minTarget(button)
+	local function set(on)
+		value = on
+		button.BackgroundColor3 = on and UIStyle.Colors.green or UIStyle.Theme.disabled
+		button:SetAttribute("BaseColor", button.BackgroundColor3)
+		button:SetAttribute("On", on)
+		UIStyle.setText(button, on and (props.onText or "ON") or (props.offText or "OFF"))
+	end
+	set(value)
+	button.Activated:Connect(function()
+		set(not value)
+		if props.onChange then
+			props.onChange(value)
+		end
+	end)
+	return button, set, function()
+		return value
+	end
+end
+
+-- a settings row: a grey checker card with an upper-case label on the left and a toggle on the right.
+-- props: label, value, onChange, order, aspect (9). Returns row, toggle, set(value)
+function UIStyle.toggleRow(parent, props)
+	props = props or {}
+	local row = UIStyle.card(parent, {
+		name = props.name or (props.label or "Setting") .. "Row",
+		size = props.size or UDim2.fromScale(1, 0),
+		order = props.order,
+		corner = 0.25,
+	})
+	UIStyle.aspect(row, props.aspect or 7)
+	UIStyle.text(row, {
+		name = "Label",
+		text = string.upper(props.label or ""),
+		font = UIStyle.Fonts.title,
+		color = UIStyle.Theme.white,
+		outline = 2.2,
+		alignX = Enum.TextXAlignment.Left,
+		wrap = false,
+		max = 28,
+		position = UDim2.fromScale(0.03, 0.18),
+		size = UDim2.fromScale(0.6, 0.64),
+		z = 3,
+	})
+	local toggle, set = UIStyle.toggle(row, {
+		value = props.value,
+		onChange = props.onChange,
+		anchor = Vector2.new(1, 0.5),
+		position = UDim2.fromScale(0.97, 0.5),
+		size = UDim2.fromScale(0.16, 0.64),
+		z = 3,
+	})
+	for _, child in toggle:GetChildren() do
+		if child:IsA("TextLabel") then
+			child.ZIndex = 4
+		end
+	end
+	return row, toggle, set
+end
+
+-- The template's input: a grey checker field with a black outline and centred text. props: placeholder, text, max
+-- + common props. Returns box (TextBox), field
+function UIStyle.input(parent, props)
+	props = props or {}
+	local field = UIStyle.card(parent, {
+		name = props.name or "Field",
+		anchor = props.anchor,
+		position = props.position,
+		size = props.size,
+		order = props.order,
+		aspect = props.aspect,
+		corner = 0.3,
+		outlineWidth = 2.6,
+	})
+	local box = Instance.new("TextBox")
+	box.Name = "Box"
+	box.AnchorPoint = Vector2.new(0.5, 0.5)
+	box.Position = UDim2.fromScale(0.5, 0.5)
+	box.Size = UDim2.fromScale(0.94, 0.7)
+	box.BackgroundTransparency = 1
+	box.ClearTextOnFocus = false
+	box.Font = UIStyle.Fonts.title
+	box.PlaceholderText = props.placeholder or ""
+	box.PlaceholderColor3 = UIStyle.Theme.inkSoft
+	box.Text = props.text or ""
+	box.TextColor3 = UIStyle.Theme.ink
+	box.TextScaled = true
+	box.ZIndex = 3
+	local cap = Instance.new("UITextSizeConstraint")
+	cap.MaxTextSize = props.max or 30
+	cap.Parent = box
+	box.Parent = field
+	return box, field
 end
 
 -- shrinks `object` (never grows it) until it fits its ScreenGui around its AnchorPoint. The scale is kept in the FitScale
@@ -663,9 +1423,11 @@ function UIStyle.fitScale(object)
 	return object:GetAttribute("FitScale") or 1
 end
 
--- HUD dock: a 2-wide grid of menu tiles on the left and a fast-travel row bottom-right, sized from the screen height.
+-- HUD dock: a 2-wide grid of bare menu icons on the left (name in a tooltip on hover, or under the icon without a
+-- mouse), bare travel icons bottom-right, and a row of small status icons bottom-left. Sized from the screen height;
 -- every tile sits in a fixed slot so hiding a covered tile never reflows the others
 local TILE_GAP = 0.14
+local MIN_TILE = 46
 local TRAVEL_GAP = 0.3
 local EDGE = 12
 
@@ -693,8 +1455,20 @@ row.HorizontalAlignment = Enum.HorizontalAlignment.Right
 row.SortOrder = Enum.SortOrder.LayoutOrder
 row.Parent = travelDock
 
+local statusDock = Instance.new("Frame")
+statusDock.Name = "Status"
+statusDock.BackgroundTransparency = 1
+statusDock.Parent = dockGui
+
+local statusRow = Instance.new("UIListLayout")
+statusRow.FillDirection = Enum.FillDirection.Horizontal
+statusRow.SortOrder = Enum.SortOrder.LayoutOrder
+statusRow.VerticalAlignment = Enum.VerticalAlignment.Center
+statusRow.Parent = statusDock
+
 UIStyle.TravelDock = travelDock
 UIStyle.LeftDock = leftDock
+UIStyle.StatusDock = statusDock
 
 local tiles = {}
 local sideCards = setmetatable({}, { __mode = "k" })
@@ -713,7 +1487,7 @@ function UIStyle.registerSideCard(object)
 	sideCards[object] = true
 end
 
--- a top-centre element (currency counter, event banner); topLaneY stacks below the visible ones
+-- a top-centre element (an event banner); topLaneY stacks below the visible ones
 function UIStyle.registerTopCard(object)
 	topCards[object] = true
 end
@@ -722,6 +1496,9 @@ end
 function UIStyle.topLane(gap, extraCards)
 	gap = gap or 8
 	local left = leftDock.AbsolutePosition.X + leftDock.AbsoluteSize.X + gap
+	if shown(statusDock) and statusDock.AbsolutePosition.Y < camera.ViewportSize.Y / 2 then
+		left = math.max(left, statusDock.AbsolutePosition.X + statusDock.AbsoluteSize.X + gap)
+	end
 	local right = camera.ViewportSize.X - left
 	local middle = camera.ViewportSize.X / 2
 	local function narrow(card)
@@ -772,33 +1549,48 @@ local function touchControls()
 end
 
 -- the menu sits mid-left (or, with touch controls, just under the top bar and above the thumbstick); the travel row
--- bottom-right, left of the jump button. Re-run every second because the top bar inset and touch controls appear late
+-- bottom-right, left of the jump button; the status row bottom-left (with touch controls: right of the menu, at the
+-- top, since the thumbstick owns the bottom-left). Re-run every second because the inset and touch controls appear late
 local function layoutDocks()
 	local screen = camera.ViewportSize
 	local inset = GuiService:GetGuiInset().Y
 	local touch = touchControls()
 
-	local rows = math.max(1, math.ceil(countVisibleSlots(leftDock) / 2))
-	local aspect = (2 + TILE_GAP) / (rows + (rows - 1) * TILE_GAP)
-	local height = math.clamp(screen.Y * 0.11, 50, 104) * (rows + (rows - 1) * TILE_GAP)
+	-- two columns as in the template; when the room runs out the tiles shrink to MIN_TILE, then more columns
+	-- are added, so no tile is ever smaller than a thumb
+	local slotCount = math.max(1, countVisibleSlots(leftDock))
 	local stick = touch and touch:FindFirstChild("ThumbstickStart", true)
+	local room
 	if touch then
 		local bottom = stick and stick.Visible and (stick.AbsolutePosition.Y + inset - 8) or screen.Y * 0.62
-		height = math.min(height, bottom - (inset + 6))
+		room = bottom - (inset + 6)
 		leftDock.AnchorPoint = Vector2.new(0, 0)
 		leftDock.Position = UDim2.fromOffset(EDGE, inset + 6)
 	else
-		height = math.min(height, screen.Y - inset - 2 * EDGE)
+		room = screen.Y - inset - 2 * EDGE - 60
 		leftDock.AnchorPoint = Vector2.new(0, 0.5)
-		leftDock.Position = UDim2.new(0, EDGE, 0.5, math.floor(inset / 2))
+		leftDock.Position = UDim2.new(0, EDGE, 0.5, math.floor(inset / 2) - 20)
 	end
-	leftDock.Size = UDim2.fromOffset(math.floor(height * aspect), math.floor(height))
-	grid.CellSize = UDim2.fromScale(1 / (2 + TILE_GAP), 1 / (rows + (rows - 1) * TILE_GAP))
-	grid.CellPadding =
-		UDim2.fromScale(TILE_GAP / (2 + TILE_GAP), rows > 1 and TILE_GAP / (rows + (rows - 1) * TILE_GAP) or 0)
+	local function span(count)
+		return count + (count - 1) * TILE_GAP
+	end
+	local columns = 2
+	local rows = math.ceil(slotCount / columns)
+	local tile = math.clamp(screen.Y * 0.075, MIN_TILE, 72)
+	if tile * span(rows) > room then
+		tile = math.max(MIN_TILE, room / span(rows))
+	end
+	while tile * span(rows) > room and columns < 6 do
+		columns += 1
+		rows = math.ceil(slotCount / columns)
+	end
+	grid.FillDirectionMaxCells = columns
+	leftDock.Size = UDim2.fromOffset(math.floor(tile * span(columns)), math.floor(tile * span(rows)))
+	grid.CellSize = UDim2.fromScale(1 / span(columns), 1 / span(rows))
+	grid.CellPadding = UDim2.fromScale(TILE_GAP / span(columns), rows > 1 and TILE_GAP / span(rows) or 0)
 
 	local count = math.max(1, countVisibleSlots(travelDock))
-	local size = math.clamp(screen.Y * 0.13, 50, 96)
+	local size = math.clamp(screen.Y * 0.1, MIN_TILE, 80)
 	travelDock.Size = UDim2.fromOffset(math.floor(size * (count + (count - 1) * TRAVEL_GAP)), math.floor(size * 1.3))
 	row.Padding = UDim.new(0, math.floor(size * TRAVEL_GAP))
 	local right = EDGE
@@ -807,6 +1599,21 @@ local function layoutDocks()
 		right = math.max(EDGE, screen.X - jump.AbsolutePosition.X + 8)
 	end
 	travelDock.Position = UDim2.new(1, -right, 1, -EDGE)
+
+	local statusCount = countVisibleSlots(statusDock)
+	local statusSize = math.clamp(screen.Y * 0.06, 34, 52)
+	statusRow.Padding = UDim.new(0, math.floor(statusSize * 0.18))
+	statusDock.Size = UDim2.fromOffset(
+		math.floor(statusSize * (statusCount + math.max(statusCount - 1, 0) * 0.18)),
+		math.floor(statusSize)
+	)
+	if touch then
+		statusDock.AnchorPoint = Vector2.new(0, 0)
+		statusDock.Position = UDim2.fromOffset(EDGE + leftDock.Size.X.Offset + 10, inset + 6)
+	else
+		statusDock.AnchorPoint = Vector2.new(0, 1)
+		statusDock.Position = UDim2.new(0, EDGE, 1, -EDGE)
+	end
 end
 
 camera:GetPropertyChangedSignal("ViewportSize"):Connect(layoutDocks)
@@ -817,6 +1624,95 @@ task.spawn(function()
 	end
 end)
 
+-- the template's hover tooltip: a small white box with a black border beside the icon under the mouse
+local tooltip = UIStyle.panel(dockGui, {
+	name = "Tooltip",
+	anchor = Vector2.new(0, 0.5),
+	corner = 0.25,
+	outlineWidth = 2.4,
+	z = 20,
+	visible = false,
+})
+local tooltipTitle = UIStyle.text(tooltip, {
+	name = "Label",
+	font = UIStyle.Fonts.title,
+	color = UIStyle.Theme.ink,
+	wrap = false,
+	position = UDim2.fromOffset(8, 3),
+	size = UDim2.new(1, -16, 1, -6),
+	max = 18,
+	z = 21,
+})
+local tooltipDetail = UIStyle.text(tooltip, {
+	name = "Detail",
+	font = UIStyle.Fonts.title,
+	color = UIStyle.Theme.ink,
+	wrap = false,
+	position = UDim2.new(0, 8, 0.5, 0),
+	size = UDim2.new(1, -16, 0.5, -4),
+	max = 18,
+	z = 21,
+	visible = false,
+})
+local tooltipFor = nil
+
+-- `side` "right" (menu icons) or "above" (status icons); `detail` adds a second line
+local function showTooltip(button, text, detail, side)
+	local line = math.clamp(button.AbsoluteSize.Y * 0.42, 22, 30)
+	local textSize = math.floor(line * 0.68)
+	local function width(value)
+		return TextService:GetTextSize(value, textSize, UIStyle.Fonts.title, Vector2.new(1000, 100)).X
+	end
+	local w = math.max(width(text), detail and width(detail) or 0) + 18
+	local h = detail and line * 1.8 or line
+	tooltipTitle.Text = text
+	tooltipTitle.Size = detail and UDim2.new(1, -16, 0.5, -2) or UDim2.new(1, -16, 1, -6)
+	tooltipDetail.Visible = detail ~= nil
+	tooltipDetail.Text = detail or ""
+	tooltip.Size = UDim2.fromOffset(w, h)
+	if side == "above" then
+		tooltip.AnchorPoint = Vector2.new(0, 1)
+		tooltip.Position = UDim2.fromOffset(button.AbsolutePosition.X, UIStyle.screenTop(button) - 6)
+	else
+		tooltip.AnchorPoint = Vector2.new(0, 0.5)
+		tooltip.Position = UDim2.fromOffset(
+			button.AbsolutePosition.X + button.AbsoluteSize.X + 4,
+			UIStyle.screenTop(button) + button.AbsoluteSize.Y * 0.6
+		)
+	end
+	tooltip.Visible = true
+	tooltipFor = button
+end
+
+local function hideTooltip(button)
+	if tooltipFor == button then
+		tooltip.Visible = false
+		tooltipFor = nil
+	end
+end
+
+local function hoverTip(button, text, detail, side)
+	button.MouseEnter:Connect(function()
+		if UserInputService.MouseEnabled then
+			showTooltip(button, text(), detail and detail() or nil, side)
+		end
+	end)
+	button.MouseLeave:Connect(function()
+		hideTooltip(button)
+	end)
+	button:GetPropertyChangedSignal("Visible"):Connect(function()
+		hideTooltip(button)
+	end)
+	if button:IsA("GuiButton") then
+		button.Activated:Connect(function()
+			hideTooltip(button)
+		end)
+	end
+end
+
+-- options: label, icon (rbxassetid image or a text glyph), order, dock ("travel" = bottom-right row, else the menu),
+-- tooltip (hover text, default label), caption (true keeps the label under the icon with a mouse too, for a live
+-- timer like the template's "15:00"). `color` is accepted for older callers; the template's icons have no tile
 function UIStyle.hudButton(options)
 	local travel = options.dock == "travel"
 
@@ -834,32 +1730,33 @@ function UIStyle.hudButton(options)
 	button.Name = options.label .. "Button"
 	button.Size = travel and UDim2.fromScale(1, 1 / 1.3) or UDim2.fromScale(1, 1)
 	button.BackgroundColor3 = options.color or UIStyle.Colors.grey
+	button.BackgroundTransparency = 1
 	button.AutoButtonColor = false
 	button.BorderSizePixel = 0
 	button.Text = ""
 	button.Parent = slot
-	UIStyle.corner(button, travel and 0.5 or 0.26)
-	UIStyle.stroke(button, 3)
-	UIStyle.gloss(button)
 	bounce(button)
 
 	local isImage = type(options.icon) == "string" and string.find(options.icon, "^rbxassetid://") ~= nil
+	local icon
 	if isImage then
-		UIStyle.image(button, {
+		icon = UIStyle.image(button, {
 			name = "Icon",
 			image = options.icon,
 			anchor = Vector2.new(0.5, 0.5),
-			position = travel and UDim2.fromScale(0.5, 0.5) or UDim2.fromScale(0.5, 0.4),
-			size = travel and UDim2.fromScale(0.78, 0.78) or UDim2.fromScale(0.74, 0.64),
+			position = UDim2.fromScale(0.5, 0.5),
+			size = UDim2.fromScale(1, 1),
 		})
 	else
-		UIStyle.text(button, {
+		icon = UIStyle.text(button, {
 			name = "Icon",
 			text = options.icon or "",
-			font = Enum.Font.GothamBold,
+			font = UIStyle.Fonts.title,
+			color = UIStyle.Theme.white,
+			outline = 3,
 			anchor = Vector2.new(0.5, 0.5),
-			position = UDim2.fromScale(0.5, 0.42),
-			size = UDim2.fromScale(0.7, 0.6),
+			position = UDim2.fromScale(0.5, 0.5),
+			size = UDim2.fromScale(0.8, 0.8),
 		})
 	end
 
@@ -869,15 +1766,73 @@ function UIStyle.hudButton(options)
 		font = UIStyle.Fonts.title,
 		color = UIStyle.Theme.white,
 		outline = 2,
-		anchor = travel and Vector2.new(0.5, 1) or Vector2.new(0.5, 1),
-		position = travel and UDim2.fromScale(0.5, 1) or UDim2.fromScale(0.5, 0.97),
-		size = travel and UDim2.fromScale(1.3, 0.26) or UDim2.fromScale(1.02, 0.3),
+		anchor = Vector2.new(0.5, 1),
+		position = travel and UDim2.fromScale(0.5, 1) or UDim2.fromScale(0.5, 1.04),
+		size = travel and UDim2.fromScale(1.3, 0.26) or UDim2.fromScale(1.1, 0.28),
 		z = 2,
 	})
+
+	if not travel then
+		-- with the label under it the icon takes the top of the tile
+		-- bare icons as in the template (names come from the hover tooltip); a caption tile keeps its live text
+		local labelled = options.caption == true
+		label.Visible = labelled
+		icon.Size = if labelled then UDim2.fromScale(0.8, 0.74) else UDim2.fromScale(1, 1)
+		icon.Position = if labelled then UDim2.fromScale(0.5, 0.38) else UDim2.fromScale(0.5, 0.5)
+		hoverTip(button, function()
+			return options.tooltip or options.label
+		end, nil, "right")
+	end
 
 	table.insert(tiles, { button = button, slot = slot, label = label })
 	task.defer(layoutDocks)
 	return button, slot
+end
+
+-- A small status icon in the bottom-left row (a running boost, a bonus): a bare icon with an optional short text
+-- under it, and a tooltip of `title` + `detail` on hover. options: name, icon, title, detail, text, order.
+-- Returns the icon button and set({ text?, title?, detail?, visible? })
+function UIStyle.statusIcon(options)
+	local state = { title = options.title or options.name, detail = options.detail }
+	local button = Instance.new("ImageLabel")
+	button.Name = options.name .. "Status"
+	button.BackgroundTransparency = 1
+	button.Image = options.icon or ""
+	button.ScaleType = Enum.ScaleType.Fit
+	button.LayoutOrder = options.order or 0
+	button.Size = UDim2.fromScale(1, 1)
+	UIStyle.aspect(button, 1, Enum.DominantAxis.Height)
+	button.Parent = statusDock
+	local caption = UIStyle.text(button, {
+		name = "Text",
+		text = options.text or "",
+		font = UIStyle.Fonts.title,
+		color = UIStyle.Theme.white,
+		outline = 2,
+		wrap = false,
+		anchor = Vector2.new(0.5, 1),
+		position = UDim2.fromScale(0.5, 1.05),
+		size = UDim2.fromScale(1.3, 0.36),
+		z = 2,
+	})
+	hoverTip(button, function()
+		return state.title
+	end, function()
+		return state.detail
+	end, "above")
+	local function set(values)
+		if values.text ~= nil then
+			caption.Text = values.text
+		end
+		state.title = values.title or state.title
+		state.detail = values.detail or state.detail
+		if values.visible ~= nil then
+			button.Visible = values.visible
+			task.defer(layoutDocks)
+		end
+	end
+	task.defer(layoutDocks)
+	return button, set
 end
 
 -- "covered" check: hide any tile that an open panel sits on top of

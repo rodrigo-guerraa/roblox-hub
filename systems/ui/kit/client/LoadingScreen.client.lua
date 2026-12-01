@@ -40,6 +40,7 @@ local backdropGradient = Instance.new("UIGradient")
 backdropGradient.Rotation = 90
 backdropGradient.Color = ColorSequence.new(config.topColor, config.bottomColor)
 backdropGradient.Parent = backdrop
+UIStyle.checker(backdrop, { color = Color3.fromRGB(255, 255, 255), alpha = 0.9 })
 
 local content = Instance.new("Frame")
 content.Name = "Content"
@@ -47,6 +48,7 @@ content.AnchorPoint = Vector2.new(0.5, 0.5)
 content.Position = UDim2.fromScale(0.5, 0.5)
 content.Size = UDim2.fromScale(0.8, 0.7)
 content.BackgroundTransparency = 1
+content.ZIndex = 2
 content.Parent = backdrop
 UIStyle.aspect(content, 1.6)
 local contentCap = Instance.new("UISizeConstraint")
@@ -67,7 +69,7 @@ UIStyle.text(content, {
 	name = "Title",
 	text = UIConfig.Title,
 	font = UIStyle.Fonts.title,
-	color = UIStyle.Colors.gold,
+	color = UIStyle.Theme.white,
 	outline = 5,
 	max = 100,
 	anchor = Vector2.new(0.5, 0.5),

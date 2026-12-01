@@ -11,7 +11,7 @@ It packages what shipping a Roblox simulator this way taught us: a project templ
 | Folder | Contents |
 | --- | --- |
 | [`template/`](template/) | An empty Rojo project: pinned toolchain (Rojo, Wally, Selene, StyLua, luau-lsp, Lune), lint/format/type-check configs, a TestEZ runner and a starter `CLAUDE.md` with working rules for the agent. |
-| [`systems/`](systems/) | Reusable game systems, copied into a game rather than linked: **core** (save data with migrations, economy, remotes, number formatting), a cartoon-style **UI kit**, **monetization** (receipts, game passes, paid-random-items policy, offline earnings) and **live-ops** (codes, playtime gifts, group rewards, badges, social prompts). They share one contract: [`systems/CONVENTIONS.md`](systems/CONVENTIONS.md). |
+| [`systems/`](systems/) | Reusable game systems, copied into a game rather than linked: **core** (save data with migrations, economy, remotes, number formatting), a **UI kit** in the look of a simulator UI template, **monetization** (receipts, game passes, paid-random-items policy, offline earnings) and **live-ops** (codes, playtime gifts, group rewards, badges, social prompts). They share one contract: [`systems/CONVENTIONS.md`](systems/CONVENTIONS.md). |
 | [`skills/`](skills/) | Claude Code skills. [`roblox-lessons`](skills/roblox-lessons/) is original: the gotchas learned shipping a game. [`skills/vendored/`](skills/vendored/) holds 18 skills curated from public collections — trimmed, corrected and pinned, each with its license and a `SOURCE.md` describing the changes. |
 | [`docs/`](docs/) | [Onboarding](docs/onboarding.md), the [reuse catalog](docs/reuse-catalog.md) and a [survey](docs/research/2026-10-skill-and-tool-survey.md) of Roblox tools, libraries and AI skill repos. |
 | [`scripts/`](scripts/) | Installing the skills for every project, and the CI helpers: `assemble-sandbox.sh` builds the template with every system dropped in, and `check.sh` runs every CI check locally: privacy guards, format, lint and build. |
@@ -46,9 +46,9 @@ It packages what shipping a Roblox simulator this way taught us: a project templ
 Every window and the HUD come from one small kit (`systems/ui/kit`), sized by scale so the same code fits desktop and phones. These are the generic systems running in an empty Baseplate:
 
 <p>
-  <img src="docs/images/ui-kit-gift.jpg" alt="Playtime gift window" width="32%">
-  <img src="docs/images/ui-kit-offline.jpg" alt="Welcome-back offline earnings popup with HUD" width="32%">
-  <img src="docs/images/ui-kit-codes.jpg" alt="Codes window with the group reward card" width="32%">
+  <img src="docs/images/ui-kit-gift.jpg" alt="Timed rewards window" width="32%">
+  <img src="docs/images/ui-kit-hud-desktop.jpg" alt="The HUD: bare menu icons, the green money pill and the quest panel" width="32%">
+  <img src="docs/images/ui-kit-codes.jpg" alt="Codes window: a code paid out, coins flying" width="32%">
 </p>
 
 ## Principles

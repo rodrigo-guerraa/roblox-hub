@@ -6,10 +6,6 @@ local UIConfig = require(ReplicatedStorage:WaitForChild("UIConfig"))
 local SoundFX = require(script.Parent:WaitForChild("SoundFX"))
 local UIStyle = require(script.Parent:WaitForChild("UIStyle"))
 
-if not UIConfig.Music.enabled then
-	return
-end
-
 local group = Instance.new("SoundGroup")
 group.Name = "Music"
 group.Volume = 1
@@ -25,7 +21,7 @@ local function track(def, looped)
 	return sound
 end
 
-if SoundFX.Ambience then
+if UIConfig.Music.enabled and SoundFX.Ambience then
 	track(SoundFX.Ambience, true):Play()
 end
 
@@ -34,7 +30,7 @@ for _, def in ipairs(SoundFX.Music) do
 	table.insert(songs, track(def, false))
 end
 
-if #songs > 0 then
+if UIConfig.Music.enabled and #songs > 0 then
 	local index = math.random(#songs)
 	local function playNext()
 		index = index % #songs + 1
@@ -46,7 +42,45 @@ if #songs > 0 then
 	playNext()
 end
 
-if not UIConfig.Music.muteButton then
+local settings = UIConfig.Settings or {}
+
+-- the template's Settings window: MUSIC and SFX switches on grey checker rows
+if settings.enabled then
+	local win = UIStyle.window({
+		name = "SettingsGui",
+		key = "Settings",
+		title = "Settings",
+		aspect = 1.7,
+		height = 0.5,
+		phoneHeight = 0.8,
+	})
+	local list = UIStyle.scroll(win.body, { gap = 8 })
+	UIStyle.toggleRow(list, {
+		name = "MusicRow",
+		label = "Music",
+		order = 1,
+		onChange = function(on)
+			group.Volume = on and 1 or 0
+		end,
+	})
+	UIStyle.toggleRow(list, {
+		name = "SfxRow",
+		label = "SFX",
+		order = 2,
+		onChange = function(on)
+			SoundFX.Group.Volume = on and 1 or 0
+		end,
+	})
+	local tile = UIStyle.hudButton({
+		label = "Settings",
+		icon = Icons.Settings,
+		order = settings.buttonOrder or 9,
+	})
+	tile.Activated:Connect(win.toggle)
+	return
+end
+
+if not UIConfig.Music.enabled or not UIConfig.Music.muteButton then
 	return
 end
 

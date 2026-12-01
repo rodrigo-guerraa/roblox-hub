@@ -17,7 +17,7 @@ Everything in the hub that a new game can take, and what it costs to take it. Ea
 ### ui
 | System | What you get | Status |
 | --- | --- | --- |
-| `ui/kit` | Cartoon UI kit (`UIStyle`: windows, buttons, cards, lists, bars, HUD dock that dodges phone controls), `UIManager` (one window at a time, tutorial lock), `Notice` toasts, `Effects` (flying coins, confetti, banners), `SoundFX` (licensed library audio), music + mute tile, loading screen with font preload, `CurrencyDisplay` counter, a cartoon `Icons` id table (replace with your own pack) | 🧪 desktop · ✅ phone layout |
+| `ui/kit` | UI kit in the look of a free simulator UI template (`UIStyle`: checker windows with coloured title bars, pill buttons, shop cards and tiles, upgrade and list rows, switches, inputs, bars, a HUD dock of bare icons with hover tooltips that dodges phone controls, a status row), `UIManager` (one window at a time, tutorial lock), `Notice` toasts, `Effects` (flying coins, confetti, banners), `SoundFX` (licensed library audio), music + a Settings window, loading screen with font preload, the bottom-centre money block (currency, income, optional level bar), an `Icons` id table (replace with your own pack) | 🧪 phone, tablet and 1920 x 1080 with LayoutCheck clean · 🔁 1366 x 768, ultra-wide, real clicks on the switches |
 
 ### monetization
 | System | What you get | Saved fields | Status |
