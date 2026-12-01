@@ -1,6 +1,6 @@
 ---
 name: roblox-lessons
-description: Hard-won Roblox/Luau gotchas from shipping real games with AI-driven development — UI layout traps (TextScaled, GuiInset, canvas sizing, aspect constraints, phone controls), Studio MCP and Rojo quirks, saving and migrations, purchases and paid-random-items policy, Open Cloud API limits, imported assets, particles and meshes, procedural animation and rigs (bones, Motor6D), custom characters, movement and NPCs, economy design. Use for ANY Roblox game work in Luau/Rojo before building or debugging UI, saving, monetization, animation, character movement, NPCs, Studio verification, publishing, or calling the Open Cloud API.
+description: Hard-won Roblox/Luau gotchas from shipping real games with AI-driven development — UI layout traps (TextScaled, GuiInset, canvas sizing, aspect constraints, phone controls), Studio MCP and Rojo quirks, saving and migrations, purchases and paid-random-items policy, Open Cloud API limits, imported assets, particles and meshes, procedural animation and rigs (bones, Motor6D), custom characters, movement and NPCs, world building (terrain, water, props), audio, economy design. Use for ANY Roblox game work in Luau/Rojo before building or debugging UI, saving, monetization, animation, character movement, NPCs, Studio verification, publishing, or calling the Open Cloud API.
 ---
 
 # Roblox lessons (from shipped games)
@@ -37,7 +37,8 @@ These lessons and the reusable systems live in the public `roblox-hub` repo (usu
 | `references/open-cloud.md` | What API keys can and can't do, exact endpoints and scopes, key handling |
 | `references/animation-rigs.md` | Procedural animation: what replicates, bone axes, stretching bones, add-ons on skinned meshes, Motor6D rigs, walk cycles |
 | `references/characters-movement.md` | Custom characters and NPCs: colliders, traction, flight, server-driven moves, continuous-input remotes, NPC loops and stuck handling, fake players |
-| `references/assets-visuals.md` | Safe imports, textured meshes, pivots, particles in daylight, auras |
+| `references/assets-visuals.md` | Safe imports, tinting and textured meshes, pivots, particles in daylight, auras, audio |
+| `references/world-building.md` | Builder scripts, Terrain rock and grass, part water, prop colliders and placement, map audits, many pickups, sky and lighting |
 | `references/economy.md` | Income-scaled rewards, sinks, pacing, exploit-proof product ladders |
 | `references/ai-workflow.md` | Habits that keep AI development honest: verification, tooling traps, untrusted content |
 
