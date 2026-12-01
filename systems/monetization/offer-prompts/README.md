@@ -2,6 +2,8 @@
 
 ![An offer moment in the sandbox (a product with id 0 shows a notice instead of a prompt)](../../../docs/images/offer-prompts-desktop.jpg)
 
+*This screenshot predates the kit's template look (2026-12-01): the HUD around the notice has changed since.*
+
 ## 1. What it does
 
 **Player-facing:** now and then, at a moment the game chooses (the player pressed Buy without enough currency, progress came fast, a hard run just failed), Roblox's own purchase prompt opens for the thing that helps right then. No card of ours. Players are never pestered: not in their first minutes, not often, not mid-fight, not over a window, never for something they own.

@@ -85,4 +85,7 @@ Extracted from the reference game's `src/server/GroupRewardService.server.lua`, 
 - "Bonus coins every 10 min" is now generic text computed from `INCOME_INTERVAL`.
 - `GROUP_ID = 0` disables the system.
 
-**Template look (2026-12-01):** the card is a blue checker row with a green JOIN / CLAIM pill, the window is small with a blue title bar, and members get a "Group bonus" icon in the HUD's status row (tooltip on hover). **Not seen in Studio:** the sandbox's `GROUP_ID` is 0, which turns the whole system off; it builds and lints.
+**Template look (2026-12-01):** the card is a blue checker row with a green JOIN / CLAIM pill, the window is small with a blue title bar, and members get a "Group bonus" icon in the HUD's status row (tooltip on hover). Seen in the sandbox with a temporary `GROUP_ID`: the card in the Codes window and in the Group window, in the JOIN state with the payout line, and no status icon for a non-member; LayoutCheck clean at all five sizes (749 x 388 phone, 1375 x 1032 tablet, 1366 x 768, 1920 x 1080, 2560 x 1080). **Not exercised:** JOIN (Roblox's join prompt does not appear in a local Studio test and leaves an invisible overlay over the screen's centre until Play restarts), CLAIM and the member status icon (they need a real membership).
+
+| ![The Group window](../../../docs/images/group-rewards-window.jpg) | ![The card inside the Codes window](../../../docs/images/codes-with-group.jpg) |
+| --- | --- |

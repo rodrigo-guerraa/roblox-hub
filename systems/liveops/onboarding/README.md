@@ -100,4 +100,4 @@ Extracted from the reference creature-growth game (`src/shared/OnboardingConfig.
 - Pointer targets are a CollectionService `tag`, a workspace `folder` or a HUD `tile`, instead of the game's food, prey and carcass lookups.
 - The quests coupling became `OnboardingAPI.OnClose`. `ui/kit`'s `UIManager` gained `isOpen(name)` for the window step.
 
-**Template look (2026-12-01):** the strip is the kit's white checker pill, the bar and reward are green and SKIP is red. The phone screenshot is the new look (749 x 388); **the desktop screenshot still shows the old look** (a fresh one was not taken).
+**Template look (2026-12-01):** the strip is the kit's white checker pill, the bar and reward are green and SKIP is red. Both screenshots are the new look (desktop: 1242 x 580 with a mouse, "Move with WASD"; phone: 749 x 388).

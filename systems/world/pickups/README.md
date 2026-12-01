@@ -52,6 +52,8 @@
 3. Move into `pickupRadius` (`<= 4` studs) and across a second item in a single `25`-stud `PivotTo` step (`<= maxStep`). Confirm `OnCollect` fires once per item and parts return to the pool.
 4. From Client, fire `ReplicatedStorage.RemoteEvents.WorldPickups` with `"Got"`, `"Grant"`, `NaN`, and tables. Confirm nothing errors and `OnCollect` never fires.
 
+**Verified on 2026-12-01** in the hub sandbox (Baseplate, Rojo 34873, every system installed): 1. `PickupGrid` and `PickupConfig` specs pass (155 in all). 2. An item spawned 7 studs ahead leaned 1.23 studs toward the player and was not collected. 3. One 25-stud `PivotTo` through it and a second item 12 studs further collected both (two `OnCollect` calls, two items, `Count()` 0) and the client's parts went back to the pool. 4. `"Got"`, `"Grant"`, NaN, tables and a buffer fired at `WorldPickups` raised no error and never reached `OnCollect`. **Not exercised:** many pickups at once (frame time), two players, the `PickupReach` attribute.
+
 ## 6. Origin
 
 Extracted from the reference creature-growth game (`src/shared/OrbGrid.lua`, `src/shared/OrbConfig.lua`, `src/server/Orbs.server.lua`, `src/client/Orbs.client.lua`, and their specs). Changes for the hub:
