@@ -36,6 +36,11 @@ Everything in the hub that a new game can take, and what it costs to take it. Ea
 | `liveops/badges` | Badge engine: definitions judged from the save, award loop with retry (`AwardBadgeAsync`), ids 0 = off | `badgesAwarded` | 🧪 engine · 🔁 awarding (needs real badge ids) |
 | `liveops/social-prompts` | Invite tile (no rewards), favorite prompt once at a moment the game chooses | `favoritePromptShown` | 🧪 invite tile · 🔁 favorite prompt |
 
+### world
+| System | What you get | Saved fields | Status |
+| --- | --- | --- | --- |
+| `world/pickups` | Spatial-grid world pickups (`PickupGrid` with swept `nearSegment`), 9-byte binary snapshot/diff replication, per-Heartbeat swept collection with rate limit, pooled `BulkMoveTo` client renderer with Minecraft-style magnet pull | — | 🔁 builds, lints and specs written; `.sandbox` Studio playtest pending (origin logic verified in `dino-evolution`) |
+
 **Typical simulator install order:** core (remotes → format → data → economy) → ui/kit → monetization (receipts → gamepasses → paid-random-items → offline-earnings) → liveops.
 
 **Not in the hub (game-specific in the reference game, rebuild per game):** the core loop (dig/hatch/plates/rebirth), map builder, quests, cosmetics shop, money boost ×N, clone, Hatch Now / Free Hatch products, tutorial, shopkeeper dialogue. Patterns from them live in `skills/roblox-lessons`.
