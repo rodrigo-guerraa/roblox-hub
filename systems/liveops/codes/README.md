@@ -2,7 +2,7 @@
 
 ## 1. What it does
 
-**Player-facing:** a "Codes" HUD tile opens the CODES window. The player types a code (any case, spaces ignored) and presses REDEEM or Enter. A valid code pays a reward once per player, with coins flying to the counter. The status line explains failures: unknown, expired, already used, or "slow down". When `liveops/group-rewards` is installed and enabled, the window also shows the "Join our group!" card under the code box.
+**Player-facing:** a "Codes" HUD tile opens the CODES window (blue title bar, as in the template: "Enter codes here to claim gifts!", a checker input and REDEEM!). The player types a code (any case, spaces ignored) and presses REDEEM or Enter. A valid code pays a reward once per player, with coins flying to the counter. The status line explains failures: unknown, expired, already used, or "slow down". When `liveops/group-rewards` is installed and enabled, the window also shows the "Join our group!" card under the code box.
 
 **Technical:**
 - Rewards are `seconds` of the player's income (`EconomyAPI.GetIncome`), never below `min`. A code stays worth having at any stage of a big-number game.
@@ -70,3 +70,5 @@ Extracted from the reference game's `src/shared/CodeData.lua`, `src/server/CodeS
 - Remotes come from `Remotes.event` instead of `Config.EVENT_*`.
 - The group card, the `GroupPad` touch wiring and the group remotes moved out to `liveops/group-rewards`; the window mounts that card only when the system is present.
 - The spec gained checks that listed codes are normalised and that fractional income floors.
+
+**Template look (2026-12-01):** verified at 749 x 388: an unknown code showed "That code doesn't exist.", a quick retry "Slow down!", and `release` paid +$11.2K with coins flying; LayoutCheck clean at phone, tablet and 1920 x 1080. The group card inside it was not seen (the sandbox's `GROUP_ID` is 0).

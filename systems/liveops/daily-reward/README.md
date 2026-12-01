@@ -6,9 +6,9 @@
 
 ## 1. What it does
 
-**Player-facing:** a DAILY tile wiggles with a gold "!" while a reward waits, and the window opens by itself once a visit when one does. The window shows:
+**Player-facing:** a Daily tile wiggles with a red "!" while a reward waits, and the window opens by itself once a visit when one does. The window shows:
 - the streak ("3 DAY STREAK!");
-- a week of day cards, with past days ticked and today's card gold and pulsing;
+- a week of day cards in the template's colours: claimed days green with a tick, today's card gold and pulsing, the rest grey checker;
 - **CLAIM**.
 
 Claiming flies coins to the counter, and from day 2 a streak banner shows. Once claimed, the window reads "Next reward in hh:mm:ss" (the next UTC midnight). Each day in a row pays more; a missed day starts again at day 1, and long streaks stay on the last amount.
@@ -77,3 +77,5 @@ Extracted from the reference creature-growth game (`src/shared/DailyReward.lua` 
 - The claim got its own remote instead of the game's shared `RewardClaim("Daily")`.
 - New for the hub: the tile and window (in the game the reward sat on the main menu), the auto-open, and `DevShiftDays`.
 - Left in the game: its playtime rewards, group reward and XP event, which share `Rewards.server.lua` there.
+
+**Template look (2026-12-01):** the kit's simulator-template look (see `systems/ui/kit/README.md`). Verified at 749 x 388 and 1920 x 1080: the window auto-opened, a claim turned day 1 green with a tick and day 2 gold, and the button read CLAIMED; LayoutCheck clean at phone, tablet and 1920 x 1080.

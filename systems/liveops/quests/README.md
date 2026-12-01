@@ -6,7 +6,7 @@
 
 ## 1. What it does
 
-**Player-facing:** a panel on the right edge with **QUICK** and **HOURLY** tabs and **HIDE** (hidden, it is a small QUESTS chip; on a phone it starts as the chip). Each quest is a line: the task, a thin bar, the reward on the right and the count under it. A finished quest pays at once, plays a sound, shows a toast ("Quest done: Gather 5 logs +8") and is ticked "done".
+**Player-facing:** a white checker panel on the right edge whose yellow title strip holds the **QUICK** and **HOURLY** tabs and **HIDE** (hidden, it is a small QUESTS chip; on a phone it starts as the chip). Each quest is a line: the task, a thin bar, the reward on the right and the count under it. A finished quest pays at once, plays a sound, shows a toast ("Quest done: Gather 5 logs +8") and is ticked "done".
 - **Quick:** three at a time, per visit. A finished one stays ticked for 20 s, then gives way to a new one, never one the player already holds and not the one it replaces.
 - **Hourly:** three bigger quests and "New quests in mm:ss". They change on the clock hour, the same three on every server.
 
@@ -98,3 +98,5 @@ Extracted from the reference creature-growth game (`src/shared/QuestConfig.lua` 
 - The level comes from `LEVEL_ATTRIBUTE` instead of the character's level. "Alive" means a living Humanoid. Quick quests are no longer re-dealt after every death; death only resets an unfinished `Alive` quick quest.
 - Left in the game: the **Tracking** tab (next unlock on the tree), the game's cost meter, and its playtime-card layout rules. The panel sits at 30% of the height on desktops, clear of Roblox's player list, and stops above `UIStyle.TravelDock` and the jump button.
 - Tabs are 44 px everywhere: the layout check flagged 36 px tabs on a desktop.
+
+**Template look (2026-12-01):** the panel got the kit's checker and a yellow title strip; rewards are green. Screenshots taken at 1920 x 1080 and on the tablet emulator (1339 x 798, touch); LayoutCheck clean at phone, tablet and 1920 x 1080. The counting was not touched.

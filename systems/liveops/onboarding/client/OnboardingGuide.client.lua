@@ -33,7 +33,8 @@ end
 local gui = UIStyle.screen("OnboardingGuide", 4)
 gui.Enabled = false
 
-local strip = UIStyle.panel(gui, { name = "Step", anchor = Vector2.new(0.5, 0), corner = 0.18, transparency = 0.08 })
+-- the template's white pill with a black outline and the faint checker
+local strip = UIStyle.panel(gui, { name = "Step", anchor = Vector2.new(0.5, 0), corner = 0.3, checker = true })
 
 local function plain(name, size, color, font, alignX)
 	local label = Instance.new("TextLabel")
@@ -52,7 +53,7 @@ end
 local taskLabel = plain("Task", 16, Theme.ink, UIStyle.Fonts.title)
 taskLabel.Position = UDim2.fromOffset(10, 5)
 taskLabel.Size = UDim2.new(1, -(STRIP.skipWidth + 14), 0, 20)
-local number = plain("Number", 12, Theme.inkSoft)
+local number = plain("Number", 12, Theme.inkSoft, UIStyle.Fonts.title)
 number.Position = UDim2.fromOffset(10, 29)
 number.Size = UDim2.fromOffset(54, 14)
 local well = Instance.new("Frame")
@@ -66,15 +67,16 @@ UIStyle.corner(well, 0.5)
 local fill = Instance.new("Frame")
 fill.Name = "Fill"
 fill.Size = UDim2.fromScale(0, 1)
-fill.BackgroundColor3 = Colors.gold
+fill.BackgroundColor3 = Colors.green
 fill.BorderSizePixel = 0
 fill.Parent = well
 UIStyle.corner(fill, 0.5)
-local count = plain("Count", 12, Theme.inkSoft, nil, Enum.TextXAlignment.Right)
+local count = plain("Count", 12, Theme.inkSoft, UIStyle.Fonts.title, Enum.TextXAlignment.Right)
 count.AnchorPoint = Vector2.new(1, 0)
 count.Position = UDim2.new(1, -(STRIP.skipWidth + 48), 0, 29)
 count.Size = UDim2.fromOffset(40, 14)
-local reward = plain("Reward", 14, Colors.amber, UIStyle.Fonts.title, Enum.TextXAlignment.Right)
+local reward = plain("Reward", 15, Colors.green, UIStyle.Fonts.title, Enum.TextXAlignment.Right)
+UIStyle.textStroke(reward, 1.4)
 reward.AnchorPoint = Vector2.new(1, 0)
 reward.Position = UDim2.new(1, -(STRIP.skipWidth + 6), 0, 27)
 reward.Size = UDim2.fromOffset(40, 16)
@@ -89,7 +91,8 @@ skip.AutoButtonColor = false
 skip.Font = UIStyle.Fonts.title
 skip.Text = "SKIP"
 skip.TextSize = 12
-skip.TextColor3 = Theme.inkSoft
+skip.TextColor3 = Colors.red
+skip.ZIndex = 2
 skip.Parent = strip
 
 -- two presses within SKIP_ARMED seconds: a stray tap never throws the guide away
@@ -106,7 +109,7 @@ skip.Activated:Connect(function()
 	task.delay(Config.SKIP_ARMED, function()
 		if os.clock() - armed >= Config.SKIP_ARMED then
 			skip.Text = "SKIP"
-			skip.TextColor3 = Theme.inkSoft
+			skip.TextColor3 = Colors.red
 		end
 	end)
 end)
@@ -182,7 +185,7 @@ local function render()
 	taskLabel.Text = textOf(byId[view.id])
 	taskLabel.TextColor3 = Theme.ink
 	number.Text = string.format("STEP %d/%d", view.index, view.total)
-	fill.BackgroundColor3 = Colors.gold
+	fill.BackgroundColor3 = Colors.green
 	fill.Size = UDim2.fromScale(math.clamp(view.have / math.max(view.goal, 1), 0, 1), 1)
 	count.Text = view.count and (view.have .. "/" .. view.goal) or ""
 	reward.Text = view.reward > 0 and ("+" .. view.reward) or ""
@@ -230,28 +233,27 @@ local function nearest(origin, candidates)
 	return best
 end
 
+-- the template's tiles are bare icons: the pointed-at one grows and shrinks on its own UIScale
 local function setPulse(button)
 	if pulsed == button then
 		return
 	end
 	if pulsed then
-		local old = pulsed:FindFirstChild("OnboardingPulse")
+		local old = pulsed:FindFirstChild("OnboardingPulse", true)
 		if old then
 			old:Destroy()
 		end
 	end
 	pulsed = button
 	if button then
-		local stroke = Instance.new("UIStroke")
-		stroke.Name = "OnboardingPulse"
-		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		stroke.Color = Colors.gold
-		stroke.Thickness = 2
-		stroke.Parent = button
+		local holder = button:FindFirstChild("Icon") or button
+		local scale = Instance.new("UIScale")
+		scale.Name = "OnboardingPulse"
+		scale.Parent = holder
 		TweenService:Create(
-			stroke,
-			TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-			{ Thickness = 6, Transparency = 0.35 }
+			scale,
+			TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ Scale = 1.22 }
 		):Play()
 	end
 end

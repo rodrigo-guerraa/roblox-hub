@@ -16,21 +16,33 @@ local player = Players.LocalPlayer
 local win = UIStyle.window({
 	name = "GroupRewardsUI",
 	key = Config.WINDOW_KEY,
-	title = "OUR GROUP",
-	color = UIStyle.Colors.blue,
-	icon = Icons.Friends,
-	aspect = 2.2,
+	title = "Group",
+	color = UIStyle.TitleColors.Group,
+	aspect = 2.4,
+	height = 0.36,
+	phoneHeight = 0.62,
 })
-local sizeCap = win.frame:FindFirstChildOfClass("UISizeConstraint")
-if sizeCap then
-	sizeCap.MaxSize = Vector2.new(760, 380)
-end
 
 GroupRewards.mountCard(win.body, {
 	anchor = Vector2.new(0.5, 0.5),
-	position = UDim2.fromScale(0.5, 0.55),
-	size = UDim2.fromScale(1, 0.82),
+	position = UDim2.fromScale(0.5, 0.5),
+	size = UDim2.fromScale(0.99, 0.9),
 })
+
+-- members see their bonus in the status row (bottom left), with the details on hover
+local _, setStatus = UIStyle.statusIcon({
+	name = "Group",
+	icon = Icons.Friends,
+	title = "Group bonus",
+	detail = string.format("Bonus every %d min", math.max(1, math.floor(Config.INCOME_INTERVAL / 60 + 0.5))),
+	order = Config.HUD_ORDER,
+})
+local function refreshStatus()
+	local state = GroupRewards.state()
+	setStatus({ visible = state == "member" or state == "claimed" or state == "claiming" })
+end
+GroupRewards.Changed:Connect(refreshStatus)
+refreshStatus()
 
 if Config.HUD_TILE then
 	local tile = UIStyle.hudButton({

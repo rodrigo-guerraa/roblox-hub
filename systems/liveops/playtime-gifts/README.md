@@ -2,7 +2,7 @@
 
 ## 1. What it does
 
-**Player-facing:** the "Gift" HUD tile counts down (`9:41`). When the gift is ready it reads **CLAIM!**, wiggles, shows a gold "!" badge, and a "Your free gift is ready!" toast plays. The FREE GIFT window shows the gift number, the real payout ("+$1.2M"), a timer bar, the next gift's size ("Gifts grow the longer you play!") and a CLAIM button. Claiming flies coins to the counter.
+**Player-facing:** the "Gift" HUD tile counts down (`9:41`). When the gift is ready it reads **CLAIM!**, wiggles, shows a red "!" badge, and a "Your free gift is ready!" toast plays. The REWARDS window is the template's timed-rewards grid: six gifts, each with its timer and payout. Only the first can be opened (one gift at a time, as the server counts it): it reads **CLAIM!** when ready and is the claim button; the others show when they would be ready and what they would pay ("Get FREE rewards for playing!"). Claiming flies coins to the counter.
 
 **Technical:**
 - The server adds one second per online second to the saved `giftProgress` until it reaches `INTERVAL` (600 s), then stops. A ready gift waits until it is claimed, so gifts never stack, and progress survives rejoining.
@@ -68,3 +68,8 @@ Extracted from the reference game's `src/server/GiftService.server.lua`, `src/cl
 - Income comes from `EconomyAPI.GetIncome` (server) and the `IncomePerSecond` attribute (client) instead of `PlateServiceAPI.GetActiveCPS` and `ActiveCPS`.
 - Payment goes through `EconomyAPI.Grant`; no `UpdateCoins` fire.
 - `Config.GIFT_*` became `PlaytimeGiftsConfig`, and the remotes come from `Remotes.event`.
+
+| ![The rewards window on a desktop](../../../docs/images/ui-kit-gift.jpg) | ![The rewards window on a phone](../../../docs/images/ui-kit-gift-phone.jpg) |
+| --- | --- |
+
+**Template look (2026-12-01):** the grid above. LayoutCheck clean at phone, tablet and 1920 x 1080; the tile's timer shows on every device (`caption`). **Not exercised in this pass:** opening a ready gift (it needs ten minutes of play); the claim path (`ClaimGift`) is unchanged.

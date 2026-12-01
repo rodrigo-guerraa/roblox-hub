@@ -32,8 +32,13 @@ end
 gui:SetAttribute("Open", not UIStyle.isPhone())
 gui:SetAttribute("Tab", TABS[1])
 
-local panel = UIStyle.panel(gui, { name = "Quests", anchor = Vector2.new(1, 0), corner = 0.06, transparency = 0.08 })
+local RADIUS = 12
+
+-- a white checker panel; the tab strip is the template's coloured title bar (closed, it is the QUESTS chip)
+local panel = UIStyle.panel(gui, { name = "Quests", anchor = Vector2.new(1, 0), checker = true })
+UIStyle.corner(panel).CornerRadius = UDim.new(0, RADIUS)
 panel.ClipsDescendants = true
+local strip = UIStyle.titleBar(panel, { color = UIStyle.TitleColors.Quests })
 
 local function plain(parent, name, size, color, font, alignX)
 	local label = Instance.new("TextLabel")
@@ -56,7 +61,10 @@ local function flatButton(name, text)
 	button.AutoButtonColor = false
 	button.Text = ""
 	button.Parent = panel
-	local label = plain(button, "Label", 13, Theme.inkSoft, UIStyle.Fonts.title, Enum.TextXAlignment.Center)
+	button.ZIndex = 4
+	local label = plain(button, "Label", 15, Theme.white, UIStyle.Fonts.title, Enum.TextXAlignment.Center)
+	label.ZIndex = 5
+	UIStyle.textStroke(label, 1.8)
 	label.Text = text
 	label.Size = UDim2.fromScale(1, 1)
 	return button, label
@@ -71,8 +79,9 @@ for index, name in TABS do
 	line.AnchorPoint = Vector2.new(0.5, 1)
 	line.Position = UDim2.new(0.5, 0, 1, -4)
 	line.Size = UDim2.new(0.6, 0, 0, 3)
-	line.BackgroundColor3 = Colors.gold
+	line.BackgroundColor3 = Theme.white
 	line.BorderSizePixel = 0
+	line.ZIndex = 5
 	line.Parent = button
 	UIStyle.corner(line, 0.5)
 	tabs[name] = { button = button, label = label, line = line, index = index }
@@ -99,8 +108,9 @@ for index = 1, ROWS do
 	tick.Text = "✓"
 	tick.Position = UDim2.fromOffset(8, 2)
 	tick.Size = UDim2.fromOffset(12, 17)
-	local label = plain(frame, "Task", 13)
-	local reward = plain(frame, "Reward", 14, Colors.amber, UIStyle.Fonts.title, Enum.TextXAlignment.Right)
+	local label = plain(frame, "Task", 14, Theme.ink, UIStyle.Fonts.title)
+	local reward = plain(frame, "Reward", 15, Colors.green, UIStyle.Fonts.title, Enum.TextXAlignment.Right)
+	UIStyle.textStroke(reward, 1.4)
 	reward.AnchorPoint = Vector2.new(1, 0)
 	reward.Position = UDim2.new(1, -8, 0, 2)
 	reward.Size = UDim2.fromOffset(52, 17)
@@ -111,7 +121,7 @@ for index = 1, ROWS do
 	local well = Instance.new("Frame")
 	well.Name = "Bar"
 	well.Position = UDim2.fromOffset(8, 25)
-	well.Size = UDim2.new(1, -100, 0, 5)
+	well.Size = UDim2.new(1, -100, 0, 6)
 	well.BackgroundColor3 = Theme.well
 	well.BorderSizePixel = 0
 	well.Parent = frame
@@ -166,7 +176,7 @@ local function refresh()
 		end
 	end
 	for name, entry in tabs do
-		entry.label.TextColor3 = name == tab and Theme.ink or Theme.inkSoft
+		entry.label.TextTransparency = name == tab and 0 or 0.3
 		entry.line.Visible = name == tab
 	end
 	if #list ~= shownRows or caption.Visible ~= captionShown then
@@ -218,6 +228,7 @@ function layout()
 		entry.button.Position = UDim2.fromOffset((entry.index - 1) * tabWidth, 0)
 		entry.button.Size = UDim2.fromOffset(tabWidth, bar)
 	end
+	strip.place(bar, RADIUS)
 	scroll.Visible = open
 	scroll.Position = UDim2.fromOffset(0, bar)
 	scroll.Size = UDim2.new(1, 0, 0, body)

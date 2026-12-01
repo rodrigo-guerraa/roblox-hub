@@ -23,15 +23,12 @@ local toggleButton =
 local win = UIStyle.window({
 	name = "CodesUI",
 	key = CodesConfig.WINDOW_KEY,
-	title = "CODES",
-	color = Colors.purple,
-	icon = Icons.Codes,
+	title = "Codes",
+	color = UIStyle.TitleColors.Codes,
 	aspect = 1.9,
+	height = 0.46,
+	phoneHeight = 0.86,
 })
-local sizeCap = win.frame:FindFirstChildOfClass("UISizeConstraint")
-if sizeCap then
-	sizeCap.MaxSize = Vector2.new(720, 600)
-end
 
 local section = Instance.new("Frame")
 section.Name = "CodeSection"
@@ -41,55 +38,44 @@ section.Parent = win.body
 
 UIStyle.text(section, {
 	name = "Prompt",
-	text = "Enter a code for a free reward!",
+	text = "Enter codes here to claim gifts!",
 	font = UIStyle.Fonts.title,
 	color = Theme.ink,
-	max = 32,
+	wrap = false,
+	max = 34,
 	anchor = Vector2.new(0.5, 0),
 	position = UDim2.fromScale(0.5, 0.02),
-	size = UDim2.fromScale(0.9, 0.155),
-})
-
-local box = Instance.new("TextBox")
-box.Name = "CodeBox"
-box.AnchorPoint = Vector2.new(0.5, 0)
-box.Position = UDim2.fromScale(0.5, 0.207)
-box.Size = UDim2.fromScale(0.86, 0.26)
-box.BackgroundColor3 = Theme.card
-box.BorderSizePixel = 0
-box.Font = UIStyle.Fonts.body
-box.PlaceholderText = "Type a code..."
-box.PlaceholderColor3 = Theme.inkSoft
-box.Text = ""
-box.TextColor3 = Theme.ink
-box.TextScaled = true
-box.ClearTextOnFocus = false
-box.Parent = section
-UIStyle.corner(box, 0.3)
-UIStyle.stroke(box, 3, Theme.cardLine)
-UIStyle.padding(box, 0.04, 0.2)
-local boxCap = Instance.new("UITextSizeConstraint")
-boxCap.MaxTextSize = 36
-boxCap.Parent = box
-
-local redeemButton = UIStyle.button(section, {
-	name = "RedeemButton",
-	text = "REDEEM",
-	font = UIStyle.Fonts.title,
-	color = Colors.green,
-	anchor = Vector2.new(0.5, 0),
-	position = UDim2.fromScale(0.5, 0.52),
-	size = UDim2.fromScale(0.56, 0.26),
+	size = UDim2.fromScale(0.94, 0.19),
 })
 
 local status = UIStyle.text(section, {
 	name = "Status",
 	text = CodesConfig.HINT,
+	font = UIStyle.Fonts.title,
 	color = Theme.inkSoft,
-	max = 26,
+	max = 20,
 	anchor = Vector2.new(0.5, 0),
-	position = UDim2.fromScale(0.5, 0.81),
-	size = UDim2.fromScale(0.95, 0.17),
+	position = UDim2.fromScale(0.5, 0.21),
+	size = UDim2.fromScale(0.94, 0.12),
+})
+
+local box = UIStyle.input(section, {
+	name = "CodeField",
+	placeholder = "Enter code here...",
+	anchor = Vector2.new(0.5, 0),
+	position = UDim2.fromScale(0.5, 0.37),
+	size = UDim2.fromScale(0.94, 0.22),
+	max = 34,
+})
+box.Name = "CodeBox"
+
+local redeemButton = UIStyle.button(section, {
+	name = "RedeemButton",
+	text = "REDEEM!",
+	color = Colors.green,
+	anchor = Vector2.new(0.5, 0),
+	position = UDim2.fromScale(0.5, 0.66),
+	size = UDim2.fromScale(0.42, 0.26),
 })
 
 local function submit()
@@ -138,9 +124,9 @@ task.spawn(function()
 	end
 	local ratio = win.frame:FindFirstChildOfClass("UIAspectRatioConstraint")
 	if ratio then
-		ratio.AspectRatio = 1.2
+		ratio.AspectRatio = 1.3
 	end
-	section.Size = UDim2.fromScale(1, 0.58)
+	section.Size = UDim2.fromScale(1, 0.56)
 	GroupRewards.mountCard(win.body, {
 		anchor = Vector2.new(0.5, 0),
 		position = UDim2.fromScale(0.5, 0.6),

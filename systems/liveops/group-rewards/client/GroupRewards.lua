@@ -99,12 +99,13 @@ end
 
 function GroupRewards.mountCard(parent, props)
 	props = props or {}
-	local card = UIStyle.card(parent, {
+	-- the template's blue list row (Trade): colour + checker, icon, title, line, action pill
+	local card = UIStyle.colorCard(parent, {
 		name = props.name or "GroupCard",
 		anchor = props.anchor,
 		position = props.position,
 		size = props.size,
-		outlineColor = UIStyle.Colors.blue,
+		color = UIStyle.Colors.blue,
 		outlineWidth = 3,
 	})
 	UIStyle.image(card, {
@@ -113,34 +114,41 @@ function GroupRewards.mountCard(parent, props)
 		anchor = Vector2.new(0, 0.5),
 		position = UDim2.fromScale(0.03, 0.5),
 		size = UDim2.fromScale(0.2, 0.78),
+		z = 2,
 	})
 	UIStyle.text(card, {
 		name = "Title",
-		text = "Join our group!",
+		text = "JOIN OUR GROUP!",
 		font = UIStyle.Fonts.title,
-		color = UIStyle.Theme.ink,
+		color = UIStyle.Theme.white,
+		outline = 2.6,
+		wrap = false,
 		max = 34,
 		alignX = Enum.TextXAlignment.Left,
-		position = UDim2.fromScale(0.25, 0.08),
-		size = UDim2.fromScale(0.42, 0.36),
+		position = UDim2.fromScale(0.25, 0.1),
+		size = UDim2.fromScale(0.43, 0.36),
+		z = 2,
 	})
 	local perk = UIStyle.text(card, {
 		name = "Perk",
 		text = "",
-		color = UIStyle.Theme.inkSoft,
-		max = 22,
+		font = UIStyle.Fonts.title,
+		color = UIStyle.Theme.white,
+		outline = 1.8,
+		max = 20,
 		alignX = Enum.TextXAlignment.Left,
-		position = UDim2.fromScale(0.25, 0.46),
-		size = UDim2.fromScale(0.41, 0.46),
+		position = UDim2.fromScale(0.25, 0.48),
+		size = UDim2.fromScale(0.42, 0.42),
+		z = 2,
 	})
 	local button = UIStyle.button(card, {
 		name = "GroupButton",
 		text = "JOIN",
-		font = UIStyle.Fonts.title,
-		color = UIStyle.Colors.blue,
+		color = UIStyle.Colors.green,
 		anchor = Vector2.new(1, 0.5),
 		position = UDim2.fromScale(0.97, 0.5),
-		size = UDim2.fromScale(0.28, 0.5),
+		size = UDim2.fromScale(0.28, 0.46),
+		z = 2,
 	})
 
 	local minutes = math.max(1, math.floor(Config.INCOME_INTERVAL / 60 + 0.5))
@@ -158,7 +166,7 @@ function GroupRewards.mountCard(parent, props)
 		else
 			perk.Text = string.format("Get %s now, plus a bonus every %d min!", reward, minutes)
 			UIStyle.setText(button, "JOIN")
-			UIStyle.setEnabled(button, true, UIStyle.Colors.blue)
+			UIStyle.setEnabled(button, true, UIStyle.Colors.green)
 		end
 	end
 

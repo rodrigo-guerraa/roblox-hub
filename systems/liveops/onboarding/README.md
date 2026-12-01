@@ -6,7 +6,7 @@
 
 ## 1. What it does
 
-**Player-facing:** a brand-new player is in the world at once and is led through the core loop one short objective at a time. A strip at the top centre shows the step ("Move with WASD", "Move with the stick" on touch), `STEP 1/4`, a thin progress bar, the count and the reward. A gold beam and a bobbing arrow point at what the step is about, or the HUD tile to press pulses. A finished step ticks green, pops, plays a sound and pays a few coins; the last one plays a banner. **SKIP** needs two presses within 3 s ("SURE?") and ends the chain for good, paying nothing. Nothing is ever locked.
+**Player-facing:** a brand-new player is in the world at once and is led through the core loop one short objective at a time. A white pill with a black outline and the kit's checker at the top centre shows the step ("Move with WASD", "Move with the stick" on touch), `STEP 1/4`, a thin progress bar, the count and the reward. A gold beam and a bobbing arrow point at what the step is about, or the HUD tile to press grows and shrinks (the template's tiles are bare icons, so the pulse is a scale on the icon). A finished step ticks green, pops, plays a sound and pays a few coins; the last one plays a banner. **SKIP** needs two presses within 3 s ("SURE?") and ends the chain for good, paying nothing. Nothing is ever locked.
 
 **Technical:**
 - **Pure rules** (`OnboardingChain`, spec'd): order, skip-ahead (anything done early counts towards every step still ahead, so steps done out of order are paid, in order, the moment their turn comes), the returning-player check, attribute steps that follow a value both ways, `view` for the strip.
@@ -99,3 +99,5 @@ Extracted from the reference creature-growth game (`src/shared/OnboardingConfig.
 - Left in the game: the egg ("eat to hatch") stand-in, the shelter from bites, the meat and orb trail dropped in front of a new player, and the menu skip. The tree step became the generic `"Opened"` event, reported by the client and checked against `UIManager.isOpen`; it unlocks nothing.
 - Pointer targets are a CollectionService `tag`, a workspace `folder` or a HUD `tile`, instead of the game's food, prey and carcass lookups.
 - The quests coupling became `OnboardingAPI.OnClose`. `ui/kit`'s `UIManager` gained `isOpen(name)` for the window step.
+
+**Template look (2026-12-01):** the strip is the kit's white checker pill, the bar and reward are green and SKIP is red. The phone screenshot is the new look (749 x 388); **the desktop screenshot still shows the old look** (a fresh one was not taken).

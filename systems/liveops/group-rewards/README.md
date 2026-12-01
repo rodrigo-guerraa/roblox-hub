@@ -3,7 +3,7 @@
 ## 1. What it does
 
 **Player-facing:**
-- A "Join our group!" card: **JOIN** opens Roblox's in-game join prompt. Once the player is a member, the button turns into **CLAIM**, which pays a one-time reward ("Claim $1.2M now, plus a bonus every 10 min!"). After that it reads **CLAIMED**.
+- A "Join our group!" card, drawn as the template's blue list row: **JOIN** opens Roblox's in-game join prompt. Once the player is a member, the button turns into **CLAIM**, which pays a one-time reward ("Claim $1.2M now, plus a bonus every 10 min!"). After that it reads **CLAIMED**.
 - Members get a bonus every `INCOME_INTERVAL` while online.
 - Optional world pads: stepping on any part tagged `GroupPad` does the same as the button (8 s cooldown).
 - The card appears inside the Codes window (when `liveops/codes` is installed), in a small standalone "OUR GROUP" window the game can open with `UIManager.open("Group")`, and optionally on a HUD tile.
@@ -84,3 +84,5 @@ Extracted from the reference game's `src/server/GroupRewardService.server.lua`, 
 - Income comes from `EconomyAPI` and the `IncomePerSecond` attribute; payment goes through `EconomyAPI.Grant`.
 - "Bonus coins every 10 min" is now generic text computed from `INCOME_INTERVAL`.
 - `GROUP_ID = 0` disables the system.
+
+**Template look (2026-12-01):** the card is a blue checker row with a green JOIN / CLAIM pill, the window is small with a blue title bar, and members get a "Group bonus" icon in the HUD's status row (tooltip on hover). **Not seen in Studio:** the sandbox's `GROUP_ID` is 0, which turns the whole system off; it builds and lints.

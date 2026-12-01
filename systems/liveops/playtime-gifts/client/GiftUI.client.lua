@@ -24,88 +24,128 @@ local state = nil
 local receivedAt = 0
 local claiming = false
 
-local tile = UIStyle.hudButton({ label = "Gift", icon = Icons.Gift, color = Colors.red, order = Config.HUD_ORDER })
+local tile = UIStyle.hudButton({
+	label = "Gift",
+	icon = Icons.Gift,
+	order = Config.HUD_ORDER,
+	caption = true,
+	tooltip = "Free gift",
+})
 local tileLabel = tile:FindFirstChild("Label", true)
 
 local badge = UIStyle.panel(tile, {
 	name = "Badge",
 	anchor = Vector2.new(0.5, 0.5),
-	position = UDim2.fromScale(0.92, 0.08),
+	position = UDim2.fromScale(0.9, 0.1),
 	size = UDim2.fromScale(0.34, 0.34),
-	color = Colors.gold,
+	color = Colors.red,
 	corner = 0.5,
-	outlineWidth = 2,
+	outlineWidth = 2.2,
 	aspect = 1,
 	z = 4,
 	visible = false,
 })
 UIStyle.text(badge, { name = "Mark", text = "!", font = UIStyle.Fonts.title, color = Theme.white, outline = 2, z = 5 })
 
+-- the template's timed-rewards window: a grid of gifts with their timers. Only the first can be claimed (one gift at
+-- a time, as the server counts it); the others show when they will be ready and what they will pay
+local GRID = 6
+
 local win = UIStyle.window({
 	name = "GiftUI",
 	key = Config.WINDOW_KEY,
-	title = "FREE GIFT",
-	color = Colors.red,
-	icon = Icons.Gift,
-	aspect = 1.5,
+	title = "Rewards",
+	color = UIStyle.TitleColors.Rewards,
+	aspect = 1.4,
+	height = 0.6,
 })
 local body = win.body
 
-local giftImage = UIStyle.image(body, {
-	name = "GiftImage",
-	image = Icons.Gift,
-	anchor = Vector2.new(0.5, 0.5),
-	position = UDim2.fromScale(0.18, 0.42),
-	size = UDim2.fromScale(0.34, 0.62),
-})
-local giftScale = Instance.new("UIScale")
-giftScale.Parent = giftImage
+local grid = Instance.new("Frame")
+grid.Name = "Grid"
+grid.BackgroundTransparency = 1
+grid.Size = UDim2.fromScale(1, 0.76)
+grid.Parent = body
+local gridLayout = Instance.new("UIGridLayout")
+gridLayout.CellSize = UDim2.fromScale(0.3, 0.47)
+gridLayout.CellPadding = UDim2.fromScale(0.05, 0.04)
+gridLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
+gridLayout.Parent = grid
 
-local heading = UIStyle.text(body, {
+local cells = {}
+for index = 1, GRID do
+	local cell = Instance.new("TextButton")
+	cell.Name = index == 1 and "ClaimButton" or "Gift" .. index
+	cell.BackgroundTransparency = 1
+	cell.AutoButtonColor = false
+	cell.Text = ""
+	cell.LayoutOrder = index
+	cell.Parent = grid
+	local image = UIStyle.image(cell, {
+		name = "GiftImage",
+		image = Icons.Gift,
+		anchor = Vector2.new(0.5, 0),
+		position = UDim2.fromScale(0.5, 0),
+		size = UDim2.fromScale(1, 0.8),
+	})
+	local scale = Instance.new("UIScale")
+	scale.Parent = image
+	local timer = UIStyle.text(cell, {
+		name = "Timer",
+		font = UIStyle.Fonts.title,
+		color = Theme.white,
+		outline = 3,
+		wrap = false,
+		max = 40,
+		anchor = Vector2.new(0.5, 0.5),
+		position = UDim2.fromScale(0.5, 0.52),
+		size = UDim2.fromScale(0.95, 0.32),
+		z = 2,
+	})
+	local reward = UIStyle.text(cell, {
+		name = "Reward",
+		font = UIStyle.Fonts.title,
+		color = Colors.green,
+		outline = 2,
+		wrap = false,
+		max = 24,
+		anchor = Vector2.new(0.5, 1),
+		position = UDim2.fromScale(0.5, 1),
+		size = UDim2.fromScale(1, 0.2),
+		z = 2,
+	})
+	if index == 1 then
+		UIStyle.bounce(cell)
+	end
+	cells[index] = { cell = cell, image = image, scale = scale, timer = timer, reward = reward }
+end
+local claimButton = cells[1].cell
+local giftScale = cells[1].scale
+
+UIStyle.text(body, {
 	name = "Heading",
-	text = "Gift #1",
+	text = "Get FREE rewards for playing!",
 	font = UIStyle.Fonts.title,
-	color = Theme.ink,
-	max = 40,
-	position = UDim2.fromScale(0.38, 0.06),
-	size = UDim2.fromScale(0.6, 0.14),
-	alignX = Enum.TextXAlignment.Left,
-})
-local rewardLabel = UIStyle.text(body, {
-	name = "Reward",
-	text = "+$0",
-	font = UIStyle.Fonts.title,
-	color = Colors.green,
-	outline = 3,
-	max = 72,
-	position = UDim2.fromScale(0.38, 0.2),
-	size = UDim2.fromScale(0.6, 0.24),
-	alignX = Enum.TextXAlignment.Left,
-})
-local _, setTimer = UIStyle.bar(body, {
-	name = "Timer",
-	position = UDim2.fromScale(0.38, 0.5),
-	size = UDim2.fromScale(0.58, 0.13),
-	color = Colors.red,
+	color = Colors.gold,
+	outline = 2.4,
+	wrap = false,
+	max = 32,
+	anchor = Vector2.new(0.5, 0),
+	position = UDim2.fromScale(0.5, 0.79),
+	size = UDim2.fromScale(0.98, 0.12),
 })
 local hint = UIStyle.text(body, {
 	name = "Hint",
 	text = "",
-	color = Theme.inkSoft,
-	max = 26,
-	position = UDim2.fromScale(0.02, 0.66),
-	size = UDim2.fromScale(0.96, 0.1),
-})
-local claimButton = UIStyle.button(body, {
-	name = "ClaimButton",
-	text = "CLAIM",
 	font = UIStyle.Fonts.title,
 	color = Colors.green,
-	icon = Icons.Gift,
-	max = 44,
+	outline = 1.8,
+	wrap = false,
+	max = 22,
 	anchor = Vector2.new(0.5, 0),
-	position = UDim2.fromScale(0.5, 0.8),
-	size = UDim2.fromScale(0.5, 0.18),
+	position = UDim2.fromScale(0.5, 0.91),
+	size = UDim2.fromScale(0.98, 0.09),
 })
 
 local function secondsLeft()
@@ -131,18 +171,17 @@ local function refresh()
 	local number = state and state.giftNumber or 1
 	local ready = state ~= nil and state.ready
 	local left = secondsLeft()
-	heading.Text = string.format("Gift #%d", number)
-	rewardLabel.Text = "+" .. NumberFormat.Money(preview(number))
-	if ready then
-		setTimer(1, "READY!")
-		UIStyle.setText(claimButton, "CLAIM")
-	else
-		local interval = state and state.interval or Config.INTERVAL
-		setTimer(1 - left / interval, formatTime(left) .. " left")
-		UIStyle.setText(claimButton, "WAIT " .. formatTime(left))
+	local interval = state and state.interval or Config.INTERVAL
+	for index, entry in ipairs(cells) do
+		local cellReady = index == 1 and ready
+		entry.timer.Text = cellReady and "CLAIM!" or formatTime(left + (index - 1) * interval)
+		entry.timer.TextColor3 = cellReady and Colors.green or Theme.white
+		entry.reward.Text = "+" .. NumberFormat.Money(preview(number + index - 1))
+		entry.image.ImageTransparency = index == 1 and 0 or 0.25
 	end
 	UIStyle.setEnabled(claimButton, ready and not claiming)
-	hint.Text = string.format("Gifts grow the longer you play! Next one: +%s", NumberFormat.Money(preview(number + 1)))
+	claimButton.BackgroundTransparency = 1
+	hint.Text = string.format("Gift #%d: %s", number, ready and "ready to open!" or formatTime(left) .. " to go")
 	if tileLabel then
 		tileLabel.Text = ready and "CLAIM!" or formatTime(left)
 	end
