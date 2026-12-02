@@ -19,7 +19,7 @@ Copied from the pictures of a free simulator UI template. No file, model or icon
 - **Text:** Fredoka One everywhere (the closest built-in font to the template's chunky rounded type). Light or coloured text gets a black stroke; dark text on white goes without, as in the template. Labels made only of symbols use Gotham Bold (`Fonts.symbol`).
 - **HUD:** the menu is a two-column stack of bare icons on the left; with a mouse the name shows in a white tooltip with a black border on hover. On touch screens the icons stand alone, as in the template (a tile with a live timer keeps its text, `caption = true`). The money block sits at the bottom centre: a big green currency pill, a small white income pill above it and, while the player has a `Level` attribute, a level label with a progress bar under it. A row of small status icons sits bottom-left (with touch controls: right of the menu, since the thumbstick owns that corner). Travel tiles bottom-right are bare icons with a label, like the template's "?".
 
-**Icons that look out of place** (ours are kept; the template's were not copied): `Codes` (the "ABX" card) and `Friends` read as stickers next to the template's flat icons; the wheel tile uses `Star` (the template has a small wheel); `Gift` serves both the playtime gift and the daily reward, so the two tiles look the same; the status icons reuse `Click` and `CashBag`. Replace them with your game's pack.
+**Icons that look out of place** (the kit's own are kept; the template's were not copied): `Codes` (the "ABX" card) and `Friends` read as stickers next to the template's flat icons; the wheel tile uses `Star` (the template has a small wheel); `Gift` serves both the playtime gift and the daily reward, so the two tiles look the same; the status icons reuse `Click` and `CashBag`. Replace them with your game's pack.
 
 ## 1. What it does
 
@@ -76,7 +76,7 @@ Then edit `src/shared/UIConfig.lua`:
 | `LoadingScreen.icon`, `topColor`, `bottomColor`, `barColor` | star, blues, green | Look |
 | `Music.enabled` / `muteButton` / `buttonOrder` | `true`, `true`, `9` | The mute tile shows only with `Settings.enabled = false` |
 | `Music.tracks` | 3 APM library tracks | `{ id, volume }` list, shuffled |
-| `Music.ambience` | `nil` | A looped `{ id, volume }` bed. The reference simulator used jungle ambience `rbxassetid://9112805601` (volume 0.3) |
+| `Music.ambience` | `nil` | A looped `{ id, volume }` bed. The original game used jungle ambience `rbxassetid://9112805601` (volume 0.3) |
 | `Sounds` | `{}` | Extra or replacement `SoundFX` entries, `name = { id, volume?, pitch? }` |
 
 No DataTemplate fields, no ids to create.
@@ -175,7 +175,7 @@ All builders take `(parent, props)` and return the instance. **Common props** (e
 
 ## 7. Origin
 
-Extracted from the reference simulator's `src`:
+Extracted from a shipped game's `src`:
 
 | Kit file | Source | Changes |
 | --- | --- | --- |
@@ -185,6 +185,6 @@ Extracted from the reference simulator's `src`:
 | `SoundFX.lua` | `client/SoundFX.lua` | Dropped `dig`, `dig2`, `roar`; `rebirth` renamed `fanfare`. Music and ambience moved to `UIConfig.Music`; `UIConfig.Sounds` merges extra entries. |
 | `Music.client.lua` | `client/Music.client.lua` | Reads `UIConfig.Music` (enable, mute tile, order, tracks, optional ambience). |
 | `LoadingScreen.client.lua` | `client/LoadingScreen.client.lua` | Wait list (events with optional re-pull request, and Player attributes), title, icon, colours and timeout come from `UIConfig`; remotes resolved through core `Remotes`. |
-| `CurrencyDisplay.client.lua` | `client/CoinDisplay.client.lua` | Reads the `Currency` / `IncomePerSecond` Player attributes instead of the reference simulator's remotes and client-side CPS math; ScreenGui renamed `CurrencyDisplay`; registers its `Footprint` as a top card and its `Panel` as the Effects target; the income pill hides when there is no income attribute. |
+| `CurrencyDisplay.client.lua` | `client/CoinDisplay.client.lua` | Reads the `Currency` / `IncomePerSecond` Player attributes instead of the original game's remotes and client-side CPS math; ScreenGui renamed `CurrencyDisplay`; registers its `Footprint` as a top card and its `Panel` as the Effects target; the income pill hides when there is no income attribute. |
 
 **2026-12-01:** `UIStyle`, `CurrencyDisplay`, `Notice`, `LoadingScreen`, `Music` and `UIConfig` were restyled to the simulator-template look (see "The look"). Every earlier function and returned field still works; new ones were added, none renamed.

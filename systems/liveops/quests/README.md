@@ -92,7 +92,7 @@ From a temporary Script that calls `shared.QuestAPI`:
 
 ## 6. Origin
 
-Extracted from the reference creature-growth game (`src/shared/QuestConfig.lua` with its spec, `src/server/Quests.server.lua`, `src/client/QuestPanel.client.lua`, `docs/quests.md`). Changes for the hub:
+Extracted from a game I shipped (`src/shared/QuestConfig.lua` with its spec, `src/server/Quests.server.lua`, `src/client/QuestPanel.client.lua`, `docs/quests.md`). Changes for the hub:
 - The templates became neutral examples, and the rules moved to `QuestRules`, which takes its config as an argument.
 - The game's prey kinds by map area became a `kinds` list on the template. Its egg and herbivore filters, and its `grow` level cap, were left in the game.
 - The level comes from `LEVEL_ATTRIBUTE` instead of the character's level. "Alive" means a living Humanoid. Quick quests are no longer re-dealt after every death; death only resets an unfinished `Alive` quick quest.

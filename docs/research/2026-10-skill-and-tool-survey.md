@@ -37,5 +37,5 @@ Checked on GitHub (activity, stars, license); skill repos read as text only, not
 None of them cover the hub's own gotchas (TextScaled, GuiInset, canvas sizing, Open Cloud limits) → `skills/roblox-lessons`.
 
 ## Follow-ups found
-- Reference game: `BadgeService:AwardBadge` is deprecated → `AwardBadgeAsync` (confirmed in creator-docs).
+- From a shipped game: `BadgeService:AwardBadge` is deprecated → `AwardBadgeAsync` (confirmed in creator-docs).
 - `MarketplaceService:BindReceiptHandler` is a newer alternative to ProcessReceipt (ProcessReceipt still works).

@@ -6,7 +6,7 @@
 
 ## 1. What it does
 
-**Player-facing:** now and then, at a moment the game chooses (the player pressed Buy without enough currency, progress came fast, a hard run just failed), Roblox's own purchase prompt opens for the thing that helps right then. No card of ours. Players are never pestered: not in their first minutes, not often, not mid-fight, not over a window, never for something they own.
+**Player-facing:** now and then, at a moment the game chooses (the player pressed Buy without enough currency, progress came fast, a hard run just failed), Roblox's own purchase prompt opens for the thing that helps right then. No custom card. Players are never pestered: not in their first minutes, not often, not mid-fight, not over a window, never for something they own.
 
 **Technical:**
 - Your code reports moments where they really happen: `shared.OffersAPI.Moment(player, "short_of_currency")`. The server counts them, keeps every limit, picks the first candidate this player can buy and sends the client only what to prompt. The client can neither farm prompts nor grant itself anything.
@@ -19,7 +19,7 @@
   - never while onboarding runs (`OnboardingAPI.Active`).
 - **Thinning:** `every` prompts only on every Nth happening; `burst` turns many quick happenings (5 level-ups in 90 s) into one moment. A moment that falls on a held-back turn is lost, not saved up.
 - **Never for something owned:** a pass candidate is skipped while `GamepassAPI.Knows` is false (an unknown answer counts as owned here: no prompt is better than one for something they have) or `HasPass` is true. It is also skipped when the policy blocks it. A product candidate is skipped when `ReceiptAPI.IsBlocked` would refuse its receipt.
-- **On the client only** (the server cannot see them): no prompt while a `UIManager` window is open, Roblox's menu is open, or our own previous prompt is still up. A prompt dropped this way has still used its turn.
+- **On the client only** (the server cannot see them): no prompt while a `UIManager` window is open, Roblox's menu is open, or this system's previous prompt is still up. A prompt dropped this way has still used its turn.
 
 ## 2. Depends on
 
@@ -79,7 +79,7 @@ From a temporary Script that calls `shared.OffersAPI` (the MCP's own `shared` is
 
 ## 6. Origin
 
-Extracted from the reference creature-growth game (`src/shared/OfferConfig.lua` with its spec, `src/server/Offers.server.lua`, `src/client/Offers.client.lua`, `docs/monetization.md` "Purchase prompts"). Changes for the hub:
+Extracted from a game I shipped (`src/shared/OfferConfig.lua` with its spec, `src/server/Offers.server.lua`, `src/client/Offers.client.lua`, `docs/monetization.md` "Purchase prompts"). Changes for the hub:
 - The game's four moments, which picked stamina, evolve, XP and unlock products in code, became config rows with candidate lists. The `levels` burst became a `burst` field on any moment. Rules and numbers were split into `OfferRules` (pure) and `OfferPromptsConfig`.
 - The game's checks became config. Its menu and death-screen checks are now `HOLD_ATTRIBUTES` and a dead humanoid. Its `LastHurt` / `LastBit` are now one `COMBAT_ATTRIBUTE`, in server time. Its policy attribute is now the one from `paid-random-items`.
 - Ownership comes from `GamepassAPI.Knows` / `HasPass` and `ReceiptAPI.IsBlocked`, not from the game's own pass table.

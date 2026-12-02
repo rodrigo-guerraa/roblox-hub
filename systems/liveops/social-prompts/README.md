@@ -62,7 +62,7 @@ None. The trigger is a server-written Player attribute, which replicates to the 
 
 ## 6. Origin
 
-Extracted from the reference simulator's `src/client/SocialPrompts.client.lua`.
+Extracted from a shipped game's `src/client/SocialPrompts.client.lua`.
 - The trigger was "the client saw `UpdateRebirths` go 0 → 1 live". It is now any game's server setting `FavoritePromptMoment` through `SocialPromptsAPI.FavoriteMoment`, with a saved `favoritePromptShown` flag. That makes it once per player across sessions, where the original was implied by the rebirth count.
 - Options moved into `SocialPromptsConfig`.
 - The invite tile is unchanged apart from config.

@@ -1,6 +1,6 @@
 # Contributing
 
-The hub grows out of real games. When a game builds something reusable that we're happy to share, it comes back here. Because this repo is public and every new game starts from it, contributions are held to a higher bar than game code.
+The hub grows out of real games. When a game builds something reusable that I'm happy to share, it comes back here. Because this repo is public and every new game starts from it, contributions are held to a higher bar than game code.
 
 ## What belongs here
 
