@@ -4,15 +4,15 @@
 
 A toolkit for building Roblox games where **the code is written, tested and maintained by an AI agent** ([Claude Code](https://claude.com/claude-code)) and a human makes the design, art and business calls.
 
-It packages what shipping a Roblox simulator this way taught us: a project template wired for AI guardrails, game systems you can drop into a new game, and "skills" — knowledge files the agent loads on demand — including a hard-won list of Roblox gotchas.
+It packages what shipping Roblox games this way has taught us: a project template wired for AI guardrails, game systems you can drop into a new game, and "skills" — knowledge files the agent loads on demand — including a hard-won list of Roblox gotchas.
 
 ## What's inside
 
 | Folder | Contents |
 | --- | --- |
 | [`template/`](template/) | An empty Rojo project: pinned toolchain (Rojo, Wally, Selene, StyLua, luau-lsp, Lune), lint/format/type-check configs, a TestEZ runner and a starter `CLAUDE.md` with working rules for the agent. |
-| [`systems/`](systems/) | Reusable game systems, copied into a game rather than linked: **core** (save data with migrations, economy, remotes, number formatting), a **UI kit** in the look of a simulator UI template, **monetization** (receipts, game passes, paid-random-items policy, offline earnings) and **live-ops** (codes, playtime gifts, group rewards, badges, social prompts). They share one contract: [`systems/CONVENTIONS.md`](systems/CONVENTIONS.md). |
-| [`skills/`](skills/) | Claude Code skills. [`roblox-lessons`](skills/roblox-lessons/) is original: the gotchas learned shipping a game. [`skills/vendored/`](skills/vendored/) holds 18 skills curated from public collections — trimmed, corrected and pinned, each with its license and a `SOURCE.md` describing the changes. |
+| [`systems/`](systems/) | Reusable game systems, copied into a game rather than linked: **core** (save data with migrations, economy, remotes, number formatting), a **UI kit** in the look of a simulator UI template, **monetization** (receipts, game passes, paid-random-items policy, offline earnings, purchase-prompt timing, a prize wheel), **live-ops** (onboarding, quests, daily reward, codes, playtime gifts, group rewards, badges, social prompts) and **world** (collectable pickups). They share one contract: [`systems/CONVENTIONS.md`](systems/CONVENTIONS.md). |
+| [`skills/`](skills/) | Claude Code skills. [`roblox-lessons`](skills/roblox-lessons/) is original: the gotchas learned shipping our games. [`skills/vendored/`](skills/vendored/) holds 18 skills curated from public collections — trimmed, corrected and pinned, each with its license and a `SOURCE.md` describing the changes. |
 | [`docs/`](docs/) | [Onboarding](docs/onboarding.md), the [reuse catalog](docs/reuse-catalog.md) and a [survey](docs/research/2026-10-skill-and-tool-survey.md) of Roblox tools, libraries and AI skill repos. |
 | [`scripts/`](scripts/) | Installing the skills for every project, and the CI helpers: `assemble-sandbox.sh` builds the template with every system dropped in, and `check.sh` runs every CI check locally: privacy guards, format, lint and build. |
 
@@ -39,7 +39,7 @@ It packages what shipping a Roblox simulator this way taught us: a project templ
 | --- | --- |
 | `template/` | Builds, lints and format-checks clean in CI. |
 | `skills/` | Ready to use. |
-| `systems/` | Extracted from the shipped game and made game-agnostic, then run together in Studio: all 84 specs pass, and a playtest exercised each system through the Studio MCP (purchases with fake receipts, forged remote calls, policy blocking, offline doubling, codes, gifts, group reward). Not yet exercised: badge awarding and live pass purchases (they need real ids in a published game) and saving across sessions. Per-system detail is in the [reuse catalog](docs/reuse-catalog.md). |
+| `systems/` | Extracted from our shipped games and made game-agnostic, then run together in Studio: all 155 specs pass, and a playtest exercised each system through the Studio MCP (purchases with fake receipts, forged remote calls, policy blocking, offline doubling, codes, gifts, group reward, onboarding, quests, daily streaks, wheel spins, pickups). Not yet exercised: badge awarding and live Robux purchases (they need real ids in a published game) and saving across sessions. Per-system detail is in the [reuse catalog](docs/reuse-catalog.md). |
 
 ## The UI kit
 

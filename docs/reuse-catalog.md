@@ -2,7 +2,7 @@
 
 Everything in the hub that a new game can take, and what it costs to take it. Each system's README has exact install steps; `systems/CONVENTIONS.md` is the contract they share.
 
-**Status legend:** 🧪 run in Studio as a generic system: the template with every system installed, all specs passing (155) and the behaviour exercised in a playtest through the Studio MCP, including forged remotes and fake receipts · ✅ also proven in the reference game (a shipped Roblox simulator) · 🔁 extracted and made generic, builds and lints clean, but the part noted has not been exercised in Studio yet.
+**Status legend:** 🧪 run in Studio as a generic system: the template with every system installed, all specs passing (155) and the behaviour exercised in a playtest through the Studio MCP, including forged remotes and fake receipts · ✅ also proven in one of the shipped reference games (a simulator and a creature-growth game) · 🔁 extracted and made generic, builds and lints clean, but the part noted has not been exercised in Studio yet.
 
 ## Systems (`systems/`)
 
@@ -48,7 +48,7 @@ Everything in the hub that a new game can take, and what it costs to take it. Ea
 
 **Typical simulator install order:** core (remotes → format → data → economy) → ui/kit → monetization (receipts → gamepasses → paid-random-items → offline-earnings → offer-prompts → prize-wheel) → liveops (onboarding first, so quests and prompts wait for it).
 
-**Not in the hub (game-specific in the reference game, rebuild per game):** the core loop (dig/hatch/plates/rebirth, the creature-growth loop), map builders, cosmetics shop, money boost ×N, clone, Hatch Now / Free Hatch / skip-a-stage products, the quest panel's Tracking tab, onboarding's shelter and starter meal, shopkeeper dialogue. Patterns from them live in `skills/roblox-lessons`.
+**Not in the hub (game-specific in the reference games, rebuild per game):** the core loop (dig/hatch/plates/rebirth, the creature-growth loop), map builders, cosmetics shop, money boost ×N, clone, Hatch Now / Free Hatch / skip-a-stage products, the quest panel's Tracking tab, onboarding's shelter and starter meal, shopkeeper dialogue. Patterns from them live in `skills/roblox-lessons`.
 
 ## Skills (`skills/`, installed user-wide by `scripts/sync-skills.ps1`)
 

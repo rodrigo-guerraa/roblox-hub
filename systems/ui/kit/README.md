@@ -76,7 +76,7 @@ Then edit `src/shared/UIConfig.lua`:
 | `LoadingScreen.icon`, `topColor`, `bottomColor`, `barColor` | star, blues, green | Look |
 | `Music.enabled` / `muteButton` / `buttonOrder` | `true`, `true`, `9` | The mute tile shows only with `Settings.enabled = false` |
 | `Music.tracks` | 3 APM library tracks | `{ id, volume }` list, shuffled |
-| `Music.ambience` | `nil` | A looped `{ id, volume }` bed. The reference game used jungle ambience `rbxassetid://9112805601` (volume 0.3) |
+| `Music.ambience` | `nil` | A looped `{ id, volume }` bed. The reference simulator used jungle ambience `rbxassetid://9112805601` (volume 0.3) |
 | `Sounds` | `{}` | Extra or replacement `SoundFX` entries, `name = { id, volume?, pitch? }` |
 
 No DataTemplate fields, no ids to create.
@@ -175,7 +175,7 @@ All builders take `(parent, props)` and return the instance. **Common props** (e
 
 ## 7. Origin
 
-Extracted from the reference game's `src` (a shipped Roblox simulator):
+Extracted from the reference simulator's `src`:
 
 | Kit file | Source | Changes |
 | --- | --- | --- |
@@ -185,6 +185,6 @@ Extracted from the reference game's `src` (a shipped Roblox simulator):
 | `SoundFX.lua` | `client/SoundFX.lua` | Dropped `dig`, `dig2`, `roar`; `rebirth` renamed `fanfare`. Music and ambience moved to `UIConfig.Music`; `UIConfig.Sounds` merges extra entries. |
 | `Music.client.lua` | `client/Music.client.lua` | Reads `UIConfig.Music` (enable, mute tile, order, tracks, optional ambience). |
 | `LoadingScreen.client.lua` | `client/LoadingScreen.client.lua` | Wait list (events with optional re-pull request, and Player attributes), title, icon, colours and timeout come from `UIConfig`; remotes resolved through core `Remotes`. |
-| `CurrencyDisplay.client.lua` | `client/CoinDisplay.client.lua` | Reads the `Currency` / `IncomePerSecond` Player attributes instead of the reference game's remotes and client-side CPS math; ScreenGui renamed `CurrencyDisplay`; registers its `Footprint` as a top card and its `Panel` as the Effects target; the income pill hides when there is no income attribute. |
+| `CurrencyDisplay.client.lua` | `client/CoinDisplay.client.lua` | Reads the `Currency` / `IncomePerSecond` Player attributes instead of the reference simulator's remotes and client-side CPS math; ScreenGui renamed `CurrencyDisplay`; registers its `Footprint` as a top card and its `Panel` as the Effects target; the income pill hides when there is no income attribute. |
 
 **2026-12-01:** `UIStyle`, `CurrencyDisplay`, `Notice`, `LoadingScreen`, `Music` and `UIConfig` were restyled to the simulator-template look (see "The look"). Every earlier function and returned field still works; new ones were added, none renamed.
