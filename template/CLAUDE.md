@@ -18,7 +18,7 @@
 1. **Backup and CI.** A private GitHub remote exists and is pushed; `.github/workflows/ci.yml` runs `scripts/check.sh` on every push. No remote = no backup: ask the maintainer for one before building anything.
 2. **The look is locked.** `docs/look.md` is filled in with the maintainer (references, palette, fonts, mood, audio), then one polished vertical slice (one play area, a lobby corner, the HUD, one menu) is approved there before any area is built at scale.
 3. **Money rules agreed.** Whether paid items may give gameplay advantages is written in `docs/decisions.md`. If a later request contradicts it (or any rule here), say so in the same reply, before building.
-4. **Dev tools first.** `tools/` gets a Studio-only toolkit (start a match, grant items, fake a receipt, read a save, check the layout at several screen sizes) before the features that need it, so every test is one call, not a hand-written script.
+4. **Dev tools first.** `tools/` gets a Studio-only toolkit (start a match, grant items, fake a receipt, read a save, check the layout at several screen sizes) before the features that need it, so every test is one call, not a hand-written script. Start from `tools/DevTools.lua` (served as `ServerStorage.DevCommand`) and `tools/WalkTest.lua`.
 
 ---
 
