@@ -2,7 +2,7 @@
 
 Everything in the hub that a new game can take, and what it costs to take it. Each system's README has exact install steps; `systems/CONVENTIONS.md` is the contract they share.
 
-**Status legend:** 🧪 run in Studio as a generic system: the template with every system installed, all specs passing (155) and the behaviour exercised in a playtest through the Studio MCP, including forged remotes and fake receipts · ✅ also proven in a shipped game · 🔁 extracted and made generic, builds and lints clean, but the part noted has not been exercised in Studio yet.
+**Status legend:** 🧪 run in Studio as a generic system: the template with every system installed, all specs passing (163) and the behaviour exercised in a playtest through the Studio MCP, including forged remotes and fake receipts · ✅ also proven in a shipped game · 🔁 extracted and made generic, builds and lints clean, but the part noted has not been exercised in Studio yet.
 
 ## Systems (`systems/`)
 
@@ -44,7 +44,7 @@ Everything in the hub that a new game can take, and what it costs to take it. Ea
 ### world
 | System | What you get | Saved fields | Status |
 | --- | --- | --- | --- |
-| `world/pickups` | Spatial-grid world pickups (`PickupGrid` with swept `nearSegment`), 9-byte binary snapshot/diff replication, per-Heartbeat swept collection with rate limit, pooled `BulkMoveTo` client renderer with Minecraft-style magnet pull | — | 🧪 specs, magnet lean, swept collection of two items in one 25-stud step, pool return, forged remotes ignored · 🔁 many pickups at once, two players |
+| `world/pickups` | Spatial-grid world pickups (`PickupGrid` with swept `nearSegment`), 9-byte binary snapshot/diff replication, per-Heartbeat swept collection with rate limit, pooled `BulkMoveTo` client renderer with Minecraft-style magnet pull; fields that keep themselves stocked (`AddField`: groups as clusters, trails or singles on open level ground, kinds in their shares, a `weight(x, z)` hook, taken items back near where they lay); `PickupPlacement` + spec | — | 🧪 specs, magnet lean, swept collection of two items in one 25-stud step, pool return, forged remotes ignored; fields laid round a box and a wedge, shares, weighting, respawn near the taken spot · 🔁 many pickups at once, two players, fields on Terrain |
 
 **Typical simulator install order:** core (remotes → format → data → economy) → ui/kit → monetization (receipts → gamepasses → paid-random-items → offline-earnings → offer-prompts → prize-wheel) → liveops (onboarding first, so quests and prompts wait for it).
 

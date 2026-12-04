@@ -8,6 +8,8 @@ export type Kind = {
 	light: { range: number, brightness: number }?,
 	sparkle: boolean,
 	value: number,
+	-- share of a field's stock (PickupAPI.AddField); items added one by one ignore it
+	share: number,
 	pitch: number,
 }
 
@@ -30,6 +32,7 @@ PickupConfig.KINDS = {
 		transparency = 0.3,
 		sparkle = false,
 		value = 0.5,
+		share = 0.6,
 		pitch = 1,
 	},
 	{
@@ -40,6 +43,7 @@ PickupConfig.KINDS = {
 		transparency = 0.12,
 		sparkle = false,
 		value = 1,
+		share = 0.27,
 		pitch = 1.12,
 	},
 	{
@@ -50,6 +54,7 @@ PickupConfig.KINDS = {
 		transparency = 0,
 		sparkle = false,
 		value = 2,
+		share = 0.1,
 		pitch = 1.26,
 	},
 	{
@@ -61,6 +66,7 @@ PickupConfig.KINDS = {
 		light = { range = 14, brightness = 1.6 },
 		sparkle = true,
 		value = 5,
+		share = 0.03,
 		pitch = 1.5,
 	},
 } :: { Kind }
@@ -92,6 +98,27 @@ PickupConfig.MAGNET = {
 }
 
 PickupConfig.LIMIT = { burst = 20, perSecond = 2 }
+
+-- Fields (PickupAPI.AddField): a stock laid in groups on open ground and kept topped up.
+PickupConfig.PLACE = {
+	-- the ground is found by a ray from `castHeight` above the field's centre, `castDepth` long
+	castHeight = 200,
+	castDepth = 400,
+	-- above the ground under the item's lowest point
+	hover = 1,
+	-- the ground's up-facing share (1 = level, 0.9 = about 26 degrees)
+	flat = 0.9,
+	-- room kept above the ground from any other part, and from another item
+	clear = 2,
+	apart = 3,
+	seedTries = 30,
+	-- a group is a loose cluster, a short trail, or one item alone
+	cluster = { chance = 0.55, least = 3, most = 6, radius = 9 },
+	trail = { chance = 0.35, least = 4, most = 7, spacing = 4.5, bend = 0.3 },
+}
+
+-- a taken field item is back after `min` to `max` seconds, `near[1]` to `near[2]` studs from where it lay
+PickupConfig.RESPAWN = { min = 40, max = 70, near = { 12, 40 }, tries = 8, retry = 5 }
 PickupConfig.DRAW = { radius = 260, slack = 30, every = 0.25, bob = 0.22, bobSpeed = 1.6 }
 PickupConfig.CELL = 32
 PickupConfig.ID_LIMIT = 65535

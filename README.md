@@ -39,7 +39,7 @@ It packages what shipping Roblox games this way has taught me: a project templat
 | --- | --- |
 | `template/` | Builds, lints and format-checks clean in CI. |
 | `skills/` | Ready to use. |
-| `systems/` | Extracted from games I've shipped and made game-agnostic, then run together in Studio: all 155 specs pass, and a playtest exercised each system through the Studio MCP (purchases with fake receipts, forged remote calls, policy blocking, offline doubling, codes, gifts, group reward, onboarding, quests, daily streaks, wheel spins, pickups). Not yet exercised: badge awarding and live Robux purchases (they need real ids in a published game) and saving across sessions. Per-system detail is in the [reuse catalog](docs/reuse-catalog.md). |
+| `systems/` | Extracted from games I've shipped and made game-agnostic, then run together in Studio: all 163 specs pass, and a playtest exercised each system through the Studio MCP (purchases with fake receipts, forged remote calls, policy blocking, offline doubling, codes, gifts, group reward, onboarding, quests, daily streaks, wheel spins, pickups). Not yet exercised: badge awarding and live Robux purchases (they need real ids in a published game) and saving across sessions. Per-system detail is in the [reuse catalog](docs/reuse-catalog.md). |
 
 ## The UI kit
 
