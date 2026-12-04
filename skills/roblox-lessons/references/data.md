@@ -5,6 +5,7 @@
 - Keep live data as one table per player (`profile.Data`) and mutate it through one service API; ProfileStore auto-saves it.
 - **Studio saves to its own store** (`NAME .. "_Studio"`), so playtests with "Enable Studio Access to API Services" really save without touching live players. With API access off, ProfileStore falls back to an in-memory mock by itself. Suffix leaderboard/ordered stores the same way.
 - Studio conveniences (starting-coin grants, force-owned passes, test runner) must be guarded by `RunService:IsStudio()` — check before every launch.
+- **Studio tests run on the developer's own Studio save.** A test that dies, levels or spends costs real progress there. Copy the fields a test may change when it starts and put them back when it ends (the template's `DevTools.TestBegin` / `TestEnd`). If Play ends before the restore, the store keeps versions: in a new Play, `ListVersionsAsync` on the Studio store and the player's key, `GetVersionAsync` the last version from before the test, and put its fields back through the data service from a temporary Script.
 
 ## Migrations (never wipe)
 - **Never rename the DataStore to change the format** — a new name is a new empty store; everyone restarts.

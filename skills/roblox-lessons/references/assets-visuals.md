@@ -14,6 +14,7 @@
 - `generate_texture` re-uploads the mesh without its rig, but the texture still fits the original UVs: take only the texture id and apply it to the rigged mesh.
 - Triangle counts of other creators' meshes can't be read (`CreateEditableMeshAsync` is refused); count MeshParts as a stand-in and check frame rate on a real phone.
 - `AssetService:CreateMeshPartAsync` works in Edit.
+- **An imported mesh can have no usable collision** even with `CollisionFidelity` set to Default: characters walk through it. Drop a test ball on it before trusting it, or give the model its own primitive collider (`world-building.md`).
 - **Setting `Model.WorldPivot` drops the PrimaryPart's rotation** in some cases; set `PrimaryPart.PivotOffset = PrimaryPart.CFrame:Inverse() * desiredPivot` explicitly instead.
 - Convention that kept code simple: PrimaryPart named `Body`, facing −Z, pivot at the feet; size via `Model:ScaleTo`.
 - Terrain snaps to a 4-stud grid (ground surface at y = 2 for a flat fill); thin parts over terrain grass let grass blades poke through — turn the terrain under paths to a grassless material.
