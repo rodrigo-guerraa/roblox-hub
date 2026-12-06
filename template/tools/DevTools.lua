@@ -122,6 +122,14 @@ function DevTools.ReadSave(player: Player): string
 	return if data then HttpService:JSONEncode(data) else "no data"
 end
 
+-- console tests: the Studio MCP sends gamepad buttons as keyboard events, so the last input type never becomes a
+-- gamepad. "on" makes the ui/kit's Gamepad act as if one were in hand (focus, glyphs), "off" as if not, "auto"
+-- follows the real device. Gamepad button key codes sent with user_keyboard_input still reach it.
+function DevTools.Gamepad(player: Player, state: string?): string
+	player:SetAttribute("DevGamepad", if state == "on" or state == "off" then state else nil)
+	return "gamepad " .. (if state == "on" or state == "off" then state else "auto")
+end
+
 -- parks a fresh copy of a client tool (LayoutCheck, WalkTest) where the client can require it
 function DevTools.Park(_player: Player?, name: string): string
 	local tool = script.Parent:FindFirstChild(name)

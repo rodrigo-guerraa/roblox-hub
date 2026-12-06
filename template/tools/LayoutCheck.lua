@@ -8,6 +8,7 @@
 -- It flags text under 11 px, text that does not fit, buttons under 44 px, anything off screen, text or
 -- buttons under the thumbstick, the jump button, Roblox's player list or its top-bar buttons, and
 -- overlapping text and blocks. Rects are in gui space (AbsolutePosition: y = 0 is the bottom of the top bar).
+-- On a console (or with LayoutCheck.tv = true) text is held to the TV minimum instead: 18 px at 1080p.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GuiService = game:GetService("GuiService")
@@ -22,6 +23,15 @@ type Block = { name: string, rect: Rect, modal: boolean }
 type TextObject = TextLabel | TextButton | TextBox
 
 local LayoutCheck = {}
+LayoutCheck.tv = false
+
+local function minText(): number
+	if LayoutCheck.tv or GuiService:IsTenFootInterface() then
+		local camera = workspace.CurrentCamera
+		return math.floor(18 * (if camera then camera.ViewportSize.Y else 1080) / 1080 + 0.5)
+	end
+	return MIN_TEXT
+end
 
 local function rectOf(object: GuiObject): Rect
 	local p, s = object.AbsolutePosition, object.AbsoluteSize
@@ -84,24 +94,42 @@ local function textRect(label: TextObject): Rect
 	return { x = x, y = y, w = b.X, h = b.Y }
 end
 
--- the size TextScaled settled on: the largest one whose measured bounds fit the label's
+-- the UIScales above a label: a fixed TextSize is drawn that much bigger
+local function drawnScale(label: Instance): number
+	local scale = 1
+	local object: Instance? = label
+	-- a UIScale directly under the ScreenGui scales everything in it
+	while object do
+		for _, child in object:GetChildren() do
+			if child:IsA("UIScale") then
+				scale *= child.Scale
+			end
+		end
+		object = if object:IsA("LayerCollector") then nil else object.Parent
+	end
+	return scale
+end
+
+-- the size TextScaled settled on: the largest one whose measured bounds fit the label's. TextSize and
+-- TextBounds are before the UIScales above the label; the size returned is the one drawn on screen.
 local function fontSize(label: TextObject): number
+	local scale = drawnScale(label)
 	if not label.TextScaled then
-		return label.TextSize
+		return math.floor(label.TextSize * scale + 0.5)
 	end
 	local bounds = label.TextBounds
 	if label.Font == Enum.Font.Unknown then
-		return bounds.Y
+		return math.floor(bounds.Y * scale + 0.5)
 	end
 	local text = label.Text
 	if label.RichText then
 		text = (string.gsub(text, "<[^>]+>", ""))
 	end
-	local width = if label.TextWrapped then label.AbsoluteSize.X else 1e5
+	local width = if label.TextWrapped then label.AbsoluteSize.X / scale else 1e5
 	for size = math.min(100, math.ceil(bounds.Y) + 2), 1, -1 do
 		local fit = TextService:GetTextSize(text, size, label.Font, Vector2.new(width, 1e5))
 		if fit.Y <= bounds.Y + 0.5 and fit.X <= bounds.X + 2 then
-			return size
+			return math.floor(size * scale + 0.5)
 		end
 	end
 	return 0
@@ -207,7 +235,7 @@ local function billboards(lines: { string })
 	for key, size in smallest do
 		table.insert(
 			lines,
-			string.format("billboard %s text %d%s", key, size, if size < MIN_TEXT then " SMALL" else "")
+			string.format("billboard %s text %d%s", key, size, if size < minText() then " SMALL" else "")
 		)
 	end
 end
@@ -315,7 +343,7 @@ function LayoutCheck.run(label: string?, only: string?): string
 				local size = fontSize(text)
 				-- plain ASCII only: half a multi-byte character breaks the MCP reply
 				local sample = string.sub((string.gsub(text.Text, "[^\32-\126]", "")), 1, 24)
-				if size < MIN_TEXT then
+				if size < minText() then
 					flag("small-text", gui, object, string.format("%d %q", size, sample))
 				end
 				if not text.TextFits then
