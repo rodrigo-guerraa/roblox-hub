@@ -28,7 +28,7 @@ SPIN turns the wheel clockwise, three whole turns, easing onto the prize's wedge
 ## 2. Depends on
 
 - `systems/core`: remotes, data, economy (`Grant`).
-- `systems/ui/kit`: `UIStyle`, `UIManager`, `Effects`, `Notice`, `SoundFX`, `Icons`.
+- `systems/ui/kit`: `UIStyle`, `UIManager`, `Effects`, `Notice`, `SoundFX`, `Icons`, `Gamepad` (the focus starts on SPIN, or on the first pack with no spins left; B closes; on a TV the side panels keep the title-safe edge).
 - `monetization/receipts` (spin packs), `monetization/paid-random-items` (`OddsDisclosure`, `PaidRandomItems`).
 
 ## 3. Install

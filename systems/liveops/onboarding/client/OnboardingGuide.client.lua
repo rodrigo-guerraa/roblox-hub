@@ -17,6 +17,7 @@ local Effects = require(script.Parent:WaitForChild("Effects"))
 local Notice = require(script.Parent:WaitForChild("Notice"))
 local SoundFX = require(script.Parent:WaitForChild("SoundFX"))
 local UIStyle = require(script.Parent:WaitForChild("UIStyle"))
+local Gamepad = require(script.Parent:WaitForChild("Gamepad"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -32,6 +33,14 @@ end
 
 local gui = UIStyle.screen("OnboardingGuide", 4)
 gui.Enabled = false
+-- a TV is read from across a room: the strip's pixel layout is drawn half as big again
+local TV = if Gamepad.tenFoot then 1.5 else 1
+if TV > 1 then
+	local scale = Instance.new("UIScale")
+	scale.Name = "TvScale"
+	scale.Scale = TV
+	scale.Parent = gui
+end
 
 -- the template's white pill with a black outline and the faint checker
 local strip = UIStyle.panel(gui, { name = "Step", anchor = Vector2.new(0.5, 0), corner = 0.3, checker = true })
@@ -162,6 +171,9 @@ local target = nil
 local pulsed = nil
 
 local function textOf(step)
+	if step.gamepad and Gamepad.active() then
+		return Gamepad.format(step.gamepad)
+	end
 	return (UserInputService.TouchEnabled and step.touch) or step.text
 end
 
@@ -193,10 +205,12 @@ end
 
 local function layout()
 	local left, right = UIStyle.topLane(8)
-	local width = math.min(UIStyle.isPhone() and STRIP.phoneWidth or STRIP.width, right - left)
-	local x = math.clamp(camera.ViewportSize.X / 2, left + width / 2, math.max(right - width / 2, left + width / 2))
+	-- sizes are before the TV scale, screen positions after it
+	local width = math.min(UIStyle.isPhone() and STRIP.phoneWidth or STRIP.width, (right - left) / TV)
+	local half = width * TV / 2
+	local x = math.clamp(camera.ViewportSize.X / 2, left + half, math.max(right - half, left + half))
 	strip.Size = UDim2.fromOffset(width, STRIP.height)
-	strip.Position = UDim2.fromOffset(x, UIStyle.topLaneY(6, strip))
+	strip.Position = UDim2.fromOffset(x / TV, UIStyle.topLaneY(6, strip) / TV)
 end
 
 local function enforce()
@@ -372,6 +386,8 @@ for _, name in Config.HIDE_ATTRIBUTES do
 	end)
 end
 camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+-- the step names the controls of the device in hand
+Gamepad.changed:Connect(render)
 
 onState()
 -- targets move, get collected and stream in: look again a few times a second

@@ -7,6 +7,7 @@ local OfflineMath = require(ReplicatedStorage:WaitForChild("OfflineMath"))
 local NumberFormat = require(ReplicatedStorage:WaitForChild("NumberFormat"))
 local Remotes = require(ReplicatedStorage:WaitForChild("Remotes"))
 local UIStyle = require(script.Parent:WaitForChild("UIStyle"))
+local Gamepad = require(script.Parent:WaitForChild("Gamepad"))
 local Effects = require(script.Parent:WaitForChild("Effects"))
 local Notice = require(script.Parent:WaitForChild("Notice"))
 
@@ -166,6 +167,13 @@ local function render()
 			end)
 	end
 
+	-- no B: like the missing X, the popup stays until the earnings are collected
+	Gamepad.register("OfflinePopup", {
+		root = frame,
+		focus = function()
+			return collectButton
+		end,
+	})
 	if not reshow then
 		UIStyle.pop(frame)
 	end

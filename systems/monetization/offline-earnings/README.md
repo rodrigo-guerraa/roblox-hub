@@ -15,7 +15,7 @@
 ## 2. Depends on
 
 - `systems/core`: `Remotes`, `shared.DataServiceAPI`, `shared.EconomyAPI` (`GetIncome`, `Grant`), `NumberFormat`, and `lastSeen` in the save.
-- `systems/ui/kit`: `UIStyle`, `Effects`, `Notice`, `Icons`.
+- `systems/ui/kit`: `UIStyle`, `Effects`, `Notice`, `Icons`, `Gamepad` (the focus starts on COLLECT and stays in the popup until the earnings are collected).
 - `monetization/receipts` (to sell the doubles; without it the doubles aren't sold and a warning is printed).
 - Optional: `monetization/gamepasses` (booster pass + `PassPrompt` offer), `monetization/paid-random-items` (hides/blocks doubling for restricted players).
 

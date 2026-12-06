@@ -7,6 +7,8 @@ local TextService = game:GetService("TextService")
 
 local UIManager = require(ReplicatedStorage:WaitForChild("UIManager"))
 local SoundFX = require(script.Parent:WaitForChild("SoundFX"))
+local Gamepad = require(script.Parent:WaitForChild("Gamepad"))
+local UIConfig = require(ReplicatedStorage:WaitForChild("UIConfig"))
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local camera = workspace.CurrentCamera
@@ -48,6 +50,8 @@ UIStyle.Theme = {
 	dim = C(0, 0, 0),
 	checker = C(0, 0, 0),
 	disabled = C(150, 152, 162),
+	-- the gamepad's focus ring
+	focus = C(255, 196, 28),
 }
 
 -- each window has its own title-bar colour, keyed by its UIManager key (a window's `color` prop wins)
@@ -79,6 +83,10 @@ UIStyle.Fonts = {
 
 -- the Robux glyph Roblox draws in any font, for price labels
 UIStyle.ROBUX = utf8.char(0xE002)
+
+-- a TV is read from across a room: text may grow past its cap where its box has room
+local padConfig = UIConfig.Gamepad or {}
+local TV_TEXT = Gamepad.tenFoot and (padConfig.tvTextScale or 1.3) or 1
 
 function UIStyle.isPhone()
 	return camera.ViewportSize.Y < 520
@@ -199,7 +207,7 @@ function UIStyle.text(parent, props)
 	label.TextXAlignment = props.alignX or Enum.TextXAlignment.Center
 	label.TextYAlignment = props.alignY or Enum.TextYAlignment.Center
 	local cap = Instance.new("UITextSizeConstraint")
-	cap.MaxTextSize = props.max or 48
+	cap.MaxTextSize = math.floor((props.max or 48) * TV_TEXT)
 	cap.MinTextSize = 6
 	cap.Parent = label
 	if props.outline ~= false then
@@ -223,6 +231,56 @@ function UIStyle.image(parent, props)
 	return image
 end
 
+-- the controller's picture of a button, shown only while a gamepad is in use; `instead` (the key letter or icon
+-- it stands for) is hidden while it shows
+function UIStyle.glyph(parent, keyCode, props)
+	props = props or {}
+	local image = UIStyle.image(parent, {
+		name = props.name or "Glyph",
+		anchor = props.anchor or Vector2.new(0.5, 0.5),
+		position = props.position or UDim2.fromScale(0.5, 0.5),
+		size = props.size or UDim2.fromScale(0.8, 0.8),
+		z = props.z or (parent:IsA("GuiObject") and parent.ZIndex + 2 or 3),
+	})
+	local function refresh()
+		local on = Gamepad.active()
+		if on then
+			image.Image = Gamepad.image(keyCode)
+		end
+		image.Visible = on
+		if props.instead then
+			props.instead.Visible = not on
+		end
+	end
+	Gamepad.changed:Connect(refresh)
+	refresh()
+	return image
+end
+
+-- the gamepad's focus (PlayerGui.SelectionImageObject): a gold outline just outside the focused control, with a
+-- black edge inside it so it reads on white and on gold buttons alike
+function UIStyle.focusRing()
+	-- Roblox places the selection image by Position and Size alone (its AnchorPoint is ignored)
+	local ring = Instance.new("Frame")
+	ring.Name = "FocusRing"
+	ring.BackgroundTransparency = 1
+	ring.Position = UDim2.fromOffset(-5, -5)
+	ring.Size = UDim2.new(1, 10, 1, 10)
+	UIStyle.corner(ring, 0.3)
+	UIStyle.stroke(ring, 6, UIStyle.Theme.focus)
+	local edge = Instance.new("Frame")
+	edge.Name = "Edge"
+	edge.BackgroundTransparency = 1
+	edge.Position = UDim2.fromOffset(2, 2)
+	edge.Size = UDim2.new(1, -4, 1, -4)
+	edge.Parent = ring
+	UIStyle.corner(edge, 0.3)
+	UIStyle.stroke(edge, 2.4, UIStyle.Theme.outline)
+	return ring
+end
+
+playerGui.SelectionImageObject = UIStyle.focusRing()
+
 local function bounce(button)
 	local scale = button:FindFirstChild("PressScale")
 	if not scale then
@@ -241,6 +299,12 @@ local function bounce(button)
 		to(1.06)
 	end)
 	button.MouseLeave:Connect(function()
+		to(1)
+	end)
+	button.SelectionGained:Connect(function()
+		to(1.06)
+	end)
+	button.SelectionLost:Connect(function()
 		to(1)
 	end)
 	button.MouseButton1Down:Connect(function()
@@ -853,6 +917,28 @@ function UIStyle.window(props)
 			win.hide()
 		end
 	end)
+
+	-- a gamepad closes with B, so the X is no stop for the stick: it shows the B button's picture instead
+	head.close.Selectable = false
+	UIStyle.glyph(head.close, Gamepad.Buttons.back, {
+		name = "BackGlyph",
+		size = UDim2.fromScale(0.8, 0.8),
+		instead = head.close:FindFirstChild("Label"),
+		z = 7,
+	})
+	-- the button the focus starts on; the first one in the body (top to bottom, then left to right) when unset
+	local focusTarget = props.focus
+	function win.setFocus(getter)
+		focusTarget = getter
+	end
+	Gamepad.register(props.key, {
+		root = overlay,
+		trap = frame,
+		close = win.hide,
+		focus = function()
+			return focusTarget and focusTarget() or Gamepad.firstIn(body)
+		end,
+	})
 	return win
 end
 
@@ -1472,6 +1558,18 @@ statusRow.Parent = statusDock
 UIStyle.TravelDock = travelDock
 UIStyle.LeftDock = leftDock
 UIStyle.StatusDock = statusDock
+-- View on a gamepad focuses the menu tiles
+Gamepad.setHud(leftDock)
+
+-- the margin the HUD keeps from the screen's edges (x, y): on a TV, the title-safe area consoles ask for
+function UIStyle.safeEdge()
+	if Gamepad.tenFoot then
+		local share = padConfig.tvSafeEdge or 0.05
+		local screen = camera.ViewportSize
+		return math.max(EDGE, math.floor(screen.X * share)), math.max(EDGE, math.floor(screen.Y * share))
+	end
+	return EDGE, EDGE
+end
 
 local tiles = {}
 local sideCards = setmetatable({}, { __mode = "k" })
@@ -1558,6 +1656,7 @@ local function layoutDocks()
 	local screen = camera.ViewportSize
 	local inset = GuiService:GetGuiInset().Y
 	local touch = touchControls()
+	local edgeX, edgeY = UIStyle.safeEdge()
 
 	-- two columns as in the template; when the room runs out the tiles shrink to MIN_TILE, then more columns
 	-- are added, so no tile is ever smaller than a thumb
@@ -1568,11 +1667,11 @@ local function layoutDocks()
 		local bottom = stick and stick.Visible and (stick.AbsolutePosition.Y + inset - 8) or screen.Y * 0.62
 		room = bottom - (inset + 6)
 		leftDock.AnchorPoint = Vector2.new(0, 0)
-		leftDock.Position = UDim2.fromOffset(EDGE, inset + 6)
+		leftDock.Position = UDim2.fromOffset(edgeX, inset + 6)
 	else
-		room = screen.Y - inset - 2 * EDGE - 60
+		room = screen.Y - inset - 2 * edgeY - 60
 		leftDock.AnchorPoint = Vector2.new(0, 0.5)
-		leftDock.Position = UDim2.new(0, EDGE, 0.5, math.floor(inset / 2) - 20)
+		leftDock.Position = UDim2.new(0, edgeX, 0.5, math.floor(inset / 2) - 20)
 	end
 	local function span(count)
 		return count + (count - 1) * TILE_GAP
@@ -1596,12 +1695,12 @@ local function layoutDocks()
 	local size = math.clamp(screen.Y * 0.1, MIN_TILE, 80)
 	travelDock.Size = UDim2.fromOffset(math.floor(size * (count + (count - 1) * TRAVEL_GAP)), math.floor(size * 1.3))
 	row.Padding = UDim.new(0, math.floor(size * TRAVEL_GAP))
-	local right = EDGE
+	local right = edgeX
 	local jump = touch and touch:FindFirstChild("JumpButton", true)
 	if jump and jump.Visible then
-		right = math.max(EDGE, screen.X - jump.AbsolutePosition.X + 8)
+		right = math.max(edgeX, screen.X - jump.AbsolutePosition.X + 8)
 	end
-	travelDock.Position = UDim2.new(1, -right, 1, -EDGE)
+	travelDock.Position = UDim2.new(1, -right, 1, -edgeY)
 
 	local statusCount = countVisibleSlots(statusDock)
 	local statusSize = math.clamp(screen.Y * 0.06, 34, 52)
@@ -1612,10 +1711,10 @@ local function layoutDocks()
 	)
 	if touch then
 		statusDock.AnchorPoint = Vector2.new(0, 0)
-		statusDock.Position = UDim2.fromOffset(EDGE + leftDock.Size.X.Offset + 10, inset + 6)
+		statusDock.Position = UDim2.fromOffset(edgeX + leftDock.Size.X.Offset + 10, inset + 6)
 	else
 		statusDock.AnchorPoint = Vector2.new(0, 1)
-		statusDock.Position = UDim2.new(0, EDGE, 1, -EDGE)
+		statusDock.Position = UDim2.new(0, edgeX, 1, -edgeY)
 	end
 end
 
@@ -1785,6 +1884,19 @@ function UIStyle.hudButton(options)
 		hoverTip(button, function()
 			return options.tooltip or options.label
 		end, nil, "right")
+	end
+
+	-- an action with a gamepad button of its own (options.pad) shows that button's picture over its icon and is no
+	-- stop for the focus
+	if options.pad then
+		button.Selectable = false
+		UIStyle.glyph(button, options.pad, {
+			name = "Glyph",
+			position = icon.Position,
+			size = UDim2.fromScale(0.62, 0.62),
+			instead = options.keepIcon ~= true and icon or nil,
+			z = 3,
+		})
 	end
 
 	table.insert(tiles, { button = button, slot = slot, label = label })

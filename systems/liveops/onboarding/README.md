@@ -19,7 +19,7 @@
 ## 2. Depends on
 
 - `systems/core`: remotes, data, economy (`Grant`).
-- `systems/ui/kit`: `UIStyle` (`topLane`, `topLaneY`), `UIManager` (`isOpen`, `panelsChanged`), `Effects`, `SoundFX`, `Notice`.
+- `systems/ui/kit`: `UIStyle` (`topLane`, `topLaneY`), `UIManager` (`isOpen`, `panelsChanged`), `Effects`, `SoundFX`, `Notice`, `Gamepad` (the `gamepad` wording; on a TV the strip is drawn half as big again).
 - Optional: `liveops/quests` (re-deals quick quests when the chain ends), `monetization/offer-prompts` (no prompt while it runs), `world/pickups` (the example `collect` step points at its parts).
 
 ## 3. Install
@@ -38,7 +38,7 @@
 
 | Step field | Meaning |
 | --- | --- |
-| `id`, `text`, `touch?` | Saved progress is by position, the id names the funnel step; `touch` replaces `text` with touch controls |
+| `id`, `text`, `touch?`, `gamepad?` | Saved progress is by position, the id names the funnel step; `touch` replaces `text` with touch controls; `gamepad` replaces it while a gamepad is in use, with `{action}` naming the mapped button (`"Move with {move}"` reads "Move with the left stick"; the kit's `Gamepad.format`) |
 | `events` / `kinds?` | Events from `Track` that count (`"Move"` and `"Opened"` are built in); `kinds` limits them (`"Opened"` + `{ "Codes" }` = the Codes window opened) |
 | `attribute` | A numeric Player attribute the step follows instead (a level) |
 | `goal`, `count`, `reward`, `funnel` | Amount needed, show `have/goal`, currency paid (0 = none), funnel number |

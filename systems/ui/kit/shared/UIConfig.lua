@@ -53,6 +53,18 @@ return {
 		ambience = nil,
 	},
 
+	-- console and TV (client/Gamepad.lua). B closes the top window and View focuses the HUD menu; `buttons` adds
+	-- the game's own actions, named in texts as {action} (Gamepad.format) and drawn by UIStyle.glyph
+	Gamepad = {
+		buttons = {},
+		-- keyboard shortcut -> the gamepad button that opens the same screen, e.g. [Enum.KeyCode.B] = Enum.KeyCode.DPadRight
+		keyAliases = {},
+		-- on a TV (GuiService:IsTenFootInterface) text may grow this much past its cap, where its box has room
+		tvTextScale = 1.3,
+		-- and the HUD keeps this share of the width and height clear at the edges (the title-safe area)
+		tvSafeEdge = 0.05,
+	},
+
 	-- extra or replacement SoundFX entries: name = { id, volume?, pitch? }
 	Sounds = {},
 }

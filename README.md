@@ -11,7 +11,7 @@ It packages what shipping Roblox games this way has taught me: a project templat
 | Folder | Contents |
 | --- | --- |
 | [`template/`](template/) | An empty Rojo project: pinned toolchain (Rojo, Wally, Selene, StyLua, luau-lsp, Lune), lint/format/type-check configs, a TestEZ runner and a starter `CLAUDE.md` with working rules for the agent. |
-| [`systems/`](systems/) | Reusable game systems, copied into a game rather than linked: **core** (save data with migrations, economy, remotes, number formatting), a **UI kit** in the look of a simulator UI template, **monetization** (receipts, game passes, paid-random-items policy, offline earnings, purchase-prompt timing, a prize wheel), **live-ops** (onboarding, quests, daily reward, codes, playtime gifts, group rewards, badges, social prompts) and **world** (collectable pickups). They share one contract: [`systems/CONVENTIONS.md`](systems/CONVENTIONS.md). |
+| [`systems/`](systems/) | Reusable game systems, copied into a game rather than linked: **core** (save data with migrations, economy, remotes, number formatting), a **UI kit** in the look of a simulator UI template (gamepad and TV ready), **monetization** (receipts, game passes, paid-random-items policy, offline earnings, purchase-prompt timing, a prize wheel), **live-ops** (onboarding, quests, daily reward, codes, playtime gifts, group rewards, badges, social prompts) and **world** (collectable pickups). They share one contract: [`systems/CONVENTIONS.md`](systems/CONVENTIONS.md). |
 | [`skills/`](skills/) | Claude Code skills. [`roblox-lessons`](skills/roblox-lessons/) is original: the gotchas I've learned shipping games. [`skills/vendored/`](skills/vendored/) holds 18 skills curated from public collections — trimmed, corrected and pinned, each with its license and a `SOURCE.md` describing the changes. |
 | [`docs/`](docs/) | [Onboarding](docs/onboarding.md), the [reuse catalog](docs/reuse-catalog.md) and a [survey](docs/research/2026-10-skill-and-tool-survey.md) of Roblox tools, libraries and AI skill repos. |
 | [`scripts/`](scripts/) | Installing the skills for every project, and the CI helpers: `assemble-sandbox.sh` builds the template with every system dropped in, and `check.sh` runs every CI check locally: privacy guards, format, lint and build. |
@@ -43,7 +43,7 @@ It packages what shipping Roblox games this way has taught me: a project templat
 
 ## The UI kit
 
-Every window and the HUD come from one small kit (`systems/ui/kit`), sized by scale so the same code fits desktop and phones. These are the generic systems running in an empty Baseplate:
+Every window and the HUD come from one small kit (`systems/ui/kit`), sized by scale so the same code fits desktop, phones and a TV with a gamepad. These are the generic systems running in an empty Baseplate:
 
 <p>
   <img src="docs/images/ui-kit-gift.jpg" alt="Timed rewards window" width="32%">

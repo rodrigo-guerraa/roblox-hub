@@ -17,7 +17,8 @@ OnboardingConfig.SKIP_GAP = 1
 OnboardingConfig.REWARD_SOURCE = "onboarding"
 
 -- Steps, in order. Fields:
---   id, text (keyboard), touch (optional, shown with touch controls), goal, reward (currency), funnel
+--   id, text (keyboard), touch (optional, shown with touch controls), gamepad (optional, shown while a gamepad
+--   is in use; {action} names the button mapped to it, e.g. "Hold {run} to run"), goal, reward (currency), funnel
 --   count     show "have/goal" on the strip (false for a one-go step)
 --   events    events from OnboardingAPI.Track that count; "Move" (studs walked) and "Opened"
 --             (a window opened, kind = its UIManager key) are built in
@@ -33,6 +34,7 @@ OnboardingConfig.STEPS = {
 		id = "move",
 		text = "Move with WASD",
 		touch = "Move with the stick",
+		gamepad = "Move with {move}",
 		events = { "Move" },
 		goal = 8,
 		count = false,

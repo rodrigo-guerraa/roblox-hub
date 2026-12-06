@@ -7,6 +7,8 @@ The shared client UI layer every hub system builds on: a style kit in the look o
 | ![A shop built from productCard and productTile](../../../docs/images/ui-kit-shop.jpg) | ![The Settings window](../../../docs/images/ui-kit-settings.jpg) |
 | ![Upgrade rows](../../../docs/images/ui-kit-upgrades.jpg) | ![List rows](../../../docs/images/ui-kit-teleport.jpg) |
 | ![A status icon's two-line tooltip, bottom left](../../../docs/images/ui-kit-tooltip.jpg) | ![The offline popup with the title bar](../../../docs/images/ui-kit-offline.jpg) |
+| ![Gamepad: View rings the first menu tile](../../../docs/images/ui-kit-gamepad-hud.jpg) | ![Gamepad: a window opens on its main button; its X shows the B button](../../../docs/images/ui-kit-gamepad-window.jpg) |
+| ![Gamepad: the wheel with no spins starts on the first pack](../../../docs/images/ui-kit-gamepad-wheel.jpg) | ![On an Xbox screen: the HUD 5 % in from the edges, the guide strip half as big again, gamepad wording](../../../docs/images/ui-kit-gamepad-tv.jpg) |
 
 ## The look
 
@@ -28,11 +30,14 @@ Copied from the pictures of a free simulator UI template. No file, model or icon
 - The money block at the bottom centre: a green pill whose balance counts up on gains and flashes red on spends, a white income pill ("$37.5/s") and an optional level bar.
 - Pill buttons that bounce and click, windows with a coloured title bar and X (Escape closes), a HUD dock (bare icons in two columns mid-left, travel row bottom-right, status row bottom-left) that avoids the phone thumbstick and jump button, pill toasts, flying coins, confetti, banners, floating text.
 - Background music playlist and a Settings window with MUSIC and SFX switches (or, with Settings off, the old Music mute tile).
+- **Gamepad and TV.** Every window opens with the focus on its main button, a gold focus ring shows where it is, the stick stays inside the window, B closes it and the focus goes back to the HUD tile it came from. View (Select) focuses the HUD menu. Buttons show the controller's own glyphs (Xbox or PlayStation) while a gamepad is in use, and key letters again once the mouse or keyboard is touched. On a TV, text may grow 30 % past its cap and the HUD keeps the title-safe 5 % clear at the edges.
 
 **Technical**
 - Every ScreenGui is created by `UIStyle.screen` with `IgnoreGuiInset = true` and a `DisplayOrder` from the layering table below.
 - Sizes are scale + `UIAspectRatioConstraint`; text is `TextScaled` with a `UITextSizeConstraint` cap; outline widths follow the screen height.
 - The kit's fixes for known traps are built in (see `skills/roblox-lessons/references/ui.md`): `TextScaled` set after `TextWrapped`, `ScaleWithParentSize` for zero-height rows and grid cells, `CanvasSize` from `AbsoluteContentSize`, `screenTop/screenBottom` for AbsolutePosition vs the top-bar inset, separate named `UIScale`s (`PressScale`, `PopScale`, `FitScale`, `BumpScale`), windows sized from the screen with a max-size cap, font preload before the loading screen hides.
+
+**Gamepad** (`Gamepad.lua`): the device the player last used, the button map from `UIConfig.Gamepad`, button names (`"RT"` or `"R2"`) and pictures, and a registry of screens. A registered screen gets the focus when it shows, keeps it inside (`SelectionGroup` with every `SelectionBehavior*` set to `Stop`), runs its `close` on B and hands the focus back when it hides. `GuiService.AutoSelectGuiEnabled` is off, so View is the kit's own. Roblox's own navigation moves the focus between buttons by their positions.
 
 Layering (`DisplayOrder`): HUD 2–4 (CurrencyDisplay 2, HudDock 3) · windows 5 · notices/dialogue 6 · reveals 7 · tutorial 9 · effects 20 · loading 100.
 
@@ -47,6 +52,7 @@ Every target the kit draws is at least 44 px: the menu tiles stay at 46 px or mo
 | File | Copy to | Roblox type |
 | --- | --- | --- |
 | `client/UIStyle.lua` | `src/client/` | ModuleScript — the style kit |
+| `client/Gamepad.lua` | `src/client/` | ModuleScript — gamepad focus, button map, glyphs (required by `UIStyle`) |
 | `client/Notice.lua` | `src/client/` | ModuleScript — `Notice.Show(text)` pill toast |
 | `client/Effects.lua` | `src/client/` | ModuleScript — flying coins, float text, confetti, banners, world bursts |
 | `client/SoundFX.lua` | `src/client/` | ModuleScript — named one-shot sounds in `SoundService.SFX` |
@@ -78,6 +84,9 @@ Then edit `src/shared/UIConfig.lua`:
 | `Music.tracks` | 3 APM library tracks | `{ id, volume }` list, shuffled |
 | `Music.ambience` | `nil` | A looped `{ id, volume }` bed. The original game used jungle ambience `rbxassetid://9112805601` (volume 0.3) |
 | `Sounds` | `{}` | Extra or replacement `SoundFX` entries, `name = { id, volume?, pitch? }` |
+| `Gamepad.buttons` | `{}` | The game's own actions, `name = Enum.KeyCode.ButtonR2`. B (`back`) and View (`hud`) are the kit's |
+| `Gamepad.keyAliases` | `{}` | `[Enum.KeyCode.B] = Enum.KeyCode.DPadRight`: a gamepad button that does what a keyboard shortcut does |
+| `Gamepad.tvTextScale` / `tvSafeEdge` | `1.3`, `0.05` | On a ten-foot interface: how far text may grow past its cap, and the share of the screen the HUD keeps clear at each edge |
 
 No DataTemplate fields, no ids to create.
 
@@ -145,9 +154,18 @@ All builders take `(parent, props)` and return the instance. **Common props** (e
 - `registerTopCard(guiObject)` → a top-centre element; `topLaneY(gap?=8, skip?)` → screen Y just below every visible registered top card (the currency counter's `Footprint` is registered; a banner registers itself and passes itself as `skip` when placing).
 
 **HUD dock**
-- `hudButton({ label, icon, order?, dock?, tooltip?, caption? })` → `button, slot`. `icon` is an `rbxassetid://` image (or a text glyph). `dock = "travel"` puts a bare icon with its label in the bottom-right row, else the menu. `tooltip` is the hover text (default `label`); `caption = true` keeps the label under the icon on every device, for a live timer. `color` is still accepted and ignored. Tiles covered by an open UIManager panel hide themselves.
+- `hudButton({ label, icon, order?, dock?, tooltip?, caption?, pad?, keepIcon? })` → `button, slot`. `icon` is an `rbxassetid://` image (or a text glyph). `dock = "travel"` puts a bare icon with its label in the bottom-right row, else the menu. `tooltip` is the hover text (default `label`); `caption = true` keeps the label under the icon on every device, for a live timer. `color` is still accepted and ignored. Tiles covered by an open UIManager panel hide themselves.
 - `statusIcon({ name, icon, title, detail?, text?, order? })` → `icon, set({ text?, title?, detail?, visible? })`: a small icon in the status row with a two-line tooltip on hover (a running boost, a bonus).
 - `UIStyle.LeftDock`, `UIStyle.TravelDock`, `UIStyle.StatusDock` → the dock frames (in `PlayerGui.HudDock`).
+
+**Gamepad** (`require(script.Parent.Gamepad)` from a client script)
+- `UIStyle.window` registers every window it makes; `win.setFocus(getter)` names the button the focus starts on (default: the first button in the body, top to bottom, then left to right). The X is no focus stop and shows the B glyph.
+- `register(name, { root, focus?, close?, trap?, free?, modal? })` for any other screen: it is open while `root` shows. `focus()` returns the starting button; `close` is what B does (a screen without one keeps the focus until the player chooses, like a death screen); `trap` is the frame the focus is kept in (default `root`), `free = true` keeps nothing in; `modal = false` never takes the focus by itself (an invitation that pops up mid-game): View goes to it first. Registering a name again replaces the old screen (a popup rebuilt on each show).
+- `active()`, `changed` (fires on a switch); `name(keyCode)`; `format("Hold {run} to run")` → "Hold LT to run" or "Hold L2 to run"; `image(keyCode)`; `Buttons`, `KeyAliases`, `tenFoot`
+- `busy()` → true while a screen is open or anything is focused: game controls on face buttons and triggers check it so A on a shop button does not also jump. `used(input)` → true when a screen took that press (B closing a window).
+- `firstIn(root)`, `focus(object)`, `setHud(root, focus?)` (the kit sets the left dock), `top()` (the open screen's name), `press(keyCode)` (what B and View do)
+- `setActive(true | false | nil)` (Studio only): act as if a gamepad were in hand. The template's `DevCommand:Invoke("Gamepad", nil, "on")` does it through the `DevGamepad` player attribute.
+- UIStyle: `glyph(parent, keyCode, { instead?, name?, size?, position?, z? })` → an ImageLabel with the controller's picture, shown only on a gamepad, hiding `instead` meanwhile; `hudButton({ pad = keyCode, keepIcon? })` for an action with a gamepad button of its own (no focus stop, glyph over the icon); `focusRing()` (the `SelectionImageObject`, `Theme.focus` gold); `safeEdge()` → x, y margins.
 
 **UIManager** (`ReplicatedStorage.UIManager`): `register(name, frame)` (opening one closes the others), `open/close/toggle(name)`, `isOpen(name)`, `getOpenPanels()`, `panelsChanged`, `setTutorialLock(locked, allowList?)`, `canOpen(name)`, `registerTutorialTarget(key, instance)`, `getTutorialTarget(key)`, `tutorialTargetRegistered`.
 
@@ -170,8 +188,11 @@ All builders take `(parent, props)` and return the instance. **Common props** (e
 7. **Known MCP limits**: mouse clicks don't reach the game while the device emulator is on (tap-test by hand, or fire the `Activated` handler logic from `execute_luau`); emulator screenshots don't render the 3D world or ViewportFrames; `execute_luau` connections die when the call returns (store captured values as attributes); moving the camera cancels ProximityPrompt holds.
 8. **Spec**: run `tests/UIManager.spec.lua` with the template's TestRunner.
 9. **LayoutCheck**: `template/tools/LayoutCheck.lua` `sweep()` at each size (from a temporary LocalScript in `.sandbox/` for `watch()`: a loop started from `execute_luau` stops when the call returns).
+10. **Gamepad**: the MCP sends gamepad buttons as keyboard events, so first `DevCommand:Invoke("Gamepad", nil, "on")` on the Server. Then send `ButtonSelect` with `user_keyboard_input`: `GuiService.SelectedObject` is the first menu tile and the ring is drawn round it (`screen_capture`). Open a window from a tile (`UIManager.open`): the focus is on its first button. `ButtonB` closes it and the focus is back on the tile; `ButtonB` again clears it. For a ten-foot screen, emulate `"xbox"` or `"ps5"` (`StudioDeviceSimulatorService:SetDeviceAsync`, see `roblox-lessons` studio-mcp): the dock moves 5 % in, and a `LayoutCheck` run holds text to 18 px at 1080p. Stick and D-pad navigation between buttons are Roblox's own and need a real controller.
 
-**Verified on 2026-12-01** (template look) in the hub sandbox (fresh Baseplate, Rojo 34873, every system installed plus a temporary gallery of the template pieces): 155 specs pass; LayoutCheck finds nothing on the HUD or any window at 749 x 388 (phone), 1375 x 1032 (tablet), 1366 x 768, 1920 x 1080 and 2560 x 1080 (the last two custom emulator devices, see `roblox-lessons` studio-mcp); screenshots above. With the emulator off, real mouse clicks opened Settings and turned MUSIC and SFX off and on (`SoundService.Music` and `SFX` volume 0, then 1), the X closed it, and hovering a menu icon and a status icon showed the template's tooltips (one and two lines). The Robux glyph draws in Fredoka One. **Not checked:** a gamepad.
+**Verified on 2026-12-01** (template look) in the hub sandbox (fresh Baseplate, Rojo 34873, every system installed plus a temporary gallery of the template pieces): 155 specs pass; LayoutCheck finds nothing on the HUD or any window at 749 x 388 (phone), 1375 x 1032 (tablet), 1366 x 768, 1920 x 1080 and 2560 x 1080 (the last two custom emulator devices, see `roblox-lessons` studio-mcp); screenshots above. With the emulator off, real mouse clicks opened Settings and turned MUSIC and SFX off and on (`SoundService.Music` and `SFX` volume 0, then 1), the X closed it, and hovering a menu icon and a status icon showed the template's tooltips (one and two lines). The Robux glyph draws in Fredoka One.
+
+**Gamepad verified on 2026-12-06** in the same sandbox (fresh Baseplate, Rojo 34873, every system installed, gamepad forced on with `DevCommand Gamepad`, buttons sent as key codes): View ringed the first menu tile (screenshot above). The Codes window opened with the focus on REDEEM and its X showing the B button. B closed it and the focus went back to the Gift tile; B again cleared it. The wheel with no spins opened on the first pack, and B closed it. The offline popup took the focus on COLLECT and kept it through B and View; once it was collected the focus cleared. With the gamepad off, the X letter came back and the focus cleared. On the `"xbox"` emulator screen (1919 x 1079, ten-foot): the menu and travel docks sat 95 px in from the sides and 53 px up from the bottom; the wheel's odds were 95 px in; the guide read "Move with the left stick"; `LayoutCheck.sweep()` flagged nothing at the TV minimum (18 px at 1080p). 163 specs pass. **Not checked:** a real controller (Roblox's own stick and D-pad navigation, A on the focused button), a real console or TV.
 
 ## 7. Origin
 
@@ -186,5 +207,7 @@ Extracted from a shipped game's `src`:
 | `Music.client.lua` | `client/Music.client.lua` | Reads `UIConfig.Music` (enable, mute tile, order, tracks, optional ambience). |
 | `LoadingScreen.client.lua` | `client/LoadingScreen.client.lua` | Wait list (events with optional re-pull request, and Player attributes), title, icon, colours and timeout come from `UIConfig`; remotes resolved through core `Remotes`. |
 | `CurrencyDisplay.client.lua` | `client/CoinDisplay.client.lua` | Reads the `Currency` / `IncomePerSecond` Player attributes instead of the original game's remotes and client-side CPS math; ScreenGui renamed `CurrencyDisplay`; registers its `Footprint` as a top card and its `Panel` as the Effects target; the income pill hides when there is no income attribute. |
+
+**2026-12-06:** gamepad and TV support (`Gamepad.lua`, `UIConfig.Gamepad`, and in `UIStyle`: `glyph`, `focusRing`, `safeEdge`, window registration, `hudButton` `pad`), ported from a second game's console pass; the wheel, the offline popup and the guide strip use it. Nothing was renamed or removed.
 
 **2026-12-01:** `UIStyle`, `CurrencyDisplay`, `Notice`, `LoadingScreen`, `Music` and `UIConfig` were restyled to the simulator-template look (see "The look"). Every earlier function and returned field still works; new ones were added, none renamed.

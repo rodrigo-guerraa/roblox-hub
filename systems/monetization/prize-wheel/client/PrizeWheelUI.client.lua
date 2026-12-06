@@ -16,6 +16,7 @@ local Remotes = require(ReplicatedStorage:WaitForChild("Remotes"))
 local UIManager = require(ReplicatedStorage:WaitForChild("UIManager"))
 local Icons = require(ReplicatedStorage:WaitForChild("Icons"))
 local UIStyle = require(script.Parent:WaitForChild("UIStyle"))
+local Gamepad = require(script.Parent:WaitForChild("Gamepad"))
 local Effects = require(script.Parent:WaitForChild("Effects"))
 local Notice = require(script.Parent:WaitForChild("Notice"))
 local SoundFX = require(script.Parent:WaitForChild("SoundFX"))
@@ -417,7 +418,8 @@ local function place()
 	local title = math.floor(math.clamp(usable * 0.07, 24, 52))
 	local buttonHeight = math.floor(math.clamp(usable * 0.07, 44, 60))
 	local side = math.floor(math.clamp(view.X * 0.21, 150, 300))
-	local edge = phone and 10 or 24
+	-- on a TV the side panels stay inside the title-safe area
+	local edge = math.max(phone and 10 or 24, (UIStyle.safeEdge()))
 
 	wheel.Size = UDim2.fromOffset(diameter, diameter)
 	wheel.Position = UDim2.fromOffset(view.X / 2, centreY)
@@ -457,7 +459,7 @@ local function place()
 	oddsPanel.Size = UDim2.fromOffset(side, oddsHeight)
 	oddsPanel.Position = UDim2.fromOffset(edge, centreY - (phone and 0 or 16))
 	note.Visible = not phone
-	note.Size = UDim2.fromOffset(side, 32)
+	note.Size = UDim2.fromOffset(side, if Gamepad.tenFoot then 44 else 32)
 	note.Position = UDim2.fromOffset(edge, centreY - 16 + oddsHeight / 2 + 6)
 end
 place()
@@ -609,6 +611,14 @@ resultRemote.OnClientEvent:Connect(function(key)
 end)
 
 UIManager.register(Config.WINDOW_KEY, overlay)
+-- a gamepad starts on SPIN (or, with no spins, the first pack) and B closes
+Gamepad.register(Config.WINDOW_KEY, {
+	root = overlay,
+	close = hide,
+	focus = function()
+		return if UIStyle.isEnabled(spinButton) then spinButton else nil
+	end,
+})
 overlay:GetPropertyChangedSignal("Visible"):Connect(function()
 	if not overlay.Visible then
 		finish()
