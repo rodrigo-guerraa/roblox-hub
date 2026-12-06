@@ -42,6 +42,17 @@ HUD 2–4 · modal windows 5 · notices/dialogue 6 · celebration reveals 7 · t
 - **Give the result first, then animate:** a wheel or reveal runs to the outcome the server already granted, so closing or skipping it changes nothing; hold the coin counter's update until the animation ends, with a timeout.
 - A player-only 3D preview (the character on a menu card): the server parks a built model under that player's `PlayerGui` (it replicates only to them) and the client clones it into a `ViewportFrame`, fitting the camera to the visible parts, not an invisible root.
 
+## Gamepad and TV
+- **Nothing is focused when a window opens**, so a gamepad can do nothing in it. Set `GuiService.SelectedObject` to its main button one frame after it shows (its contents lay out a frame late), keep the focus in with `SelectionGroup` and every `SelectionBehavior*` set to `Stop`, and put it back on the HUD tile it came from when the window closes. One module that every window registers with keeps this in one place (the hub's `ui/kit` `Gamepad`).
+- **When the focused object hides, Roblox picks the nearest selectable**, often a ScrollingFrame or a HUD tile. A window that covers the focused HUD tile then opens with the focus on a list, and a closed popup hands it to a random tile. Keep a focus on open only if it is a button inside the new window; on close, keep it only if it lies in another open window.
+- A screen that slides or pops its buttons in can lose the focus on the way: focus its main button again once the animation has settled, unless the player has pressed something since.
+- **`PlayerGui.SelectionImageObject` ignores `AnchorPoint`**: an anchored ring is drawn half a button off. Place it with `Position = fromOffset(-5, -5)` and `Size = UDim2.new(1, 10, 1, 10)`.
+- Turn off `GuiService.AutoSelectGuiEnabled` and make Select (View) the game's own: Roblox's default lands on whatever selectable it finds first.
+- Buttons that have a gamepad button of their own (bite, ability) should be `Selectable = false` and show that button's picture (`UserInputService:GetImageForKeyCode`, Xbox or PlayStation art); a window's X likewise, with B's picture, since B closes it.
+- `GetStringForKeyCode(Enum.KeyCode.ButtonA)` returns `"ButtonCross"` on a PlayStation controller: use it to say "R2" instead of "RT" in texts.
+- While a window is open or anything is focused, game controls on face buttons and triggers must stand down, or A on a shop button also jumps.
+- **TV:** no text under 18 px at 1080p; `GuiService:IsTenFootInterface()` is true on consoles. Keep the HUD 5 % in from each edge (the title-safe area). `TextScaled` text grows only where its box has room, so raising caps alone is safe. A fixed `TextSize` under a `UIScale` is drawn at `TextSize x Scale`: a layout audit must multiply.
+
 ## Menus with no character
 A main menu shown before the player has a character hits two engine behaviours:
 - **Nothing streams in for a player with no character** (StreamingEnabled) unless `Player.ReplicationFocus` is set on the server, e.g. to a part where the menu camera circles.
