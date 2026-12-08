@@ -7,6 +7,11 @@
 - Test grants without spending: call the real handler (via a temporary Script) with fake receipts — check exact amounts, refusals, and that a repeated PurchaseId grants once.
 - **Retiring a product:** products can't be deleted, only set off sale (`isForSale = false`). Keep honouring late receipts for a retired product in code, since a purchase can arrive after the change. Product names must be unique within a game.
 
+## Products belong to one experience
+- Developer products, passes, badges, DataStores, Studio's API-access setting and Open Cloud keys scoped to a universe all belong to **one experience (universe)**. A place copied to a new experience ("Copy of …", or a fresh publish) keeps every script and part but none of these: its product ids point at another experience, so buy buttons fail, and saves start empty (and don't save from Studio until API access is turned on there).
+- Before launch, check which universe the place you are working in lives in (`game.GameId` in Studio) against the one the products were made in.
+- To move a finished copy into the experience that owns the products, save it to Roblox over that experience's start place (**File → Save to Roblox As** or **Publish As**, pick the existing experience and place). The whole place moves exactly; the old one stays in the place's version history. Save a local `.rbxl` first. Experience settings (title, icon, thumbnails, avatar, server size, security) don't move with the place.
+
 ## Passes vs products
 - Gamepass = permanent, bought once. Developer product = consumable, repeatable. They don't compete (a permanent 2× income pass vs a one-off "collect what's waiting ×N").
 - **The account that creates passes (including via an API key acting as you) automatically owns them** — the owner can't test buying a pass; use an alt. Products can still be test-bought.
