@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Every check CI runs, for running locally before a commit. Needs stylua, selene and rojo on PATH, and
-# Node 24 with `npm ci` done in tools/lineage for that tool's checks.
+# Every check CI runs, for running locally before a commit. Needs stylua, selene and rojo on PATH.
 # The tools run inside .sandbox/, a copy of the template, so Rokit's shims find the versions pinned in
 # template/rokit.toml (they look for a rokit.toml from the working folder upward; the hub root has none).
 set -euo pipefail
@@ -21,7 +20,7 @@ echo "== privacy: no personal paths or emails"
 if git grep -nIE '[A-Za-z]:\Users\[A-Za-z]|/(Users|home)/[a-z]' -- .; then
 	fail "absolute paths into a user folder; use a placeholder such as %USERPROFILE% or <workspace>"
 fi
-if git grep -nIhoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z.]{2,}' -- . | grep -vE 'noreply|@example\.(com|org)|(^|:)git@github\.com$'; then
+if git grep -nIhoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z.]{2,}' -- . | grep -vE 'noreply|@example\.(com|org)'; then
 	fail "email addresses in tracked files"
 fi
 
@@ -50,13 +49,5 @@ echo "== build"
 # TestEZ is only needed in Studio; an empty DevPackages folder is enough to build
 mkdir -p DevPackages
 rojo build -o game.rbxl
-
-echo "== lineage (tools/lineage)"
-cd "$hub/tools/lineage"
-if [[ -d node_modules ]]; then
-	npm run --silent check
-else
-	echo "skipped: run 'npm ci' in tools/lineage first (CI runs these checks as their own job)"
-fi
 
 echo "all checks passed"
