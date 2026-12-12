@@ -74,8 +74,8 @@ Art made in Studio (models, meshes, imported assets) lives in the place file, in
 
 Checks to run after every change (the AI's guardrails):
 
-- `selene src/` — must be 0 errors, 0 warnings
-- `stylua --check src/ tests/` — formatting
+- `selene src/ tests/ tools/` — must be 0 errors, 0 warnings
+- `stylua --check src/ tests/ tools/` — formatting
 - `rojo sourcemap -o sourcemap.json` then `luau-lsp analyze --sourcemap=sourcemap.json --platform=roblox src/` — type errors
 - TestEZ specs (see Testing)
 

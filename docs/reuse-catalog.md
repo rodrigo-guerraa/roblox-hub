@@ -54,7 +54,7 @@ Everything in the hub that a new game can take, and what it costs to take it. Ea
 
 | Skill | Use for | Source |
 | --- | --- | --- |
-| `roblox-lessons` | **Always** — the hub's own gotchas (UI, Studio MCP, saving, monetization, Open Cloud, assets, economy, AI workflow) | This hub |
+| `roblox-lessons` | **Always** — the hub's own gotchas (UI, Studio MCP, saving, monetization, Open Cloud, animation and rigs, characters and movement, assets, world building, economy, AI workflow) | This hub |
 | `roblox-dev` | Engineering reference: worked examples, persistence, receipts, MCP + agent safety, deprecated APIs, security, networking | MSayib (MIT) |
 | `roblox-data`, `roblox-monetization`, `roblox-networking`, `roblox-security`, `roblox-studio-mcp`, `roblox-tooling`, `roblox-publish-checklist` | Domain guides with sources | TabooHarmony/roblox-brain (MIT) |
 | `roblox-debugging-bugfix`, `roblox-to-issues` | Process: hypothesis-driven debugging with the MCP; slicing work into verifiable pieces | AshExplained (MIT), derived from mattpocock/skills (MIT) |
@@ -68,4 +68,5 @@ Empty game with pinned tools (Rojo 7.7.1, Wally, Selene 0.32, StyLua 2.6, luau-l
 
 ## Docs
 - `onboarding.md` — starting a game; who does what.
+- `images/` — screenshots of the systems, used by the READMEs.
 - `research/2026-10-skill-and-tool-survey.md` — tools, libraries and skill repos evaluated for the hub, with verdicts.
