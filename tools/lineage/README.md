@@ -4,7 +4,7 @@ Track code copied from one repository into others, and report how far each copy 
 
 The hub's systems are copied into games, not installed as packages, so nothing records where a copy came from. lineage will record it, then report file by file whether the hub has moved on, the game has edited its copy, or both. The full design is in [`docs/design/lineage.md`](../../docs/design/lineage.md).
 
-**Status:** step 1 of the build order. It signs in to GitHub and has one command, `whoami`. Recording and comparing copies come next.
+**Status:** steps 1 and 2 of the build order. It signs in to GitHub and has one command, `whoami`. The comparison engine is built and tested but not yet wired to a command: reading real repositories comes next.
 
 ## Run it
 
@@ -40,10 +40,15 @@ npm run format  # apply Prettier
 
 The tests answer GitHub's API with a small fake (`test/fake-github.ts`) that records every request, so they run offline and without a token.
 
-| Path             | What it holds                                                                                       |
-| ---------------- | --------------------------------------------------------------------------------------------------- |
-| `src/cli.ts`     | Entry point                                                                                         |
-| `src/program.ts` | The commands and their wiring; everything outside the process is passed in, so tests can replace it |
-| `src/auth.ts`    | Finding the token                                                                                   |
-| `src/github.ts`  | The GitHub client: Octokit with retries and rate-limit handling                                     |
-| `src/commands/`  | One file per command                                                                                |
+| Path                             | What it holds                                                                                       |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `src/cli.ts`                     | Entry point                                                                                         |
+| `src/program.ts`                 | The commands and their wiring; everything outside the process is passed in, so tests can replace it |
+| `src/auth.ts`                    | Finding the token                                                                                   |
+| `src/github.ts`                  | The GitHub client: Octokit with retries and rate-limit handling                                     |
+| `src/commands/`                  | One file per command                                                                                |
+| `src/config.ts`                  | `lineage.config.json`: what a unit is and where its files land in a copy                            |
+| `src/manifest.ts`                | `lineage.json`: the record of what a copy took, read and written                                    |
+| `src/compare.ts`                 | The three-way comparison and the file states                                                        |
+| `src/hash.ts`                    | Git's blob hash                                                                                     |
+| `src/glob.ts`, `src/validate.ts` | Small helpers for globs and hand-written JSON                                                       |

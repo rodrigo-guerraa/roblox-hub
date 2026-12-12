@@ -1,0 +1,17 @@
+{
+  "lineage": 1,
+  "units": "systems/*/*",
+  "map": [
+    { "from": "server/", "to": "src/server/" },
+    { "from": "client/", "to": "src/client/" },
+    { "from": "shared/", "to": "src/shared/" },
+    { "from": "tests/", "to": "tests/" }
+  ],
+  "configured": [
+    "shared/*Config.lua",
+    "shared/DataTemplate.lua",
+    "shared/DataMigrations.lua",
+    "shared/BadgeDefinitions.lua",
+    "shared/Icons.lua"
+  ]
+}

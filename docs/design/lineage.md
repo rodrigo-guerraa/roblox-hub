@@ -1,6 +1,6 @@
 # lineage — design
 
-Status: in progress. Step 1 of the build order is done (see [`tools/lineage/`](../../tools/lineage/)).
+Status: in progress. Steps 1 and 2 of the build order are done (see [`tools/lineage/`](../../tools/lineage/)).
 
 **lineage tracks code you copy from one repository into others.** When a project starts from a shared toolkit by copying files instead of installing a package, nothing records where each copy came from. lineage records it, then tells you, file by file, whether the original has moved on, whether the copy was edited, or both. It works through the GitHub API and runs from the command line.
 
@@ -34,19 +34,20 @@ A package manager answers the first three with a lockfile and an update check. l
 
 ### The record: `lineage.json`
 
-Each game gets a `lineage.json` at its root, written by `init` and `adopt`, and updated whenever a system is copied in or refreshed:
+Each game gets a `lineage.json` at its root, written by `init` and `adopt`, and updated whenever a system is copied in or refreshed. lineage calls each copyable piece a *unit*; in this hub a unit is one system:
 
 ```json
 {
+  "lineage": 1,
   "source": "owner/roblox-hub",
-  "systems": {
+  "units": {
     "core/data": {
       "version": "0.1.0",
-      "commit": "8786dfc…",
+      "commit": "bfa8534b461f0fb9924f4a4650095d3ee10bae5f",
       "files": {
         "src/server/DataService.server.lua": {
           "from": "systems/core/data/server/DataService.server.lua",
-          "blob": "3f2a…"
+          "blob": "3f2a9c…"
         }
       }
     }
@@ -54,7 +55,27 @@ Each game gets a `lineage.json` at its root, written by `init` and `adopt`, and 
 }
 ```
 
-`version` is the hub release the system came from; `commit` pins it exactly. `blob` is the git hash of the file as it was copied.
+`lineage` is the file format's version. `version` is the hub release the unit came from (null if it predates versions); `commit` pins it exactly. `blob` is the git hash of the file as it was copied. A file whose copy point had to be estimated carries `"estimated": true`. Keys are written sorted, so the file's diffs stay small.
+
+### The layout: `lineage.config.json`
+
+The hub says, in a file at its root, what a unit is and where its files land in a game:
+
+```json
+{
+  "lineage": 1,
+  "units": "systems/*/*",
+  "map": [
+    { "from": "server/", "to": "src/server/" },
+    { "from": "client/", "to": "src/client/" },
+    { "from": "shared/", "to": "src/shared/" },
+    { "from": "tests/", "to": "tests/" }
+  ],
+  "configured": ["shared/*Config.lua", "shared/DataTemplate.lua", "…"]
+}
+```
+
+Each folder matching `units` is one unit, named by its `*` parts (`core/data`). `map` moves a unit's folders into the game, longest match first; files no rule covers, such as each system's README, are not copied. `configured` lists the files games are expected to edit. This is the only place lineage learns anything about Roblox or this hub.
 
 ### The comparison
 
@@ -67,10 +88,18 @@ With the copy point recorded, each file is compared three ways: as copied, as th
 | same | changed | `edited` | The game changed it; maybe port it back |
 | changed | changed | `diverged` | Both moved; a person merges by hand |
 | — | missing | `removed` | The game dropped the file |
+| missing | — | `retired` | The hub deleted or moved it |
+| new | — | `added` | The hub added a file to the unit after the copy |
+
+When both sides made the same change, the file is `current`.
 
 A plain diff can only say two files differ. The copy point says which side moved, and that is what makes the report actionable.
 
-Settings files are meant to be edited (`systems/CONVENTIONS.md`: each system's `shared/<System>Config.lua`), so their edits are reported as `configured`, not drift, unless the hub added or removed a setting.
+Settings files are meant to be edited (`systems/CONVENTIONS.md`: each system's `shared/<System>Config.lua`), so a game's edits to them are reported as `configured`, not `edited`. When the hub changes one too, it is `behind` or `diverged` like any other file, because a new setting has to reach the game.
+
+A unit takes the state of its most pressing file, in this order: `diverged`, `behind`, `added`, `retired`, `edited`, `removed`, `configured`, `current`.
+
+lineage compares the content git stores, never files on disk. On Windows, git checks text out with CRLF line endings and stores LF, so hashing a checked-out file would make every file look edited.
 
 ### Working out the copy point for older games
 

@@ -7,6 +7,7 @@ Every release of the hub, newest first. The format follows [Keep a Changelog](ht
 ### Added
 
 - **lineage** (`tools/lineage/`), the start of a command-line tool that will record which hub files each game copied and report how far each copy has drifted. This first piece signs in to GitHub the way the GitHub CLI does and has one command, `lineage whoami`. Its design is in [`docs/design/lineage.md`](docs/design/lineage.md).
+- **`lineage.config.json`** at the hub's root: tells lineage that each `systems/<area>/<system>` folder is one unit, where its files land in a game (following `systems/CONVENTIONS.md`), and which files games are meant to edit. lineage can now record what a game copied (`lineage.json`) and sort every copied file into current, behind, edited, configured, diverged, removed, retired or added; reading real repositories comes next.
 
 ## [0.1.0] - 2026-12-12
 
