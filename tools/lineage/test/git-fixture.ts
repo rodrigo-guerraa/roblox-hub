@@ -25,6 +25,9 @@ export function gitFixture(firstDay = 1) {
     }).trim();
   git("init", "--quiet", "--initial-branch=main");
   git("config", "core.autocrlf", "false");
+  // lineage runs git itself (to tag, for one), and CI machines have no identity of their own
+  git("config", "user.name", "Test");
+  git("config", "user.email", "test@example.com");
 
   return {
     folder,
