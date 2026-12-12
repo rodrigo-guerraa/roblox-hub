@@ -6,7 +6,7 @@ Every release of the hub, newest first. The format follows [Keep a Changelog](ht
 
 ### Added
 
-- **`lineage.config.json`**, at the hub's root and in `template/`: settings for [lineage](https://github.com/rodrigo-guerraa/lineage), a separate command-line tool I built that records which systems a game copied, reports how far each copy has drifted, and tags game releases. The root file says where each system's files land in a game; the template's says what a game's release notes watch (the save version and Roblox ids).
+- **`lineage.config.json`**, at the hub's root and in `template/`: settings for [lineage](https://github.com/rodrigo-guerraa/lineage), a separate command-line tool I built that records which systems a game copied, reports how far each copy has drifted, and tags game releases. The root file says where each system's files land in a game and that new games start from `template/` (`lineage init`); the template's says what a game's release notes watch (the save version and Roblox ids).
 
 ## [0.1.0] - 2026-12-12
 

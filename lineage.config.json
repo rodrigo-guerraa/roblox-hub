@@ -1,5 +1,6 @@
 {
   "lineage": 1,
+  "template": "template/",
   "units": "systems/*/*",
   "map": [
     { "from": "server/", "to": "src/server/" },
