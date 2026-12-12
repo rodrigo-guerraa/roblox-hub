@@ -1,0 +1,123 @@
+# lineage — design
+
+Status: in progress. Step 1 of the build order is done (see [`tools/lineage/`](../../tools/lineage/)).
+
+**lineage tracks code you copy from one repository into others.** When a project starts from a shared toolkit by copying files instead of installing a package, nothing records where each copy came from. lineage records it, then tells you, file by file, whether the original has moved on, whether the copy was edited, or both. It works through the GitHub API and runs from the command line.
+
+## The problem
+
+This hub's rule is **copy, don't link**: a game copies a system's files and owns them from then on. Games stay independent and can change anything, but the copy is silent. Later there is no answer to:
+
+- Which hub version did this game copy, and which systems?
+- The hub fixed a bug in a system. Which games still have the old file?
+- A game improved a system. Is that worth bringing back to the hub?
+- What went into this game's last publish?
+
+A package manager answers the first three with a lockfile and an update check. lineage gives a copy-based toolkit the same two things, without turning it into packages.
+
+## What it does
+
+| Command | What it does | Writes to GitHub |
+| --- | --- | --- |
+| `lineage init <name>` | Starts a game from the hub's `template/`, records the hub version, creates a private repository, pushes, and protects `main` | Creates the repository and its settings |
+| `lineage adopt` | Gives a game that already exists the same setup, and works out what it copied (below) | Only if the game has no repository yet |
+| `lineage status` | Reports every copied file's state against the hub | Nothing |
+| `lineage release` | After a publish, tags the commit with the next version and drafts release notes | A tag and a draft release |
+
+### What it is not
+
+- **Not a sync tool.** It never copies files in either direction. Updating a copy or porting a change back stays deliberate work, under `CONTRIBUTING.md`.
+- **Not a publisher.** Roblox games are published from Studio. `release` records a publish afterwards.
+- **Not a registry.** The hub is public, so it never lists the games that use it, and nothing about a game is written to the hub.
+
+## How it works
+
+### The record: `lineage.json`
+
+Each game gets a `lineage.json` at its root, written by `init` and `adopt`, and updated whenever a system is copied in or refreshed:
+
+```json
+{
+  "source": "owner/roblox-hub",
+  "systems": {
+    "core/data": {
+      "version": "0.1.0",
+      "commit": "8786dfc…",
+      "files": {
+        "src/server/DataService.server.lua": {
+          "from": "systems/core/data/server/DataService.server.lua",
+          "blob": "3f2a…"
+        }
+      }
+    }
+  }
+}
+```
+
+`version` is the hub release the system came from; `commit` pins it exactly. `blob` is the git hash of the file as it was copied.
+
+### The comparison
+
+With the copy point recorded, each file is compared three ways: as copied, as the hub has it now, and as the game has it now.
+
+| Hub since the copy | Game since the copy | State | What to do |
+| --- | --- | --- | --- |
+| same | same | `current` | Nothing |
+| changed | same | `behind` | Safe to copy the new version in |
+| same | changed | `edited` | The game changed it; maybe port it back |
+| changed | changed | `diverged` | Both moved; a person merges by hand |
+| — | missing | `removed` | The game dropped the file |
+
+A plain diff can only say two files differ. The copy point says which side moved, and that is what makes the report actionable.
+
+Settings files are meant to be edited (`systems/CONVENTIONS.md`: each system's `shared/<System>Config.lua`), so their edits are reported as `configured`, not drift, unless the hub added or removed a setting.
+
+### Working out the copy point for older games
+
+Games that copied systems before lineage existed have no record. `adopt` rebuilds one:
+
+1. For each hub file, find where it lands in a game, from the layout in `systems/CONVENTIONS.md` (`server/` goes to `src/server/`, and so on).
+2. Hash the game's file the way git does.
+3. Walk the hub's history for that path, looking for the same hash. A match is the exact copy point.
+4. No match means the game edited the file after copying. The copy point is then estimated from the game's first commit that contains the file, and the file is marked `edited (estimated)`.
+
+`adopt` shows the record it built and asks before writing it.
+
+### Versions
+
+- **The hub** is released with semantic versions (`v0.1.0`, …) and a changelog. `status` reports in versions ("`core/data` is on 0.1.0, the hub is on 0.3.0") and links the changelog entries in between.
+- **Games** are released with semantic versions too. `release` proposes the next one: **major** when the save schema version changed (a change that cannot be rolled back by republishing older code), **minor** when there are new features, **patch** otherwise. You can override it.
+- Release notes group the commits and merged pull requests since the last release, and list what a rollback needs to know: the save schema change, hub systems that moved, product or pass ids that changed.
+- The release is a **draft**. You read it and publish it on GitHub.
+
+### Access
+
+Everything runs on your machine with your GitHub CLI login (`gh auth token`) or a `GITHUB_TOKEN`. Every command that writes to GitHub lists what it will do and asks first; `--yes` skips the question for scripts.
+
+## Technical choices
+
+- **TypeScript on Node 24**, ES modules, strict mode.
+- **Octokit** (`@octokit/rest` with the retry and throttling plugins); GraphQL where it saves many calls, such as history walks.
+- **commander** for the command line. No other runtime dependency without a reason.
+- **vitest**. The comparison and the copy-point search are pure functions over file trees and histories, tested directly. Commands are tested against recorded API responses, so CI needs no token.
+- **eslint, prettier and `tsc --noEmit`** in the hub's CI, as a second job beside the Luau checks.
+- **The file layout is configuration, not code.** The hub declares how its folders map into a game in `lineage.config.json`. lineage itself knows nothing about Roblox, which keeps the code clean and leaves npm open later.
+- Lives in `tools/lineage/`; nothing outside that folder gets a `package.json` or `node_modules`.
+
+## Build order
+
+Each step ends tested, documented and committed, and is usable on its own.
+
+1. **Foundations.** Package, command-line skeleton, authenticated client, test setup, CI job. Done when `lineage whoami` prints the account and the hub's CI is green with the new job.
+2. **The comparison.** `lineage.json` and `lineage.config.json` schemas, the layout mapping, git hashing, the three-way states. Pure code, fully tested; nothing talks to GitHub yet.
+3. **`adopt` (record only) and `status`.** Done when both run against real games and every file's state is checked by hand for at least one game. This is the riskiest step: if copy points can't be found reliably, the design changes here, before anything writes to GitHub.
+4. **`release`.** Done when it produces a correct draft for one real publish.
+5. **`init`, and `adopt` for games without a repository.** Done when a throwaway game goes from nothing to a private, protected repository with green CI, and is deleted afterwards (both with your approval).
+6. **Polish.** README with a short recording of `status`, an entry in the reuse catalog, then the GitHub Developer Program registration.
+
+## Decided
+
+- `status` only reports when you run it: no scheduled checks, no issues opened automatically.
+- Games and the hub both use semantic versions.
+- The hub tags releases, and `lineage.json` records the version as well as the commit.
+- Not published to npm for now; the layout lives in configuration so that stays possible.
