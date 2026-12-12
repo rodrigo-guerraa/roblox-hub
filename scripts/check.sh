@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Every check CI runs, for running locally before a commit. Needs stylua, selene and rojo on PATH.
+# The tools run inside .sandbox/, a copy of the template, so Rokit's shims find the versions pinned in
+# template/rokit.toml (they look for a rokit.toml from the working folder upward; the hub root has none).
 set -euo pipefail
 
 hub="$(cd "$(dirname "$0")/.." && pwd)"
@@ -27,12 +29,13 @@ if git grep -nE '(^|[^A-Za-z])(id|ID|_ID)[[:space:]]*=[[:space:]]*[1-9]' -- 'sys
 	fail "a system config ships a real id; the hub keeps every id at 0"
 fi
 
-echo "== format"
-stylua --check template systems
-
 echo "== sandbox (template + every system)"
 bash scripts/assemble-sandbox.sh
 cd .sandbox
+
+echo "== format"
+# every Lua file of the template and of each system lands in src/, tests/ or tools/
+stylua --check src tests tools
 
 echo "== lint"
 selene src tests tools
