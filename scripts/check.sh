@@ -29,6 +29,11 @@ if git grep -nE '(^|[^A-Za-z])(id|ID|_ID)[[:space:]]*=[[:space:]]*[1-9]' -- 'sys
 	fail "a system config ships a real id; the hub keeps every id at 0"
 fi
 
+echo "== version"
+version="$(tr -d '\r\n' < VERSION)"
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "VERSION must hold one MAJOR.MINOR.PATCH line, not '$version'"
+grep -qF "## [$version]" CHANGELOG.md || fail "CHANGELOG.md has no '## [$version]' entry for VERSION"
+
 echo "== sandbox (template + every system)"
 bash scripts/assemble-sandbox.sh
 cd .sandbox

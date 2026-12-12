@@ -51,6 +51,10 @@ Every window and the HUD come from one small kit (`systems/ui/kit`), sized by sc
   <img src="docs/images/ui-kit-codes.jpg" alt="Codes window: a code paid out, coins flying" width="32%">
 </p>
 
+## Versions
+
+The hub follows semantic versioning (the policy is in [`CONTRIBUTING.md`](CONTRIBUTING.md#versions)). The current version is in [`VERSION`](VERSION), each release is a `vX.Y.Z` tag with notes under [Releases](https://github.com/rodrigo-guerraa/roblox-hub/releases), and [`CHANGELOG.md`](CHANGELOG.md) lists what changed. When a game copies a system, it notes the hub version it copied from in that system's `docs/<system>.md`, so a later update shows exactly what changed since.
+
 ## Principles
 
 - **Prove it in Studio.** A change counts as done when it's been exercised in a fresh playtest through the Studio MCP — not when it compiles.

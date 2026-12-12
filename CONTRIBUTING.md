@@ -47,7 +47,20 @@ Once a feature is finished and verified in its game, the agent checks whether it
    - Temporary test scripts go in `.sandbox/` only. It is gitignored and rebuilt from scratch, so they can never be committed.
    - Record what was verified, and what couldn't be, in the catalog status.
 4. **Commit.** One logical change per commit. The subject is an imperative sentence under ~72 characters saying what changed; the body says why and how it was verified. Docs describing the change go in the same commit. No "WIP" or "fix typo" chains: tidy them up before pushing.
-5. **Push.** Only with the maintainer's go-ahead. Watch the CI run and fix it straight away if it goes red.
+5. **Changelog.** Add a line under `## [Unreleased]` in [`CHANGELOG.md`](CHANGELOG.md) saying what a game gains or must change, written for someone who hasn't seen the code.
+6. **Push.** Only with the maintainer's go-ahead. Watch the CI run and fix it straight away if it goes red.
+
+## Versions
+
+The hub uses [semantic versioning](https://semver.org/). The current version is the single line in [`VERSION`](VERSION); each release is an annotated git tag `vX.Y.Z` with a GitHub Release, and [`CHANGELOG.md`](CHANGELOG.md) describes it.
+
+- **MAJOR:** a breaking change to a system's public API, its saved fields or its remotes, or to [`systems/CONVENTIONS.md`](systems/CONVENTIONS.md). A game that copies the new version has to change its own code or migrate its saves.
+- **MINOR:** a new system, skill or template feature, or a backwards-compatible addition to an existing one.
+- **PATCH:** fixes and docs.
+
+While the version is below 1.0, contracts may still change: a breaking change bumps MINOR instead and its changelog entry says so plainly.
+
+To release: move the `[Unreleased]` lines under a new version heading with the date, set `VERSION` to match (`scripts/check.sh` fails if the two disagree), commit, then tag that commit with `git tag -a vX.Y.Z -m "roblox-hub X.Y.Z"`.
 
 ## Vendoring third-party content
 

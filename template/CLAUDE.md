@@ -30,6 +30,8 @@ This game was started from the `roblox-hub` folder that sits next to it (`../rob
 - `roblox-hub/systems/` — proven game systems (saving, UI kit, monetization, live-ops) to copy in rather than rewrite.
 - `roblox-hub/docs/` — onboarding and the reuse catalog.
 
+When copying a system in, note the hub version it came from (`roblox-hub/VERSION`, e.g. `0.1.0`) at the top of its `docs/<system>.md`. To update it later, read the hub's `CHANGELOG.md` from that version on.
+
 ### Sharing back to the hub
 
 The hub is public and every new game starts from it. When something built here is reusable and not proprietary, it goes back to the hub too:
