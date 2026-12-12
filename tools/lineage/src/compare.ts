@@ -78,12 +78,17 @@ function mostPressing(states: Iterable<FileState>): FileState {
   return STATE_ORDER[best] ?? "current";
 }
 
-/** Compares every unit a manifest records against the source and the copy as they are now. */
+/**
+ * Compares every unit a manifest records against the source and the copy as they are now.
+ * `sourceAt` holds the source's tree at each recorded commit, when known: with it, a source file
+ * the copy never recorded is `added` only if it is newer than the copy, not one the copy skipped.
+ */
 export function compareCopy(
   manifest: Manifest,
   layout: Layout,
   source: Tree,
   copy: Tree,
+  sourceAt: ReadonlyMap<string, Tree> = new Map(),
 ): UnitComparison[] {
   const sourceUnits = new Map(layout.units(source.keys()).map((unit) => [unit.id, unit]));
 
@@ -105,8 +110,9 @@ export function compareCopy(
 
       if (unit) {
         const recorded = new Set(Object.values(record.files).map((file) => file.from));
+        const then = sourceAt.get(record.commit);
         for (const from of source.keys()) {
-          if (recorded.has(from)) continue;
+          if (recorded.has(from) || then?.has(from)) continue;
           const path = layout.destination(unit, from);
           if (path !== null) files.push({ path, from, state: "added", estimated: false });
         }

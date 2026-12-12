@@ -2,9 +2,9 @@
 
 Track code copied from one repository into others, and report how far each copy has drifted.
 
-The hub's systems are copied into games, not installed as packages, so nothing records where a copy came from. lineage will record it, then report file by file whether the hub has moved on, the game has edited its copy, or both. The full design is in [`docs/design/lineage.md`](../../docs/design/lineage.md).
+The hub's systems are copied into games, not installed as packages, so nothing records where a copy came from. lineage records it in a `lineage.json` in the game, then reports file by file whether the hub has moved on, the game has edited its copy, or both. The full design is in [`docs/design/lineage.md`](../../docs/design/lineage.md).
 
-**Status:** steps 1 and 2 of the build order. It signs in to GitHub and has one command, `whoami`. The comparison engine is built and tested but not yet wired to a command: reading real repositories comes next.
+**Status:** steps 1 to 3 of the build order: `whoami`, `adopt` and `status` work. `release` and `init` come next.
 
 ## Run it
 
@@ -12,19 +12,49 @@ Needs Node 24 or later. From this folder:
 
 ```sh
 npm ci
-node src/cli.ts whoami
+node src/cli.ts --help
 ```
 
-Node runs the TypeScript directly, so there is no build step.
+Node runs the TypeScript directly, so there is no build step. Wherever a command takes a repository, give either a local clone (a folder) or a GitHub repository as `owner/name`.
 
-```text
+### Record what a game took: `adopt`
+
+For a game that copied systems before it had a record, `adopt` works it out from the hub's history:
+
+```console
+$ node src/cli.ts adopt ../../../my-game --source octo-dev/roblox-hub
+../../../my-game took 3 units from octo-dev/roblox-hub (as of commit a41c0de):
+  core/data     copied at 0.1.0 3c1e9a2  8 files, 2 estimated
+  core/format   copied at 0.1.0 3c1e9a2  2 files, all exact
+  ui/kit        copied at 0.1.0 3c1e9a2  11 files, 8 estimated
+```
+
+"Estimated" files match no commit of the hub, because the game edited them. Add `--write` to save the record as `lineage.json` in the game, then commit it.
+
+### See what moved: `status`
+
+```console
+$ node src/cli.ts status ../../../my-game
+ui/kit  (copied at 0.1.0, 3c1e9a2)  diverged
+  diverged    src/client/UIStyle.lua  (both changed it: merge by hand)
+  behind      src/shared/UIManager.lua  (the source changed it: copy it again)
+  added       src/client/Gamepad.lua  (new in the source since the copy)
+  edited      src/client/Effects.lua  (changed in the copy: worth porting back?)
+...
+3 units: 1 diverged, 1 configured, 1 current
+```
+
+`--all` lists unchanged files too, `--json` prints everything for scripts, `--source <folder>` reads the hub from a local clone, and `--manifest <file>` reads a record that isn't committed yet.
+
+### Check the sign-in: `whoami`
+
+```console
+$ node src/cli.ts whoami
 Signed in to GitHub as octo-dev (Octo Dev)
 Token:      GitHub CLI login
 Scopes:     repo, workflow
 Rate limit: 4990 of 5000 requests left, resets 2027-01-15T08:00:00.000Z
 ```
-
-Add `--json` for output a script can read.
 
 ### Signing in
 
@@ -38,7 +68,7 @@ npm test        # tests only
 npm run format  # apply Prettier
 ```
 
-The tests answer GitHub's API with a small fake (`test/fake-github.ts`) that records every request, so they run offline and without a token.
+The tests answer GitHub's API with a small fake (`test/fake-github.ts`) that records every request, and build throwaway git repositories for end-to-end runs (`test/git-fixture.ts`), so they run offline and without a token.
 
 | Path                             | What it holds                                                                                       |
 | -------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -51,4 +81,7 @@ The tests answer GitHub's API with a small fake (`test/fake-github.ts`) that rec
 | `src/manifest.ts`                | `lineage.json`: the record of what a copy took, read and written                                    |
 | `src/compare.ts`                 | The three-way comparison and the file states                                                        |
 | `src/hash.ts`                    | Git's blob hash                                                                                     |
+| `src/repository.ts`              | Reading a repository through the GitHub API or from a local clone                                   |
+| `src/adopt.ts`                   | Working out a copy point from the source's history                                                  |
+| `src/report.ts`                  | The `status` report                                                                                 |
 | `src/glob.ts`, `src/validate.ts` | Small helpers for globs and hand-written JSON                                                       |

@@ -21,7 +21,7 @@ echo "== privacy: no personal paths or emails"
 if git grep -nIE '[A-Za-z]:\Users\[A-Za-z]|/(Users|home)/[a-z]' -- .; then
 	fail "absolute paths into a user folder; use a placeholder such as %USERPROFILE% or <workspace>"
 fi
-if git grep -nIhoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z.]{2,}' -- . | grep -vE 'noreply|@example\.(com|org)'; then
+if git grep -nIhoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z.]{2,}' -- . | grep -vE 'noreply|@example\.(com|org)|(^|:)git@github\.com$'; then
 	fail "email addresses in tracked files"
 fi
 

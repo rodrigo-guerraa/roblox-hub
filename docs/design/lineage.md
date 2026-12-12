@@ -1,6 +1,6 @@
 # lineage — design
 
-Status: in progress. Steps 1 and 2 of the build order are done (see [`tools/lineage/`](../../tools/lineage/)).
+Status: in progress. Steps 1 to 3 of the build order are done (see [`tools/lineage/`](../../tools/lineage/)).
 
 **lineage tracks code you copy from one repository into others.** When a project starts from a shared toolkit by copying files instead of installing a package, nothing records where each copy came from. lineage records it, then tells you, file by file, whether the original has moved on, whether the copy was edited, or both. It works through the GitHub API and runs from the command line.
 
@@ -103,14 +103,17 @@ lineage compares the content git stores, never files on disk. On Windows, git ch
 
 ### Working out the copy point for older games
 
-Games that copied systems before lineage existed have no record. `adopt` rebuilds one:
+Games that copied systems before lineage existed have no record. `adopt` rebuilds one, unit by unit:
 
-1. For each hub file, find where it lands in a game, from the layout in `systems/CONVENTIONS.md` (`server/` goes to `src/server/`, and so on).
-2. Hash the game's file the way git does.
-3. Walk the hub's history for that path, looking for the same hash. A match is the exact copy point.
-4. No match means the game edited the file after copying. The copy point is then estimated from the game's first commit that contains the file, and the file is marked `edited (estimated)`.
+1. Apply today's layout to every commit of the hub's history, so each commit says which file would land at which path in a game. A file the hub later moved is still found by where it lands.
+2. Score each commit by how many of the unit's files in the game have exactly the same git hash.
+3. Pick the best-scoring commit. When several score the same (the files didn't change between them), pick the newest one made before the game first had those files; if the game is older than all of them, the newest.
+4. Files that match no commit were edited by the game. They are recorded at the picked commit and marked `estimated`.
+5. A unit none of whose files ever matched is not recorded: the game wrote its own, or the hub took the code from the game. `adopt` lists these separately.
 
-`adopt` shows the record it built and asks before writing it.
+`adopt` prints what it found and writes the record only when asked (`--write` into a local clone, or `--out <file>`).
+
+A game isn't always on GitHub yet, so every command reads a repository either through the GitHub API (`owner/name`) or from a local clone (a folder), behind one interface. Both give the same answers.
 
 ### Versions
 
