@@ -21,3 +21,23 @@ jobs:
       # privacy guards, format check, then lint and build of the template with every system installed
       - name: Checks
         run: bash scripts/check.sh
+
+  lineage:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/lineage
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tools/lineage/package-lock.json
+
+      - run: npm ci
+
+      # type check, lint, format check and tests; the tests answer GitHub's API themselves, so no token
+      - name: Checks
+        run: npm run check

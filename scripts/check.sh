@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Every check CI runs, for running locally before a commit. Needs stylua, selene and rojo on PATH.
+# Every check CI runs, for running locally before a commit. Needs stylua, selene and rojo on PATH, and
+# Node 24 with `npm ci` done in tools/lineage for that tool's checks.
 # The tools run inside .sandbox/, a copy of the template, so Rokit's shims find the versions pinned in
 # template/rokit.toml (they look for a rokit.toml from the working folder upward; the hub root has none).
 set -euo pipefail
@@ -49,5 +50,13 @@ echo "== build"
 # TestEZ is only needed in Studio; an empty DevPackages folder is enough to build
 mkdir -p DevPackages
 rojo build -o game.rbxl
+
+echo "== lineage (tools/lineage)"
+cd "$hub/tools/lineage"
+if [[ -d node_modules ]]; then
+	npm run --silent check
+else
+	echo "skipped: run 'npm ci' in tools/lineage first (CI runs these checks as their own job)"
+fi
 
 echo "all checks passed"

@@ -4,6 +4,10 @@ Every release of the hub, newest first. The format follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+### Added
+
+- **lineage** (`tools/lineage/`), the start of a command-line tool that will record which hub files each game copied and report how far each copy has drifted. This first piece signs in to GitHub the way the GitHub CLI does and has one command, `lineage whoami`. Its design is in [`docs/design/lineage.md`](docs/design/lineage.md).
+
 ## [0.1.0] - 2026-12-12
 
 The first versioned release: the hub as it stands after the games I've shipped with it. Everything below is new in the sense that nothing before it had a version.
