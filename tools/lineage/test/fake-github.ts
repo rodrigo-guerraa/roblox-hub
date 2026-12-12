@@ -10,6 +10,8 @@ export interface Recorded {
   method: string;
   path: string;
   authorization: string | null;
+  /** The JSON body sent, if any. */
+  body: unknown;
 }
 
 /**
@@ -18,22 +20,22 @@ export interface Recorded {
  */
 export function fakeGitHub(routes: Record<string, FakeResponse>) {
   const requests: Recorded[] = [];
-  const fetch: typeof globalThis.fetch = (input, init) => {
+  const fetch: typeof globalThis.fetch = async (input, init) => {
     const request = new Request(input, init);
     const url = new URL(request.url);
     const key = `${request.method} ${url.pathname}`;
+    const text = await request.text();
     requests.push({
       method: request.method,
       path: url.pathname,
       authorization: request.headers.get("authorization"),
+      body: text ? (JSON.parse(text) as unknown) : undefined,
     });
     const route = routes[key] ?? { status: 404, body: { message: "Not Found" } };
-    return Promise.resolve(
-      new Response(JSON.stringify(route.body ?? {}), {
-        status: route.status ?? 200,
-        headers: { "content-type": "application/json", ...route.headers },
-      }),
-    );
+    return new Response(JSON.stringify(route.body ?? {}), {
+      status: route.status ?? 200,
+      headers: { "content-type": "application/json", ...route.headers },
+    });
   };
   return { fetch, requests };
 }
@@ -43,7 +45,10 @@ export function testEnvironment(options: {
   fetch: typeof globalThis.fetch;
   env?: NodeJS.ProcessEnv;
   ghToken?: string;
+  /** The answer to every question; null means there is no terminal. */
+  answer?: boolean | null;
 }) {
+  const questions: string[] = [];
   const out: string[] = [];
   const err: string[] = [];
   const environment: Environment = {
@@ -55,6 +60,10 @@ export function testEnvironment(options: {
     fetch: options.fetch,
     out: (text) => out.push(text),
     err: (text) => err.push(text),
+    confirm: (question) => {
+      questions.push(question);
+      return Promise.resolve(options.answer ?? null);
+    },
   };
-  return { environment, out, err };
+  return { environment, out, err, questions };
 }

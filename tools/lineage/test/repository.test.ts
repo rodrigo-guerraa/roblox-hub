@@ -34,7 +34,7 @@ describe("GitHubRepository", () => {
   const commit = (id: string, parents: string[], date: string) => ({
     sha: sha(id),
     parents: parents.map((p) => ({ sha: sha(p) })),
-    commit: { committer: { date } },
+    commit: { committer: { date }, message: `Commit ${id}\n\nMore about it.` },
   });
 
   const routes = {
@@ -61,6 +61,14 @@ describe("GitHubRepository", () => {
       body: { content: Buffer.from("0.2.0\n").toString("base64"), encoding: "base64" },
     },
     [`GET /repos/octo-dev/toolkit/git/trees/${sha("2")}`]: { body: { truncated: true, tree: [] } },
+    "GET /repos/octo-dev/toolkit/tags": {
+      body: [{ name: "v1.0.0", commit: { sha: sha("2") } }],
+    },
+    "POST /repos/octo-dev/toolkit/git/refs": { status: 201, body: {} },
+    "POST /repos/octo-dev/toolkit/releases": {
+      status: 201,
+      body: { html_url: "https://github.com/octo-dev/toolkit/releases/tag/v1.1.0" },
+    },
   };
 
   const open = (fake = fakeGitHub(routes)) =>
@@ -68,9 +76,9 @@ describe("GitHubRepository", () => {
 
   it("lists the default branch's first-parent history with UTC dates", async () => {
     expect(await open().history()).toEqual([
-      { sha: sha("m"), date: "2026-01-04T00:00:00.000Z" },
-      { sha: sha("2"), date: "2026-01-01T22:00:00.000Z" },
-      { sha: sha("1"), date: "2026-01-01T00:00:00.000Z" },
+      { sha: sha("m"), date: "2026-01-04T00:00:00.000Z", subject: "Commit m" },
+      { sha: sha("2"), date: "2026-01-01T22:00:00.000Z", subject: "Commit 2" },
+      { sha: sha("1"), date: "2026-01-01T00:00:00.000Z", subject: "Commit 1" },
     ]);
   });
 
@@ -87,6 +95,31 @@ describe("GitHubRepository", () => {
     await repository.tree(sha("m"));
     await repository.readText(sha("m"), "VERSION");
     expect(fake.requests.filter((r) => r.path.includes("/git/trees/"))).toHaveLength(1);
+  });
+
+  it("lists tags with the commits they point at", async () => {
+    expect(await open().tags()).toEqual([{ name: "v1.0.0", commit: sha("2") }]);
+  });
+
+  it("records a release as a tag and a draft, never a published release", async () => {
+    const fake = fakeGitHub(routes);
+    const result = await open(fake).recordRelease({
+      tag: "v1.1.0",
+      commit: sha("m"),
+      title: "v1.1.0",
+      notes: "Notes",
+    });
+    expect(fake.requests.filter((r) => r.method === "POST")).toEqual([
+      expect.objectContaining({
+        path: "/repos/octo-dev/toolkit/git/refs",
+        body: { ref: "refs/tags/v1.1.0", sha: sha("m") },
+      }),
+      expect.objectContaining({
+        path: "/repos/octo-dev/toolkit/releases",
+        body: { tag_name: "v1.1.0", name: "v1.1.0", body: "Notes", draft: true },
+      }),
+    ]);
+    expect(result).toMatch(/draft release: https:\/\/github\.com\/octo-dev\/toolkit\/releases/);
   });
 
   it("refuses a tree GitHub had to cut short", async () => {

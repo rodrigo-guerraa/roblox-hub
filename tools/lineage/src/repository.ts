@@ -6,10 +6,25 @@ import type { Tree } from "./compare.ts";
 import { LineageError } from "./errors.ts";
 import type { GitHub } from "./github.ts";
 
-/** A commit and when it was made, as an ISO 8601 UTC time (so dates compare as strings). */
+/** A commit, when it was made (ISO 8601 UTC, so dates compare as strings) and its message's first line. */
 export interface Commit {
   sha: string;
   date: string;
+  subject: string;
+}
+
+/** A tag and the commit it points at (an annotated tag is followed to its commit). */
+export interface Tag {
+  name: string;
+  commit: string;
+}
+
+/** A release to record: a tag on a commit, with notes. */
+export interface ReleaseRecord {
+  tag: string;
+  commit: string;
+  title: string;
+  notes: string;
 }
 
 /** The read-only view of a repository that lineage needs, from GitHub or from a local clone. */
@@ -28,6 +43,15 @@ export interface Repository {
   readText(commit: string, path: string): Promise<string | null>;
   /** The repository's GitHub name (`owner/name`), or null if it has none. */
   githubName(): Promise<string | null>;
+  /** Every tag. */
+  tags(): Promise<Tag[]>;
+  /** What `recordRelease` will make, in a sentence. */
+  describeRelease(release: ReleaseRecord): string;
+  /**
+   * Tags the commit and keeps the notes: on GitHub, a tag and a draft release; in a local clone, an
+   * annotated tag. Returns where to find the result.
+   */
+  recordRelease(release: ReleaseRecord): Promise<string>;
 }
 
 const REPO = /^([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+)$/;
@@ -87,7 +111,7 @@ export class GitHubRepository implements Repository {
   async history(): Promise<Commit[]> {
     const head = await this.head();
     const parents = new Map<string, string | undefined>();
-    const dates = new Map<string, string>();
+    const details = new Map<string, Omit<Commit, "sha">>();
     await this.request(async () => {
       const commits = this.github.paginate.iterator(this.github.rest.repos.listCommits, {
         owner: this.owner,
@@ -98,11 +122,55 @@ export class GitHubRepository implements Repository {
       for await (const page of commits) {
         for (const commit of page.data) {
           parents.set(commit.sha, commit.parents[0]?.sha);
-          dates.set(commit.sha, utc(commit.commit.committer?.date));
+          details.set(commit.sha, {
+            date: utc(commit.commit.committer?.date),
+            subject: subjectOf(commit.commit.message),
+          });
         }
       }
     });
-    return firstParents(head, parents).map((sha) => ({ sha, date: dates.get(sha) ?? "" }));
+    return firstParents(head, parents).map((sha) => ({
+      sha,
+      date: details.get(sha)?.date ?? "",
+      subject: details.get(sha)?.subject ?? "",
+    }));
+  }
+
+  async tags(): Promise<Tag[]> {
+    return this.request(async () => {
+      const tags = await this.github.paginate(this.github.rest.repos.listTags, {
+        owner: this.owner,
+        repo: this.repo,
+        per_page: 100,
+      });
+      return tags.map((tag) => ({ name: tag.name, commit: tag.commit.sha }));
+    });
+  }
+
+  describeRelease(release: ReleaseRecord): string {
+    return `create the tag ${release.tag} on ${release.commit.slice(0, 7)} in ${this.label} and a draft release with these notes`;
+  }
+
+  async recordRelease(release: ReleaseRecord): Promise<string> {
+    await this.request(() =>
+      this.github.rest.git.createRef({
+        owner: this.owner,
+        repo: this.repo,
+        ref: `refs/tags/${release.tag}`,
+        sha: release.commit,
+      }),
+    );
+    const { data } = await this.request(() =>
+      this.github.rest.repos.createRelease({
+        owner: this.owner,
+        repo: this.repo,
+        tag_name: release.tag,
+        name: release.title,
+        body: release.notes,
+        draft: true,
+      }),
+    );
+    return `Created the tag ${release.tag} and a draft release: ${data.html_url}. Read it, then publish it on GitHub.`;
   }
 
   async addedAt(path: string): Promise<string | null> {
@@ -199,14 +267,47 @@ export class LocalRepository implements Repository {
   }
 
   async history(): Promise<Commit[]> {
-    const out = await this.git("log", "--first-parent", "--format=%H %cI", "HEAD");
+    const out = await this.git("log", "--first-parent", "--format=%H%x09%cI%x09%s", "HEAD");
     return out
       .split("\n")
       .filter(Boolean)
       .map((line) => {
-        const [sha = "", date] = line.split(" ");
-        return { sha, date: utc(date) };
+        const [sha = "", date, ...subject] = line.split("\t");
+        return { sha, date: utc(date), subject: subject.join("\t") };
       });
+  }
+
+  async tags(): Promise<Tag[]> {
+    // %(*objectname) is the commit an annotated tag points at, empty for a lightweight tag
+    const out = await this.git(
+      "for-each-ref",
+      "refs/tags",
+      "--format=%(refname:short)%09%(*objectname)%09%(objectname)",
+    );
+    return out
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => {
+        const [name = "", peeled = "", object = ""] = line.split("\t");
+        return { name, commit: peeled || object };
+      });
+  }
+
+  describeRelease(release: ReleaseRecord): string {
+    return `create the annotated tag ${release.tag} on ${release.commit.slice(0, 7)} in ${this.label}, holding these notes`;
+  }
+
+  async recordRelease(release: ReleaseRecord): Promise<string> {
+    await this.git(
+      "tag",
+      "--annotate",
+      "--cleanup=verbatim",
+      "--message",
+      `${release.title}\n\n${release.notes}`,
+      release.tag,
+      release.commit,
+    );
+    return `Created the tag ${release.tag} in ${this.label}. Push it with: git push origin ${release.tag}`;
   }
 
   async addedAt(path: string): Promise<string | null> {
@@ -259,6 +360,10 @@ export function githubNameFromUrl(url: string): string | null {
       url,
     );
   return match?.[1] && match[2] ? `${match[1]}/${match[2]}` : null;
+}
+
+function subjectOf(message: string): string {
+  return message.split("\n", 1)[0]?.trim() ?? "";
 }
 
 function utc(date: string | undefined): string {

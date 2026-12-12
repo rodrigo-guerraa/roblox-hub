@@ -4,7 +4,6 @@ import { createLayout } from "../src/config.ts";
 
 const sha = (char: string) => char.repeat(40);
 const layout = createLayout({
-  lineage: 1,
   units: "systems/*/*",
   map: [{ from: "server/", to: "src/server/" }],
   configured: [],

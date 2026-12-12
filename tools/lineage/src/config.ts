@@ -2,17 +2,43 @@ import { LineageError } from "./errors.ts";
 import { globToRegExp, matchesAny } from "./glob.ts";
 import { expectArray, expectObject, expectString, onlyKeys } from "./validate.ts";
 
-/** The file a source repository keeps at its root to tell lineage how its code lands in a copy. */
+/**
+ * The file a repository keeps at its root to configure lineage: as a source, how its code lands in
+ * a copy; as something released, what its release notes must watch.
+ */
 export const CONFIG_FILE = "lineage.config.json";
 
-export interface ConfigFile {
-  lineage: 1;
+/** How a source's code lands in a copy. */
+export interface LayoutConfig {
   /** Where copyable units live, e.g. `systems/*\/*`: each matching folder is one unit. */
   units: string;
   /** Where a unit's files land in a copy, by folder prefix inside the unit. Unmapped files are not copied. */
   map: { from: string; to: string }[];
   /** Files inside a unit that copies are expected to edit, such as settings. */
   configured: string[];
+}
+
+/** A value `release` reads from the repository at both ends of a release and reports if it changed. */
+export interface Watch {
+  /** What to call it in the notes, e.g. "Save version". */
+  name: string;
+  /** Which files to read, as a glob from the repository root. */
+  files: string;
+  /** A regular expression whose first group is the value; every match in every file counts. */
+  pattern: string;
+  /** A change makes the release a major one (it can't be rolled back by publishing older code). */
+  major: boolean;
+}
+
+export interface ReleaseConfig {
+  watch: Watch[];
+  /** Files whose appearance makes a release a minor one rather than a patch, as globs. */
+  features: string[];
+}
+
+export interface ConfigFile extends Partial<LayoutConfig> {
+  lineage: 1;
+  release: ReleaseConfig;
 }
 
 export interface Unit {
@@ -41,8 +67,10 @@ export function parseConfig(text: string, origin = CONFIG_FILE): ConfigFile {
   }
   const at = (path: string) => `${origin}: ${path}`;
   const root = expectObject(raw, at("top level"));
-  onlyKeys(root, ["lineage", "units", "map", "configured"], at("top level"));
+  onlyKeys(root, ["lineage", "units", "map", "configured", "release"], at("top level"));
   if (root.lineage !== 1) throw new LineageError(`${at("lineage")} must be 1`);
+  const release = parseRelease(root.release, at);
+  if (root.units === undefined && root.map === undefined) return { lineage: 1, release };
 
   const units = expectString(root.units, at("units"));
   const parts = units.split("/");
@@ -68,7 +96,55 @@ export function parseConfig(text: string, origin = CONFIG_FILE): ConfigFile {
   const configured = expectArray(root.configured ?? [], at("configured")).map((glob, i) =>
     expectString(glob, at(`configured[${String(i)}]`)),
   );
-  return { lineage: 1, units, map, configured };
+  return { lineage: 1, units, map, configured, release };
+}
+
+/** Without settings, any new file counts as a feature and nothing is watched. */
+const DEFAULT_FEATURES = ["**"];
+
+function parseRelease(value: unknown, at: (path: string) => string): ReleaseConfig {
+  if (value === undefined) return { watch: [], features: DEFAULT_FEATURES };
+  const release = expectObject(value, at("release"));
+  onlyKeys(release, ["watch", "features"], at("release"));
+  const features = expectArray(release.features ?? DEFAULT_FEATURES, at("release.features")).map(
+    (glob, i) => expectString(glob, at(`release.features[${String(i)}]`)),
+  );
+  const watch = expectArray(release.watch ?? [], at("release.watch")).map((entry, i) => {
+    const where = at(`release.watch[${String(i)}]`);
+    const raw = expectObject(entry, where);
+    onlyKeys(raw, ["name", "files", "pattern", "major"], where);
+    const pattern = expectString(raw.pattern, `${where}.pattern`);
+    let groups: number;
+    try {
+      groups = new RegExp(`${pattern}|`).exec("")?.length ?? 1;
+    } catch (error) {
+      throw new LineageError(
+        `${where}.pattern is not a valid regular expression: ${(error as Error).message}`,
+      );
+    }
+    if (groups < 2) throw new LineageError(`${where}.pattern needs a group, (…), around the value`);
+    if (raw.major !== undefined && typeof raw.major !== "boolean") {
+      throw new LineageError(`${where}.major must be true or false`);
+    }
+    return {
+      name: expectString(raw.name, `${where}.name`),
+      files: expectString(raw.files, `${where}.files`),
+      pattern,
+      major: raw.major === true,
+    };
+  });
+  return { watch, features };
+}
+
+/** The layout part of a config, or an error saying the repository isn't set up as a source. */
+export function sourceLayout(config: ConfigFile, label: string): Layout {
+  const { units, map, configured } = config;
+  if (units === undefined || map === undefined) {
+    throw new LineageError(
+      `${label}'s ${CONFIG_FILE} has no "units" and "map", so it isn't set up as a source.`,
+    );
+  }
+  return createLayout({ units, map, configured: configured ?? [] });
 }
 
 /** A map prefix is a folder inside the unit ("server/") or the unit itself (""). */
@@ -79,7 +155,7 @@ function folder(value: string, where: string): string {
   return value === "" || value.endsWith("/") ? value : `${value}/`;
 }
 
-export function createLayout(config: ConfigFile): Layout {
+export function createLayout(config: LayoutConfig): Layout {
   const segments = config.units.split("/");
   // parseConfig guarantees at least one "*"; unit ids start at the first
   const fixed = segments.slice(0, segments.indexOf("*"));

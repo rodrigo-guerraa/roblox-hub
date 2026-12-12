@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { compareCopy, type Tree, type UnitComparison } from "../compare.ts";
-import { CONFIG_FILE, createLayout, parseConfig, type Layout } from "../config.ts";
+import { CONFIG_FILE, parseConfig, sourceLayout, type Layout } from "../config.ts";
 import { LineageError } from "../errors.ts";
 import { MANIFEST_FILE, parseManifest, type Manifest } from "../manifest.ts";
 import type { Repository } from "../repository.ts";
@@ -13,7 +13,7 @@ export async function loadLayout(source: Repository, commit: string): Promise<La
       `${source.label} has no ${CONFIG_FILE} at its root, so lineage can't tell what a copy takes from it.`,
     );
   }
-  return createLayout(parseConfig(text, `${source.label}: ${CONFIG_FILE}`));
+  return sourceLayout(parseConfig(text, `${source.label}: ${CONFIG_FILE}`), source.label);
 }
 
 /** Reads a copy's record from a file, or from the copy's latest commit. */

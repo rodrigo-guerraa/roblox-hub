@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { createLayout, parseConfig, type ConfigFile } from "../src/config.ts";
+import { createLayout, parseConfig, sourceLayout } from "../src/config.ts";
 import { LineageError } from "../src/errors.ts";
 
-const config: ConfigFile = {
-  lineage: 1,
+const config = {
+  lineage: 1 as const,
   units: "systems/*/*",
   map: [
     { from: "server/", to: "src/server/" },
@@ -20,6 +20,29 @@ describe("parseConfig", () => {
       JSON.stringify({ ...config, map: [{ from: "server", to: "src/server" }] }),
     );
     expect(parsed.map).toEqual([{ from: "server/", to: "src/server/" }]);
+    expect(parsed.release).toEqual({ watch: [], features: ["**"] });
+  });
+
+  it("reads release settings, alone or beside a layout", () => {
+    const release = {
+      watch: [
+        {
+          name: "Save version",
+          files: "src/**/DataConfig.lua",
+          pattern: "VERSION = (\\d+)",
+          major: true,
+        },
+      ],
+      features: ["src/**"],
+    };
+    expect(parseConfig(JSON.stringify({ lineage: 1, release }))).toEqual({ lineage: 1, release });
+    expect(parseConfig(JSON.stringify({ ...config, release })).release).toEqual(release);
+  });
+
+  it("calls a file without units and map not a source", () => {
+    expect(() => sourceLayout(parseConfig('{"lineage":1}'), "octo-dev/game")).toThrow(
+      /octo-dev\/game's lineage\.config\.json has no "units" and "map"/,
+    );
   });
 
   it("defaults configured to none", () => {
@@ -42,6 +65,19 @@ describe("parseConfig", () => {
       "a map entry that isn't an object",
       JSON.stringify({ ...config, map: ["server/"] }),
       /map\[0\] must be an object/,
+    ],
+    [
+      "a watch pattern without a group",
+      JSON.stringify({
+        lineage: 1,
+        release: { watch: [{ name: "x", files: "*", pattern: "\\d+" }] },
+      }),
+      /needs a group/,
+    ],
+    [
+      "a watch pattern that isn't a regular expression",
+      JSON.stringify({ lineage: 1, release: { watch: [{ name: "x", files: "*", pattern: "(" }] } }),
+      /not a valid regular expression/,
     ],
   ])("rejects %s", (_, text, message) => {
     expect(() => parseConfig(text)).toThrow(LineageError);
@@ -92,7 +128,7 @@ describe("the hub's own lineage.config.json", () => {
   const hub = parseConfig(
     readFileSync(new URL("../../../lineage.config.json", import.meta.url), "utf8"),
   );
-  const layout = createLayout(hub);
+  const layout = sourceLayout(hub, "the hub");
   const data = { id: "core/data", root: "systems/core/data" };
 
   it("follows the folder layout in systems/CONVENTIONS.md", () => {
@@ -111,5 +147,27 @@ describe("the hub's own lineage.config.json", () => {
     expect(layout.isConfigured(data, "systems/core/data/server/DataService.server.lua")).toBe(
       false,
     );
+  });
+});
+
+describe("the game template's lineage.config.json", () => {
+  const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
+  const { release } = parseConfig(read("template/lineage.config.json"));
+  const values = (name: string, text: string) => {
+    const watch = release.watch.find((w) => w.name.startsWith(name));
+    return [...text.matchAll(new RegExp(watch?.pattern ?? "$^", "g"))].map((m) => m[1]);
+  };
+
+  it("watches the save version the data system defines", () => {
+    expect(values("Save version", read("systems/core/data/shared/DataConfig.lua"))).toEqual(["1"]);
+  });
+
+  it("watches the ids the monetization and live-ops settings hold", () => {
+    expect(
+      values("Roblox ids", read("systems/monetization/gamepasses/shared/GamepassConfig.lua")),
+    ).toEqual(["0", "0", "0"]);
+    expect(
+      values("Roblox ids", read("systems/liveops/group-rewards/shared/GroupRewardsConfig.lua")),
+    ).toEqual(["0"]);
   });
 });

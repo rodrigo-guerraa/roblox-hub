@@ -1,6 +1,6 @@
 # lineage — design
 
-Status: in progress. Steps 1 to 3 of the build order are done (see [`tools/lineage/`](../../tools/lineage/)).
+Status: in progress. Steps 1 to 4 of the build order are done (see [`tools/lineage/`](../../tools/lineage/)).
 
 **lineage tracks code you copy from one repository into others.** When a project starts from a shared toolkit by copying files instead of installing a package, nothing records where each copy came from. lineage records it, then tells you, file by file, whether the original has moved on, whether the copy was edited, or both. It works through the GitHub API and runs from the command line.
 
@@ -22,7 +22,7 @@ A package manager answers the first three with a lockfile and an update check. l
 | `lineage init <name>` | Starts a game from the hub's `template/`, records the hub version, creates a private repository, pushes, and protects `main` | Creates the repository and its settings |
 | `lineage adopt` | Gives a game that already exists the same setup, and works out what it copied (below) | Only if the game has no repository yet |
 | `lineage status` | Reports every copied file's state against the hub | Nothing |
-| `lineage release` | After a publish, tags the commit with the next version and drafts release notes | A tag and a draft release |
+| `lineage release` | After a publish, tags the commit with the next version and drafts release notes | A tag and a draft release (in a local clone, an annotated tag) |
 
 ### What it is not
 
@@ -118,9 +118,25 @@ A game isn't always on GitHub yet, so every command reads a repository either th
 ### Versions
 
 - **The hub** is released with semantic versions (`v0.1.0`, …) and a changelog. `status` reports in versions ("`core/data` is on 0.1.0, the hub is on 0.3.0") and links the changelog entries in between.
-- **Games** are released with semantic versions too. `release` proposes the next one: **major** when the save schema version changed (a change that cannot be rolled back by republishing older code), **minor** when there are new features, **patch** otherwise. You can override it.
-- Release notes group the commits and merged pull requests since the last release, and list what a rollback needs to know: the save schema change, hub systems that moved, product or pass ids that changed.
-- The release is a **draft**. You read it and publish it on GitHub.
+- **Games** are released with semantic versions too, as `v1.2.3` tags. `release` finds the last one on the default branch and proposes the next: **major** when a value marked major changed (the save version: older code can't read newer saves, so republishing it doesn't roll back), **minor** when files counted as features appeared, **patch** otherwise. `--as` overrides it. A game's first release is 1.0.0, since it is already out.
+- What `release` watches is set in the game's own `lineage.config.json`, which the hub's `template/` ships:
+
+  ```json
+  {
+    "lineage": 1,
+    "release": {
+      "watch": [
+        { "name": "Save version", "files": "src/shared/DataConfig.lua", "pattern": "DATA_VERSION\\s*=\\s*(\\d+)", "major": true },
+        { "name": "Roblox ids (passes, products, groups)", "files": "src/shared/*.lua", "pattern": "\\b(?:id|[A-Z_]*_ID)\\s*=\\s*(\\d+)" }
+      ],
+      "features": ["src/**"]
+    }
+  }
+  ```
+
+  Each watch reads every match of its pattern in its files at both releases. Without the file nothing is watched and any new file counts as a feature.
+- The notes lead with what a rollback needs to know (whether republishing the previous version undoes this one, and each watched value that changed), then the hub systems whose record moved, the new files and the commits, with merge commits shown by their description.
+- On GitHub the release is a **draft** beside a new tag: you read it and publish it. A local clone gets an annotated tag holding the notes, for you to push. Either way `release` shows the plan and asks first; `--dry-run` only shows it.
 
 ### Access
 

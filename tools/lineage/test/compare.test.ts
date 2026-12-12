@@ -25,7 +25,6 @@ describe("compareFile", () => {
 
 describe("compareCopy", () => {
   const layout = createLayout({
-    lineage: 1,
     units: "systems/*/*",
     map: [
       { from: "server/", to: "src/server/" },

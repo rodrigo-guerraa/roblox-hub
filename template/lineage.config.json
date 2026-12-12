@@ -1,0 +1,19 @@
+{
+  "lineage": 1,
+  "release": {
+    "watch": [
+      {
+        "name": "Save version",
+        "files": "src/shared/DataConfig.lua",
+        "pattern": "DATA_VERSION\\s*=\\s*(\\d+)",
+        "major": true
+      },
+      {
+        "name": "Roblox ids (passes, products, groups)",
+        "files": "src/shared/*.lua",
+        "pattern": "\\b(?:id|[A-Z_]*_ID)\\s*=\\s*(\\d+)"
+      }
+    ],
+    "features": ["src/**"]
+  }
+}

@@ -1,10 +1,12 @@
 import type { Tree } from "./compare.ts";
 import type { Layout } from "./config.ts";
 import type { CopiedFile, CopiedUnit, Manifest } from "./manifest.ts";
-import type { Commit, Repository } from "./repository.ts";
+import type { Repository } from "./repository.ts";
 
 /** The source at one commit of its history. */
-export interface Snapshot extends Commit {
+export interface Snapshot {
+  sha: string;
+  date: string;
   tree: Tree;
 }
 

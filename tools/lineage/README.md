@@ -4,7 +4,7 @@ Track code copied from one repository into others, and report how far each copy 
 
 The hub's systems are copied into games, not installed as packages, so nothing records where a copy came from. lineage records it in a `lineage.json` in the game, then reports file by file whether the hub has moved on, the game has edited its copy, or both. The full design is in [`docs/design/lineage.md`](../../docs/design/lineage.md).
 
-**Status:** steps 1 to 3 of the build order: `whoami`, `adopt` and `status` work. `release` and `init` come next.
+**Status:** steps 1 to 4 of the build order: `whoami`, `adopt`, `status` and `release` work. `init` comes next.
 
 ## Run it
 
@@ -46,6 +46,26 @@ ui/kit  (copied at 0.1.0, 3c1e9a2)  diverged
 
 `--all` lists unchanged files too, `--json` prints everything for scripts, `--source <folder>` reads the hub from a local clone, and `--manifest <file>` reads a record that isn't committed yet.
 
+### Record a publish: `release`
+
+After publishing a game from Studio, tag what was published:
+
+```console
+$ node src/cli.ts release octo-dev/my-game
+octo-dev/my-game: v2.0.0 at 9b2e4f1 (major: Save version changed; 12 commits since v1.4.0)
+
+### Rolling back
+
+Republishing v1.4.0 does **not** undo this release: Save version changed, and older code can't read what this version writes.
+
+- **Save version**: 1 → 2
+- **Roblox ids (passes, products, groups)**: added 1832204417
+...
+This will create the tag v2.0.0 on 9b2e4f1 in octo-dev/my-game and a draft release with these notes. Go ahead? [y/N]
+```
+
+The version is major when a watched value marked major changed, minor when new files appeared, and patch otherwise; `--as 1.5.0` picks it yourself. What is watched comes from the game's `lineage.config.json` (the hub's `template/` ships one). `--commit` releases an older commit, and `--dry-run` only shows the plan. For a local clone the result is an annotated tag to push.
+
 ### Check the sign-in: `whoami`
 
 ```console
@@ -84,4 +104,5 @@ The tests answer GitHub's API with a small fake (`test/fake-github.ts`) that rec
 | `src/repository.ts`              | Reading a repository through the GitHub API or from a local clone                                   |
 | `src/adopt.ts`                   | Working out a copy point from the source's history                                                  |
 | `src/report.ts`                  | The `status` report                                                                                 |
+| `src/release.ts`                 | The next version and the release notes                                                              |
 | `src/glob.ts`, `src/validate.ts` | Small helpers for globs and hand-written JSON                                                       |

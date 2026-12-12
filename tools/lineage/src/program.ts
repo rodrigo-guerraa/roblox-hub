@@ -9,6 +9,7 @@ import { formatWhoAmI, whoami } from "./commands/whoami.ts";
 import { LineageError } from "./errors.ts";
 import { createGitHub, type GitHub } from "./github.ts";
 import { formatManifest, MANIFEST_FILE } from "./manifest.ts";
+import { planRelease, type ReleasePlan } from "./release.ts";
 import { formatStatus } from "./report.ts";
 import { LocalRepository, openRepository } from "./repository.ts";
 import pkg from "../package.json" with { type: "json" };
@@ -20,6 +21,19 @@ export interface Environment {
   fetch?: typeof fetch;
   out: (text: string) => void;
   err: (text: string) => void;
+  /** Asks a yes-or-no question; null when no one can answer (no terminal). */
+  confirm: (question: string) => Promise<boolean | null>;
+}
+
+async function confirmInTerminal(question: string): Promise<boolean | null> {
+  if (!process.stdin.isTTY) return null;
+  const { createInterface } = await import("node:readline/promises");
+  const terminal = createInterface({ input: process.stdin, output: process.stderr });
+  try {
+    return /^y(es)?$/i.test((await terminal.question(`${question} [y/N] `)).trim());
+  } finally {
+    terminal.close();
+  }
 }
 
 export const defaultEnvironment: Environment = {
@@ -27,7 +41,19 @@ export const defaultEnvironment: Environment = {
   readGhToken,
   out: (text) => process.stdout.write(`${text}\n`),
   err: (text) => process.stderr.write(`${text}\n`),
+  confirm: confirmInTerminal,
 };
+
+function formatPlan(plan: ReleasePlan, label: string): string {
+  const since = plan.previous
+    ? `${String(plan.commits.length)} commit${plan.commits.length === 1 ? "" : "s"} since ${plan.previous.tag}`
+    : "no earlier release";
+  return [
+    `${label}: ${plan.tag} at ${plan.commit.slice(0, 7)} (${plan.reason}; ${since})`,
+    "",
+    plan.notes,
+  ].join("\n");
+}
 
 function createProgram(environment: Environment): Command {
   const connect = async () => {
@@ -133,6 +159,53 @@ function createProgram(environment: Environment): Command {
           await writeFile(target, text, "utf8");
           environment.err(`Wrote ${target}.`);
         }
+      },
+    );
+
+  program
+    .command("release")
+    .description(
+      "After a publish, tag the commit with the next version and draft release notes for it.",
+    )
+    .argument("[repository]", "a local clone, or a GitHub repository as owner/name", ".")
+    .option("--commit <sha>", "release this commit of the default branch instead of the newest")
+    .option("--as <x.y.z>", "use this version instead of the proposed one")
+    .option("--dry-run", "only show the plan and the notes")
+    .option("--yes", "don't ask before creating the tag and the draft")
+    .option("--json", "print the plan as JSON")
+    .action(
+      async (
+        where: string,
+        options: {
+          commit?: string;
+          as?: string;
+          dryRun?: boolean;
+          yes?: boolean;
+          json?: boolean;
+        },
+      ) => {
+        const repository = await open(where);
+        const plan = await planRelease(repository, { commit: options.commit, version: options.as });
+        environment.out(
+          options.json ? JSON.stringify(plan, null, 2) : formatPlan(plan, repository.label),
+        );
+        if (options.dryRun) return;
+
+        const record = { tag: plan.tag, commit: plan.commit, title: plan.tag, notes: plan.notes };
+        if (!options.yes) {
+          const question = `This will ${repository.describeRelease(record)}. Go ahead?`;
+          const answer = await environment.confirm(question);
+          if (answer === null) {
+            throw new LineageError(
+              "Nothing was created: there is no terminal to ask in. Add --yes to create it, or --dry-run to only look.",
+            );
+          }
+          if (!answer) {
+            environment.err("Nothing was created.");
+            return;
+          }
+        }
+        environment.err(await repository.recordRelease(record));
       },
     );
 
