@@ -1,0 +1,7 @@
+{
+  "backend": "command",
+  "command": ["python", "my_generator.py", "--prompt", "{prompt}", "--seconds", "{seconds}", "--seed", "{seed}", "--out", "{out}"],
+  "extension": ".wav",
+  "source": "My generator",
+  "licence": "The terms of the service or model my_generator.py calls"
+}

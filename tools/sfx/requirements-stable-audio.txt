@@ -1,0 +1,11 @@
+# Only for the stable-audio backend: Python 3.10, and an NVIDIA GPU for useful speed.
+# Install the CUDA builds of torch and torchaudio first (https://pytorch.org/get-started/locally/), e.g.
+#   pip install torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cu126
+# then this file. This exact set ran Stable Audio 3 Small SFX.
+numpy==1.26.4
+torch==2.7.1
+torchaudio==2.7.1
+stable-audio-tools==0.0.20
+pytorch_lightning==2.5.5
+transformers==5.20.2
+safetensors==0.8.0

@@ -63,6 +63,12 @@ Everything in the hub that a new game can take, and what it costs to take it. Ea
 
 Vendored skills live in `skills/vendored/` (index: [`skills/vendored/README.md`](../skills/vendored/README.md)). Every one has `SOURCE.md` (pinned commit, license, local changes) and says `roblox-lessons` wins on conflicts.
 
+## Tools (`tools/`, optional, run from the hub)
+
+| Tool | What you get | Status |
+| --- | --- | --- |
+| [`sfx`](../tools/sfx/) | Sound effects for a game: several takes per prompt from any generator (`command` runs any program; `stable-audio` runs a stable-audio-tools model on your GPU), import of sounds made elsewhere, a one-hit cut for clicks and chimes, trimming and levelling to Ogg, flags on static, steady, whining and silent takes, and a `manifest.tsv` and `LICENCES.md` row per file. Python 3.10+, numpy, ffmpeg. | 🧪 unit and pipeline tests in CI (synthetic signals, a stand-in generator); a real batch from Stable Audio 3 Small SFX on a local GPU · 🔁 other stable-audio-tools models, a hosted generator through `command` |
+
 ## Template (`template/`)
 Empty game with pinned tools (Rojo 7.7.1, Wally, Selene 0.32, StyLua 2.6, luau-lsp 1.70.1, Lune 0.11), lint/format/type-check configs, TestEZ runner, starter `CLAUDE.md`, and Studio-only dev tools: `tools/DevTools.lua`, served as `ServerStorage.DevCommand` by `src/server/DevCommands.server.lua` (`RunSpecs` as one line, `TestBegin` / `TestEnd` to copy and restore the save fields a test may change while keeping the character alive, `ReadSave`, `Park` a client tool, `Gamepad` to act as if a gamepad were in hand; add the game's own commands there), and `tools/WalkTest.lua` (walks the character with no key presses: `walk`, `to`, `jump`, reporting speed and STUCK); 🧪 both run in the sandbox. `tools/LayoutCheck.lua`: a Studio-only audit of every screen at the current size (text under 11 px, or under 18 px at 1080p on a console or with `tv = true`, measured through any `UIScale`; clipped text, targets under 44 px, off screen, under the thumbstick, jump button, player list or top-bar buttons, overlaps), `run` / `sweep` (HUD, then every `UIStyle.window`) / `watch` across emulator sizes. 🧪 swept at 1242 x 580, on the phone emulator and on the Xbox emulator in the sandbox. 🧪 builds, lints and format-checks in CI; run in Studio with every system installed.
 

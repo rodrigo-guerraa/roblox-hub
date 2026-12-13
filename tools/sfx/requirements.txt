@@ -1,0 +1,2 @@
+# The core: generate with the command backend, import and check. Also needs ffmpeg on PATH.
+numpy>=1.24

@@ -1,0 +1,9 @@
+{
+  "backend": "stable-audio",
+  "model": "~/models/stable-audio-3-small-sfx",
+  "source": "Stable Audio 3 Small SFX",
+  "licence": "Stability AI Community License",
+  "steps": 8,
+  "cfg_scale": 1.0,
+  "sampler": "pingpong"
+}

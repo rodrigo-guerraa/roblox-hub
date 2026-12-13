@@ -25,6 +25,7 @@ Nothing else was taken. Upstream has no `scripts/` or `agents/` files for this s
 - Frontmatter: `name` kept as the folder name; `description` rewritten (under 900 chars) to say it is engine-agnostic guidance and when to use it in a Roblox game.
 - Added the line "Where this conflicts with the `roblox-lessons` skill, `roblox-lessons` wins." near the top of every file, and an "On Roblox" section to SKILL.md.
 - On Roblox mapping: SoundGroups as buses, linear Volume (0-10) with dB conversion, SoundEffect children (Compressor/Reverb/EQ/PitchShift) and tween-based ducking, the newer wire-based Audio API noted, Roblox-licensed library audio only (APM Music, Pro Sound Effects, rbxasset://sounds), client vs server playback, PlaybackSpeed variation, TimePosition as the music clock, PlaybackLoudness client-only.
+- 2026-12-13: sources now include the game owner's own uploads, and a line points to the hub's `tools/sfx` for making SFX the library lacks.
 - Removed all Godot AudioServer/AudioStreamPlayer GDScript samples and the specific LUFS loudness target. Replaced them with Luau sketches for layered fades and bar-quantized switching.
 - Reference: added a Roblox reality check (library tracks are full mixes, not stems; layered Sounds can drift; test loop seams) and simulator-flavoured intensity inputs; dropped the FMOD/Wwise middleware advice.
 - Removed the router and engine-detection wording, the "When not to use" lists, and every link to upstream skills we did not vendor. Related links now point only to the vendored skills and `roblox-lessons`.

@@ -4,8 +4,11 @@ Every release of the hub, newest first. The format follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
 ### Added
 
+- **`tools/sfx`**, an optional tool for making a game's sound effects. `generate` asks any generator for several takes of each sound: the `command` backend runs any program you name (a hosted service's API script, another model), and the `stable-audio` backend runs a stable-audio-tools model such as Stable Audio 3 Small SFX on your own GPU. `import` brings in sounds made anywhere else. Both trim and level each sound to Ogg, can keep only the loudest hit of a click or chime, flag likely static (`FILLS THE WINDOW`, `STEADY`, `WHINE?`, `NOISE BED`, `SEVERAL HITS`, `SILENT`), and log every file with its source and licence in `manifest.tsv` and `LICENCES.md`. `check` measures any sound files. Nothing else in the hub depends on it, and no model is bundled or downloaded for you; its tests run in a separate CI job.
 - **`lineage.config.json`**, at the hub's root and in `template/`: settings for [lineage](https://github.com/rodrigo-guerraa/lineage), a separate command-line tool I built that records which systems a game copied, reports how far each copy has drifted, and tags game releases. The root file says where each system's files land in a game and that new games start from `template/` (`lineage init`); the template's says what a game's release notes watch (the save version and Roblox ids).
 
 ## [0.1.0] - 2026-12-12
@@ -25,5 +28,6 @@ The first versioned release: the hub as it stands after the games I've shipped w
 - **Tooling** (`scripts/`): `sync-skills.ps1` installs the skills for every Claude Code project, `assemble-sandbox.sh` builds the template with every system installed, and `check.sh` runs the privacy guards, format check, lint and build that CI runs.
 - **Docs**: onboarding for a new game, a reuse catalog with an honest status per system, a survey of Roblox tools, libraries and skill repos, and contribution rules for bringing work back from games.
 
-[Unreleased]: https://github.com/rodrigo-guerraa/roblox-hub/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/rodrigo-guerraa/roblox-hub/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/rodrigo-guerraa/roblox-hub/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/rodrigo-guerraa/roblox-hub/releases/tag/v0.1.0

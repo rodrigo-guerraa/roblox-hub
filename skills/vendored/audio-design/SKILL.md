@@ -1,6 +1,6 @@
 ---
 name: audio-design
-description: Engine-agnostic game-audio practice, adapted for Roblox. Covers bus/mixer layout, gain in decibels, headroom, ducking, adaptive music by layering and re-sequencing, SFX variation and beat sync. Use when organizing Roblox sound into SoundGroups (music, SFX, UI, ambience), adding volume or mute settings, ducking music under important sounds, making music react to gameplay, killing repetitive "machine-gun" SFX, syncing visuals to a beat, or choosing which audio assets can legally play in a Roblox game (Roblox-licensed library audio only).
+description: Engine-agnostic game-audio practice, adapted for Roblox. Covers bus/mixer layout, gain in decibels, headroom, ducking, adaptive music by layering and re-sequencing, SFX variation and beat sync. Use when organizing Roblox sound into SoundGroups (music, SFX, UI, ambience), adding volume or mute settings, ducking music under important sounds, making music react to gameplay, killing repetitive "machine-gun" SFX, syncing visuals to a beat, choosing which audio can play in a Roblox game (licensed library audio or your own uploads), or making SFX the library lacks with the hub's sfx tool.
 ---
 
 # Audio design
@@ -14,7 +14,8 @@ Game audio is a mixing graph plus a music system. Route every sound through a fe
 - **Buses are `SoundGroup`s** under `SoundService` (for example `Music`, `SFX`, `UI`, `Ambience`). Every `Sound` sets `Sound.SoundGroup`. Settings sliders and a mute toggle drive `SoundGroup.Volume`.
 - **Volumes are linear amplitude** (`Sound.Volume` and `SoundGroup.Volume` range 0 to 10; a Sound defaults to 0.5). Map a slider through decibels: `volume = 10^(dB/20)`.
 - **Effects** are children of a Sound or SoundGroup: `ReverbSoundEffect`, `CompressorSoundEffect`, `EqualizerSoundEffect`, `PitchShiftSoundEffect`. Ducking is a compressor on Music keyed from a voice/SFX group, or simply tweening the Music group's volume down and back. Roblox also has a newer wire-based Audio API (`AudioPlayer`, `AudioFader`, ...). Pick one model per game.
-- **Sources:** use only Roblox-licensed library audio (APM Music, Pro Sound Effects) or built-in `rbxasset://sounds`. Other creators' private uploads won't play in your game. Test that every id actually plays.
+- **Sources:** Roblox-licensed library audio (APM Music, Pro Sound Effects), built-in `rbxasset://sounds`, or audio uploaded by the account or group that owns the game. Other creators' private uploads won't play in your game. Test that every id actually plays.
+- **Making SFX the library lacks:** the hub's optional `tools/sfx` generates several takes per sound (from a local model or any generator you plug in), or imports sounds made elsewhere, and flags static takes. Its README has the prompts that work. Log each sound's licence, listen, then upload the picks.
 - **Client vs server:** music, UI and feedback sounds play on the client (`SoundService:PlayLocalSound`, or a local `Sound`). A sound played from a server script is heard by everyone.
 - **3D sounds:** parent the Sound to a part or attachment and tune the rolloff (`RollOffMaxDistance`).
 - **One-shots:** clone, play, and clean up on `Ended` (or `Debris`), or pool them.

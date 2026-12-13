@@ -31,7 +31,7 @@
 - Cosmetics that recolour the world: store each part's original `BaseColor`/`BaseMaterial` as attributes when building, so unequip/reset restores it. Make cosmetics obvious at a glance (a colour change on grass-coloured grass reads as broken).
 
 ## Audio
-- Use Roblox-licensed library audio (APM Music, Pro Sound Effects) or `rbxasset://sounds`: private audio from other creators won't play in your game, and public uploads can go private or be removed later. Some catalog audio is "not approved" for use. Test every non-library sound in a live server from a second account before launch.
+- Use Roblox-licensed library audio (APM Music, Pro Sound Effects), `rbxasset://sounds`, or sounds you made and uploaded under the account or group that owns the game (the hub's `tools/sfx` generates or imports them and logs each licence): private audio from other creators won't play in your game, and public uploads can go private or be removed later. Some catalog audio is "not approved" for use. Test every non-library sound in a live server from a second account before launch.
 - Buses: one `SoundGroup` per kind (SFX, ambience, music, UI) under `SoundService`, so volume settings and ducking act on groups.
 - Preload sounds (`ContentProvider:PreloadAsync`), or the first play of each comes late.
 - **Play the player's own sounds locally on press** and skip the server broadcast's copy for that player; for outcomes (a hit landed), play a quiet press sound at once and the impact only when the server confirms, or misses sound like hits.

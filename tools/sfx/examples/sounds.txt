@@ -1,0 +1,5 @@
+# name | prompt | seconds | one (keep only the loudest hit)
+coin_pickup | single soft bell chime, clean and warm, short decay | 1 | one
+button_click | single wooden click, close, dry | 1 | one
+door_creak | old wooden door creaking open slowly | 2
+footstep_grass | one footstep on dry grass, close | 1 | one
