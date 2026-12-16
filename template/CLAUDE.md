@@ -76,7 +76,8 @@ Checks to run after every change (the AI's guardrails):
 
 - `selene src/ tests/ tools/` — must be 0 errors, 0 warnings
 - `stylua --check src/ tests/ tools/` — formatting
-- `rojo sourcemap -o sourcemap.json` then `luau-lsp analyze --sourcemap=sourcemap.json --platform=roblox src/` — type errors
+- `bash scripts/typecheck.sh` — type errors in `src/` and `tools/`, checked against the Roblox API types (downloaded once into `.luau-lsp/`; `--refresh` fetches the latest). A plain `luau-lsp analyze` loads no Roblox types and reports every Roblox global as unknown.
+- `bash scripts/check.sh` runs all of these except the specs, as CI does
 - TestEZ specs (see Testing)
 
 New modules should start with `--!strict` when practical; the project default is non-strict.

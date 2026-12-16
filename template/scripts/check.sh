@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Every check CI runs, for running locally before a commit. Needs stylua, selene and rojo on PATH (`rokit install`).
+# Every check CI runs, for running locally before a commit. Needs stylua, selene, rojo and luau-lsp on PATH
+# (`rokit install`) and curl.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-for tool in stylua selene rojo; do
+for tool in stylua selene rojo luau-lsp; do
 	command -v "$tool" >/dev/null || {
 		echo "check failed: $tool is not on PATH (rokit install)" >&2
 		exit 1
@@ -27,5 +28,9 @@ echo "== build"
 mkdir -p DevPackages
 rojo build -o build.rbxl
 rm -f build.rbxl
+
+echo "== types"
+# CI doesn't run `wally install`, so TestEZ is missing there and TestRunner's require can't resolve
+bash scripts/typecheck.sh --ignore "**/TestRunner.server.lua"
 
 echo "all checks passed"

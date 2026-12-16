@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every check CI runs, for running locally before a commit. Needs stylua, selene and rojo on PATH.
+# Every check CI runs, for running locally before a commit. Needs stylua, selene, rojo and luau-lsp on PATH, and curl.
 # The tools run inside .sandbox/, a copy of the template, so Rokit's shims find the versions pinned in
 # template/rokit.toml (they look for a rokit.toml from the working folder upward; the hub root has none).
 set -euo pipefail
@@ -12,7 +12,7 @@ fail() {
 	exit 1
 }
 
-for tool in git stylua selene rojo; do
+for tool in git stylua selene rojo luau-lsp curl; do
 	command -v "$tool" >/dev/null || fail "$tool is not on PATH (see template/rokit.toml for the pinned versions)"
 done
 
@@ -49,5 +49,9 @@ echo "== build"
 # TestEZ is only needed in Studio; an empty DevPackages folder is enough to build
 mkdir -p DevPackages
 rojo build -o game.rbxl
+
+echo "== types"
+# the template's own type check, with the Roblox API types; TestEZ isn't installed here, so skip TestRunner's require
+bash scripts/typecheck.sh --ignore "**/TestRunner.server.lua"
 
 echo "all checks passed"

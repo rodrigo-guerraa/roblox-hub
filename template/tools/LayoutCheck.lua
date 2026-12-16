@@ -441,12 +441,14 @@ end
 
 -- every UIStyle.window: a ScreenGui with an Overlay frame (UIManager registers the overlay)
 local function windows(): { Frame }
-	local found = {}
+	local found: { Frame } = {}
 	local playerGui = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
 	for _, gui in playerGui:GetChildren() do
-		local overlay = gui:IsA("ScreenGui") and gui:FindFirstChild("Overlay")
-		if overlay and overlay:IsA("Frame") then
-			table.insert(found, overlay)
+		if gui:IsA("ScreenGui") then
+			local overlay = gui:FindFirstChild("Overlay")
+			if overlay and overlay:IsA("Frame") then
+				table.insert(found, overlay)
+			end
 		end
 	end
 	table.sort(found, function(a, b)

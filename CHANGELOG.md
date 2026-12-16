@@ -4,6 +4,11 @@ Every release of the hub, newest first. The format follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+### Fixed
+
+- **The template's type check now loads the Roblox API types.** The command in `template/CLAUDE.md` ran `luau-lsp analyze` without them, so it reported every Roblox global (`Instance`, `workspace`, `game`) as unknown and no real type error ever showed. The new `template/scripts/typecheck.sh` downloads the types once into `.luau-lsp/` (gitignored) and checks `src/` and `tools/`. `scripts/check.sh` and CI now run it, in games and in the hub. A game made from an earlier template can copy `scripts/typecheck.sh`, `scripts/check.sh`, `scripts/install-tools.sh` and the `.luau-lsp/` line of `.gitignore`.
+- `tools/LayoutCheck.lua`: its window list is now typed as frames, which the strict type check had flagged.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added
