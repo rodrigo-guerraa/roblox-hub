@@ -9,7 +9,7 @@
 - **Swept per-Heartbeat collection:** checks every living character's swept path from its previous frame position (`PickupGrid.nearSegment`, `PickupConfig.inSegment`, capped at `PICKUP.maxStep`), enforces a token-bucket rate limit (`PickupConfig.LIMIT`), carries fractional point remainders (`PickupConfig.whole`), and notifies game hooks via `shared.PickupAPI.OnCollect`.
 - **Compact binary replication:** 9-byte packed snapshots and diffs (`PickupConfig.pack` / `packIds`) over one `RemoteEvent`.
 - **Fields that keep themselves stocked** (`PickupAPI.AddField`): a stock laid in groups (a loose cluster, a short trail or one alone) on open, level, dry ground with room above it, kinds dealt in the rows' `share`s (`PickupPlacement.deck`), starts made likelier where a `weight(x, z)` hook says, and every taken item back after `RESPAWN.min` to `max` seconds, as the kind it was, `RESPAWN.near` studs from where it lay. Pure rules in `PickupPlacement` with a spec; the server only checks spots against the world (one ray and one overlap query each).
-- **Pooled client renderer & magnet pull** (`Pickups.client.lua`): spawns anchored Neon parts from a pool only within `DRAW.radius`, moves them in one `BulkMoveTo` per frame, pulls nearby pickups into the character faster than its travel speed (`PickupConfig.MAGNET`), and zips confirmed pickups into the body.
+- **Pooled client renderer & magnet pull** (`Pickups.client.lua`): spawns anchored Neon parts from a pool only within `DRAW.radius`, moves them in one `BulkMoveTo` per frame, pulls nearby pickups into the character faster than its travel speed (`PickupConfig.MAGNET`), and zips confirmed pickups into the body. An item at rest further than `IDLE.near` studs from the camera, or behind it, is moved only every `IDLE.every`th frame: its bob comes from the clock, so it only updates less often. Items being pulled always move every frame.
 
 ## 2. Depends on
 
@@ -30,7 +30,7 @@
 | `tests/PickupPlacement.spec.lua` | `tests/PickupPlacement.spec.lua` |
 
 - **Saved fields:** none.
-- **Config:** edit `PickupConfig.lua` for your kinds (`KINDS`), pickup/magnet radii (`PICKUP`, `MAGNET`), rate limit (`LIMIT`), field placement (`PLACE`: ground ray, slope, room, spacing, group shapes) and respawn (`RESPAWN`), and optional character reach attribute (`REACH_ATTRIBUTE`, default `"PickupReach"`).
+- **Config:** edit `PickupConfig.lua` for your kinds (`KINDS`), pickup/magnet radii (`PICKUP`, `MAGNET`), rate limit (`LIMIT`), field placement (`PLACE`: ground ray, slope, room, spacing, group shapes), respawn (`RESPAWN`) and how rarely far items move (`IDLE`; `every = 1` turns that off), and optional character reach attribute (`REACH_ATTRIBUTE`, default `"PickupReach"`).
 - **Hook up rewards** on the server from any script:
   ```lua
   repeat task.wait() until shared.PickupAPI
@@ -77,4 +77,5 @@ Extracted from a game I shipped (`src/shared/OrbGrid.lua`, `src/shared/OrbConfig
 - Removed creature/map/area/quest/bot/onboarding couplings (`xp` became generic `value`, `Orbs` became `WorldPickups`, `Reach` became `PickupConfig.REACH_ATTRIBUTE`).
 - Added `shared.PickupAPI.Add` / `Remove` / `Clear` / `Count` / `List` / `OnCollect` so any game can place pickups and route payouts.
 - Made `ui/kit` (`SoundFX` and `Effects`) optional on the client.
+- Far items move less often (2026-12-22): in the source game, one solo Studio Play measured the client's pickup script at about 27% less time per item drawn (±15%, three parts an item there, one here).
 - Fields (2026-12-04): the weighted group placement and the respawn near the taken spot, made generic. The source game's map areas, lanes, clearings and pockets became one `weight(x, z)` hook and a circle per field; its terrain checks (spires, food markers, a height cap) became one ray, a slope limit and one overlap query; its area level factor became `valueScale`.

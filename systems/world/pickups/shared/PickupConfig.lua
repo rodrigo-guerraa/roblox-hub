@@ -120,6 +120,9 @@ PickupConfig.PLACE = {
 -- a taken field item is back after `min` to `max` seconds, `near[1]` to `near[2]` studs from where it lay
 PickupConfig.RESPAWN = { min = 40, max = 70, near = { 12, 40 }, tries = 8, retry = 5 }
 PickupConfig.DRAW = { radius = 260, slack = 30, every = 0.25, bob = 0.22, bobSpeed = 1.6 }
+-- an item at rest further than `near` studs from the camera, or more than `behind` studs behind it, is moved only
+-- every `every`th frame (1 = always every frame). Its bob comes from the clock, so it is seen less often, not slower
+PickupConfig.IDLE = { every = 4, near = 90, behind = 8 }
 PickupConfig.CELL = 32
 PickupConfig.ID_LIMIT = 65535
 
@@ -207,6 +210,13 @@ function PickupConfig.magnetLean(homeDist: number, pickupRadius: number, magnetR
 	end
 	local frac = (magnetRadius - homeDist) / span
 	return (frac ^ PickupConfig.MAGNET.leanPower) * PickupConfig.MAGNET.lean
+end
+
+-- `dx, dy, dz` from the camera to the item, `ahead` that offset along the camera's look (negative behind it)
+function PickupConfig.idleEvery(dx: number, dy: number, dz: number, ahead: number): number
+	local idle = PickupConfig.IDLE
+	local far = dx * dx + dy * dy + dz * dz > idle.near * idle.near
+	return if far or ahead < -idle.behind then math.max(idle.every, 1) else 1
 end
 
 function PickupConfig.allow(tokens: number, elapsed: number, wanted: number): (number, number)

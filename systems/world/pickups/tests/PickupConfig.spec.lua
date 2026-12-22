@@ -79,6 +79,21 @@ return function()
 		end)
 	end)
 
+	describe("PickupConfig.idleEvery", function()
+		local idle = PickupConfig.IDLE
+
+		it("moves a near item in view, or just beside the camera, every frame", function()
+			expect(PickupConfig.idleEvery(0, 0, -20, 20)).to.equal(1)
+			expect(PickupConfig.idleEvery(idle.near, 0, 0, 0)).to.equal(1)
+			expect(PickupConfig.idleEvery(10, 0, idle.behind, -idle.behind)).to.equal(1)
+		end)
+
+		it("moves a far one, or one behind the camera, every few frames", function()
+			expect(PickupConfig.idleEvery(0, 0, -(idle.near + 1), idle.near + 1)).to.equal(idle.every)
+			expect(PickupConfig.idleEvery(0, 0, idle.behind + 1, -(idle.behind + 1))).to.equal(idle.every)
+		end)
+	end)
+
 	describe("PickupConfig.pack", function()
 		it("round-trips items to an eighth of a stud and rejects bad buffers", function()
 			local list = {

@@ -284,6 +284,7 @@ local function stepTowards(
 end
 
 local elapsed = 0
+local frame = 0
 RunService.RenderStepped:Connect(function(dt)
 	elapsed += dt
 	if elapsed >= draw.every then
@@ -377,6 +378,11 @@ RunService.RenderStepped:Connect(function(dt)
 		end
 	end
 
+	frame += 1
+	local camera = workspace.CurrentCamera
+	local eye = if camera then camera.CFrame.Position else Vector3.zero
+	local look = if camera then camera.CFrame.LookVector else Vector3.zAxis
+
 	table.clear(moveParts)
 	table.clear(moveFrames)
 	local turn = now * draw.bobSpeed
@@ -444,8 +450,13 @@ RunService.RenderStepped:Connect(function(dt)
 				table.insert(moveFrames, CFrame.new(nx, ny, nz))
 			end
 		else
-			table.insert(moveParts, part)
-			table.insert(moveFrames, CFrame.new(item.x, homeY, item.z))
+			local dx, dy, dz = item.x - eye.X, item.y - eye.Y, item.z - eye.Z
+			local every = PickupConfig.idleEvery(dx, dy, dz, dx * look.X + dy * look.Y + dz * look.Z)
+			-- the id spreads the waiting items over the frames
+			if (item.id + frame) % every == 0 then
+				table.insert(moveParts, part)
+				table.insert(moveFrames, CFrame.new(item.x, homeY, item.z))
+			end
 		end
 	end
 
