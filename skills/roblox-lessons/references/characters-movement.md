@@ -39,3 +39,6 @@ From a creature-growth game with custom (non-avatar) player characters, server-o
 - **Swimmers without Terrain water:** keep them ordinary Humanoids on the bed and reset `HipHeight` a few times a second so the body rides mid-water; allow only legs that are water all the way.
 - **Fake players are not `Player`s:** nothing keyed by `Player` sees them, and Roblox's player list and server browser show real accounts only. Hide the list with `StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)` and draw your own from a server-owned roster folder.
 - **Size-gated tunnels:** invisible gates at head height in a collision group that only the root collides with; move characters already inside to a pass-through group so they can walk out.
+
+## Damage
+- **Send every hit through one server function, with the cap as its last step.** Bites, abilities, thrown things and each tick of a bleed all count. With caps written per matchup (player on player, NPC on player), the matchup nobody wrote one for let a top-level player kill a low-level fake player in one bite: apply multipliers first, then clamp to a share of the target's full health, then deal it. Protection (spawn shield, safe zone, team) belongs in the same function, so no path can forget it.

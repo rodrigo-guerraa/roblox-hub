@@ -14,6 +14,13 @@
 - Run `selene`, StyLua, luau-lsp type checks and specs after edits. Lint warnings introduced by a change are fixed before committing.
 - Check Roblox APIs against the official docs (`https://create.roblox.com/docs/.../<Class>.md`) rather than memory — e.g. `BadgeService:AwardBadge` is deprecated for `AwardBadgeAsync`.
 
+- **Pure specs don't need Studio.** `lune run scripts/specs.luau` (in the template) runs them in about a second, so they can run after every edit and in CI. Studio's run is still the full one: a spec that needs a signal or a frame is skipped there by name.
+- **Server rules can run without Studio too, with [rbx-headless](https://github.com/Intelfy-Co/rbx-headless)** (MIT, first published 2026-12-14; tried at v0.6.1, optional, not worth a CI job yet). Call the real server module on a stand-in character (a root part, a Humanoid, the attributes the code reads), and run it with several seeds. Run the new test against the old code once: it must fail there. Limits found:
+  - It had no Windows download, so it is built from source (Rust, about 4 minutes).
+  - ProfileStore's `StartSessionAsync` never finishes, so no save loads: test modules, or give the script a stand-in `DataServiceAPI`.
+  - Number attributes are 32-bit floats, so a stored server time is only good to about two minutes. Set test times 1,000 s away.
+  - Clients stop at `AbsoluteContentSize`: use `--server-only`. Forged remotes, animation and feel still need Studio.
+
 ## Tooling traps
 - Python heredocs in bash: `"\\n"` inside a quoted heredoc became a real newline in Lua source. For exact multi-line edits use a proper file-edit tool, or verify with grep after scripting an edit. Heredocs containing apostrophes or backslash escapes (`\128`) break the same way; and with a format-on-save hook, match edits on short anchors, since the file is reflowed after every write.
 - When several agents edit in parallel, give each a disjoint file list and forbid edits to shared files; review shared-kit changes yourself.
@@ -33,6 +40,7 @@
 - **Keep CLAUDE.md lean.** One grew to about 60 KB, loaded by every session and partly stale (product ids "0" long after they were created). Rules and contracts in CLAUDE.md, details in `docs/`, and a stale-docs pass before every release.
 - **Ask for the maintainer's taste where it's quick.** Music picked blind from names was replaced twice; five links to click, or a Studio-only preview panel, decides it in a minute. Real art (images, Blender props) is the biggest quality lever: ask for it early.
 - **Keep a decisions log** (`docs/decisions.md`): date, who decided (maintainer or session), what, and how to undo it. Numbers a session picked are marked "proposal" until the maintainer tunes them, and settled questions (an accepted risk) aren't re-argued in later sessions.
+- **After merging branches, look for duplicated rows in the decisions log.** Every branch appends to the same table, so it conflicts on nearly every merge, and one merge quietly kept a row twice.
 - **Keep a testing handoff:** a doc of Studio recipes (dev commands, how to start a test, camera and input tricks) and every testing gotcha found. A new session reads it before its first Play instead of rediscovering each trap.
 - **Place-file content has no history.** A builder script in `tools/` is the source of truth; anything only in the place (imports, lighting tweaks) is saved by the maintainer after each change. Prefer keeping models as files in the repo where Rojo can sync them.
 

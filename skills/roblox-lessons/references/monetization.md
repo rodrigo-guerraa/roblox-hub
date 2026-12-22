@@ -34,6 +34,13 @@
 - Any **repeatable** product that multiplies a value must have a cap or a price ladder. A flat-price "double your offline earnings" was buyable repeatedly, doubling each time; fixed as a ladder (e.g. 9/19/39/79/159 R$, up to ×32) that resets when collected and refuses past the end.
 - Income-scaled payouts ("1 hour of your income") keep packs worth buying at every stage; show the real amount ("+$2.1M instantly"), not "1h of income".
 
+## Limited-time offers
+- **Count the window in time played, saved, and on the server.** A wall-clock hour is gone when a new player leaves for dinner, and a client clock can be changed. Publish only the end time and let the client count down.
+- **Give receipts a few minutes of grace.** Roblox's prompt may have been open when the window closed; refusing that receipt punishes someone who did pay in time.
+- **Decide who is "new" on the first load**, before anything is earned, or every returning player gets the starter pack the day you add it.
+- **Work the "2x value" out from your real shop prices.** Never type it in.
+- **One item that gives a random roll makes the whole pack a paid random item**: hide it from restricted players and refuse the receipt.
+
 ## Paid random items (policy)
 - If currency can be bought with Robux, **every random roll paid with that currency is a paid random item**, as are Robux shortcuts into a roll and odds-changing passes.
 - **Disclose every outcome with its exact odds before purchase**, summing to 100% (mark "rounded" if rounded); compute them with the same code the server rolls with. Odds-changing passes state their effect in numbers.
