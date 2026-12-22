@@ -18,7 +18,7 @@ jobs:
           bash scripts/install-tools.sh "$HOME/.local/bin"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      # privacy guards, format check, then lint and build of the template with every system installed
+      # privacy guards, then format, lint, build, types and specs of the template with every system installed
       - name: Checks
         run: bash scripts/check.sh
 

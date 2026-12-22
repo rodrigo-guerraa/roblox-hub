@@ -38,7 +38,7 @@ Once a feature is finished and verified in its game, the agent checks whether it
 ## Process
 
 1. **Port.** Copy the code into `systems/<area>/<name>/` (or edit the existing system) and move every game-specific value into its config.
-2. **Check.** Run `bash scripts/check.sh`: the privacy guards, format check, lint and build of the template with every system installed. CI runs exactly the same script. It needs `stylua`, `selene` and `rojo` on `PATH`; `rokit install` inside `template/` installs the pinned versions.
+2. **Check.** Run `bash scripts/check.sh`: the privacy guards, then format check, lint, build, type check and specs (under Lune, without Studio) of the template with every system installed. CI runs exactly the same script. It needs `stylua`, `selene`, `rojo`, `luau-lsp` and `lune` on `PATH`; `rokit install` inside `template/` installs the pinned versions.
 3. **Verify in Studio.**
    - `bash scripts/assemble-sandbox.sh`, then `rojo serve --port 34873` inside `.sandbox/` (a different port from the game's).
    - The maintainer opens an empty Baseplate and connects the Rojo plugin to that port.

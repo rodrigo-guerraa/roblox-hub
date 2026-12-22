@@ -77,8 +77,8 @@ Checks to run after every change (the AI's guardrails):
 - `selene src/ tests/ tools/` — must be 0 errors, 0 warnings
 - `stylua --check src/ tests/ tools/` — formatting
 - `bash scripts/typecheck.sh` — type errors in `src/` and `tools/`, checked against the Roblox API types (downloaded once into `.luau-lsp/`; `--refresh` fetches the latest). A plain `luau-lsp analyze` loads no Roblox types and reports every Roblox global as unknown.
-- `bash scripts/check.sh` runs all of these except the specs, as CI does
-- TestEZ specs (see Testing)
+- `lune run scripts/specs.luau` — the specs of the pure modules, without Studio, in about a second; add names to run a few (see Testing)
+- `bash scripts/check.sh` runs all of these, as CI does
 
 New modules should start with `--!strict` when practical; the project default is non-strict.
 
@@ -87,6 +87,8 @@ New modules should start with `--!strict` when practical; the project default is
 ## Testing
 
 Specs live in `tests/` as `<Module>.spec.lua`; only pure-Lua shared modules get specs. `TestRunner` (server, Studio-only) runs them when `ReplicatedStorage.Tests` has the attribute `RunTests = true`: set it in Edit, press Play, read the console, then set it back to `false`.
+
+`scripts/specs.luau` runs the same files under Lune with a small stand-in for TestEZ and the engine: no signals, no frames, and a `Random` that is seeded but does not give Roblox's numbers. A spec that needs the engine goes in its `ENGINE_ONLY` list, and the last line names what was skipped. Studio (`game.ServerStorage.DevCommand:Invoke("RunSpecs")` in Play) is the full run.
 
 TestEZ is archived upstream but works; jest-lua is Roblox's successor if the project migrates.
 

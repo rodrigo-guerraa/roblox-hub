@@ -15,7 +15,7 @@ It packages what shipping Roblox games this way has taught me: a project templat
 | [`skills/`](skills/) | Claude Code skills. [`roblox-lessons`](skills/roblox-lessons/) is original: the gotchas I've learned shipping games. [`skills/vendored/`](skills/vendored/) holds 18 skills curated from public collections — trimmed, corrected and pinned, each with its license and a `SOURCE.md` describing the changes. |
 | [`tools/`](tools/) | Optional desktop tools you run from the hub. [`sfx`](tools/sfx/) makes a game's sound effects: takes from any generator you plug in (a local model or a hosted one), import of sounds made elsewhere, automatic flags on static takes, and a licence log for every file. |
 | [`docs/`](docs/) | [Onboarding](docs/onboarding.md), the [reuse catalog](docs/reuse-catalog.md) and a [survey](docs/research/2026-10-skill-and-tool-survey.md) of Roblox tools, libraries and AI skill repos. |
-| [`scripts/`](scripts/) | Installing the skills for every project, and the CI helpers: `assemble-sandbox.sh` builds the template with every system dropped in, and `check.sh` runs every CI check locally: privacy guards, format, lint and build. |
+| [`scripts/`](scripts/) | Installing the skills for every project, and the CI helpers: `assemble-sandbox.sh` builds the template with every system dropped in, and `check.sh` runs every CI check locally: privacy guards, format, lint, build, types and specs. |
 
 My companion tool [lineage](https://github.com/rodrigo-guerraa/lineage) records which systems each game copied, reports how far every copy has drifted, and tags game releases with notes for rolling back. The hub's [`lineage.config.json`](lineage.config.json) tells it where each system's files land in a game.
 
