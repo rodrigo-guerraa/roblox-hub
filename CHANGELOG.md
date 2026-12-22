@@ -4,6 +4,19 @@ Every release of the hub, newest first. The format follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+### Added
+
+- **Specs run without Studio.** `template/scripts/specs.luau` runs the specs of the pure modules under Lune in about a second (`lune run scripts/specs.luau`, or with names for a few). `scripts/check.sh` and CI now run it, in games and in the hub, so both need `lune` on `PATH` (it was already pinned). A game made from an earlier template can copy `scripts/specs.luau`, `scripts/check.sh` and `scripts/install-tools.sh`.
+- **`monetization/limited-offers`**, a new system: a starter pack in a new player's first hour and packs that open at a milestone, on sale for a window of time played that the server counts. New saved field: `limitedOffers`.
+- **The prize wheel gives free spins**: for active play, a full set of hourly quests and the daily streak, within budgets you set (all off by default), and from your own server code with `PrizeWheelAPI.GiveSpins`. A game updating the wheel adds `wheelFree = {}` to its `DataTemplate`, copies `FreeSpins.lua` and takes the `FREE_SPINS`, `PLAY_*_ATTRIBUTE` and `REMOTE_NOTICE` settings into its `PrizeWheelConfig`.
+- **Hooks for other systems:** `QuestAPI.OnHourlyDone`, `DailyRewardAPI.OnClaim`, and `OffersAPI.Claim`, which lets another sales card take a turn under the purchase prompts' limits.
+- **`Motion` in the UI kit**: pulse, nudge, flash, count-up, deal-in and shine, all still when the player has reduced motion on.
+- **Lessons:** a new `performance.md` (profiling, what costs the most, streaming), and entries on testing without Studio, one damage path, limited-time offers and merging decision logs.
+
+### Changed
+
+- **`world/pickups`**: items at rest that are far away or behind the camera move every fourth frame. A game updating it adds `IDLE` to its `PickupConfig` (`every = 1` keeps the old behaviour).
+
 ### Fixed
 
 - **The template's type check now loads the Roblox API types.** The command in `template/CLAUDE.md` ran `luau-lsp analyze` without them, so it reported every Roblox global (`Instance`, `workspace`, `game`) as unknown and no real type error ever showed. The new `template/scripts/typecheck.sh` downloads the types once into `.luau-lsp/` (gitignored) and checks `src/` and `tools/`. `scripts/check.sh` and CI now run it, in games and in the hub. A game made from an earlier template can copy `scripts/typecheck.sh`, `scripts/check.sh`, `scripts/install-tools.sh` and the `.luau-lsp/` line of `.gitignore`.
