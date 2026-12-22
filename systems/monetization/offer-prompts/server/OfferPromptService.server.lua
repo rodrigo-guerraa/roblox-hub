@@ -126,6 +126,25 @@ function API.Moment(player, moment, options)
 	return true, offer.kind .. ":" .. offer.label
 end
 
+-- Another system is about to open a sales card of its own: whether it may now, under the same limits as a
+-- prompt. A yes counts as a prompt sent.
+function API.Claim(player)
+	local state = states[player]
+	if not state then
+		return false, "unknown"
+	end
+	local onboarding = shared.OnboardingAPI
+	if onboarding and onboarding.Active(player) then
+		return false, "onboarding"
+	end
+	local now = os.clock()
+	local ok, why = OfferRules.allowed(state, now, contextOf(player))
+	if ok then
+		OfferRules.record(state, now)
+	end
+	return ok, why
+end
+
 function API.State(player)
 	local state = states[player]
 	if not state then

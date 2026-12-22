@@ -57,6 +57,7 @@ Ids live in `GamepassConfig` (passes) or in the candidate (products); all `0` un
 | Function | Purpose |
 | --- | --- |
 | `Moment(player, moment, { amount?, offers? }?)` → `sent, what` | Report a moment. `amount` feeds a burst; `offers` replaces the moment's own candidates. Returns `true, "pass:2x Money"` or `false` and why (`unknown`, `onboarding`, `burst`, `count`, `nothing`, `dead`, `hold`, `policy`, `combat`, `early`, `visit`, `gap`) |
+| `Claim(player)` → `ok, why` | Another system wants to open a sales card of its own (`limited-offers` does): `true` when the limits allow it now, and it then counts as a prompt sent |
 | `State(player)` | JSON: visit seconds, since last prompt, prompts shown, counts |
 | `DevShift(player, seconds)`, `DevReset(player)` | Studio only: move the visit's clock on; start the counters again |
 

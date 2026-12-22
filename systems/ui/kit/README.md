@@ -216,7 +216,7 @@ Extracted from a shipped game's `src`:
 | `LoadingScreen.client.lua` | `client/LoadingScreen.client.lua` | Wait list (events with optional re-pull request, and Player attributes), title, icon, colours and timeout come from `UIConfig`; remotes resolved through core `Remotes`. |
 | `CurrencyDisplay.client.lua` | `client/CoinDisplay.client.lua` | Reads the `Currency` / `IncomePerSecond` Player attributes instead of the original game's remotes and client-side CPS math; ScreenGui renamed `CurrencyDisplay`; registers its `Footprint` as a top card and its `Panel` as the Effects target; the income pill hides when there is no income attribute. |
 
-**2026-12-22:** `Motion.lua`, from a game's UI animation pass. New here: the presets themselves skip the movement when the player has reduced motion on, instead of leaving that check to each caller.
+**2026-12-22:** `Motion.lua`, from a game's UI animation pass. New here: the presets themselves skip the movement when the player has reduced motion on, instead of leaving that check to each caller. Not yet run in Studio in this kit.
 
 **2026-12-06:** gamepad and TV support (`Gamepad.lua`, `UIConfig.Gamepad`, and in `UIStyle`: `glyph`, `focusRing`, `safeEdge`, window registration, `hudButton` `pad`), ported from a second game's console pass; the wheel, the offline popup and the guide strip use it. Nothing was renamed or removed.
 

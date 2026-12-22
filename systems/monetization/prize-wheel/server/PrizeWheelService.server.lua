@@ -96,7 +96,7 @@ local function award(player, data, spins, why)
 	end
 	data.wheelSpins += spins
 	publish(player)
-	noticeRemote:FireClient(player, "+" .. spins .. (if spins == 1 then " free spin" else " free spins") .. reason)
+	noticeRemote:FireClient(player, "+" .. spins .. (if spins == 1 then " wheel spin" else " wheel spins") .. reason)
 	return true
 end
 
@@ -145,7 +145,7 @@ function API.GetSpins(player)
 	return data and data.wheelSpins or 0
 end
 
--- Gives `amount` whole spins to a player whose save is loaded, with a toast ("+2 free spins: why").
+-- Gives `amount` whole spins to a player whose save is loaded, with a toast ("+2 wheel spins: why").
 -- Call it from server code that has checked the reason. A restricted player gets
 -- FREE_SPINS.restrictedCurrency for each instead. Returns whether anything was given.
 function API.GiveSpins(player, amount, why)
