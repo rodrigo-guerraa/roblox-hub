@@ -54,6 +54,7 @@ Every target the kit draws is at least 44 px: the menu tiles stay at 46 px or mo
 | `client/UIStyle.lua` | `src/client/` | ModuleScript — the style kit |
 | `client/Gamepad.lua` | `src/client/` | ModuleScript — gamepad focus, button map, glyphs (required by `UIStyle`) |
 | `client/Notice.lua` | `src/client/` | ModuleScript — `Notice.Show(text)` pill toast |
+| `client/Motion.lua` | `src/client/` | ModuleScript — motion presets for UI: pulse, nudge, flash, count-up, deal-in, shine |
 | `client/Effects.lua` | `src/client/` | ModuleScript — flying coins, float text, confetti, banners, world bursts |
 | `client/SoundFX.lua` | `src/client/` | ModuleScript — named one-shot sounds in `SoundService.SFX` |
 | `client/Music.client.lua` | `src/client/` | LocalScript — playlist/ambience in `SoundService.Music`, the Settings window (or the Music mute tile) |
@@ -171,6 +172,13 @@ All builders take `(parent, props)` and return the instance. **Common props** (e
 
 **Notice**: `Notice.Show(text)` — pill toast at 72% height, `DisplayOrder` 6 (above windows).
 
+**Motion** (local-only; each preset moves its own `UIScale`, rotation, colour or child, so they stack with button presses and window pops)
+- `pulse(object, { scale?, half?, stroke? })` → `stop()`: a looping breathe that also ends when the object itself is hidden (hiding a parent does not end it: call `stop`). `pulseTimes(object, count, amount?, half?)`: a few breaths, then rest
+- `nudge(object)`: the "no" shake with the `deny` sound. `flash(object, color, seconds?, base?)`: a background blink
+- `countUp(label, from, to, seconds?, format?)` → `cancel()`. `stagger(list, gap, fn)`: calls `fn(item, index)` one after another
+- `dealIn(object, fromOffsetY?, delay?)`: a card rises and pops into its place; not for children of a `UIListLayout`, which owns their position. `shine(object, seconds?)`: one band of light across it
+- `reduced()`: the player's reduced-motion setting. With it on, the presets above skip the movement (`countUp` writes the final number, `flash` still blinks)
+
 **Effects** (all local-only; fire them only on server-confirmed changes)
 - Screen: `FlyCoins(fromScreen: Vector2, count?=8, text?)` — coins arc into the currency target and bump it; with no target they pop at the source. `text` (e.g. "+$1.2K") floats up too. `FloatText(text, screenPos, color?, size?=30)`, `ScreenFlash(color?, strength?=0.5, seconds?=0.35)`, `Confetti(count?=40)`, `Banner(text, color?)`, `BumpCounter()`
 - `setCurrencyTarget(guiObject)` / `getCurrencyTarget()` — `CurrencyDisplay` registers its panel.
@@ -207,6 +215,8 @@ Extracted from a shipped game's `src`:
 | `Music.client.lua` | `client/Music.client.lua` | Reads `UIConfig.Music` (enable, mute tile, order, tracks, optional ambience). |
 | `LoadingScreen.client.lua` | `client/LoadingScreen.client.lua` | Wait list (events with optional re-pull request, and Player attributes), title, icon, colours and timeout come from `UIConfig`; remotes resolved through core `Remotes`. |
 | `CurrencyDisplay.client.lua` | `client/CoinDisplay.client.lua` | Reads the `Currency` / `IncomePerSecond` Player attributes instead of the original game's remotes and client-side CPS math; ScreenGui renamed `CurrencyDisplay`; registers its `Footprint` as a top card and its `Panel` as the Effects target; the income pill hides when there is no income attribute. |
+
+**2026-12-22:** `Motion.lua`, from a game's UI animation pass. New here: the presets themselves skip the movement when the player has reduced motion on, instead of leaving that check to each caller.
 
 **2026-12-06:** gamepad and TV support (`Gamepad.lua`, `UIConfig.Gamepad`, and in `UIStyle`: `glyph`, `focusRing`, `safeEdge`, window registration, `hudButton` `pad`), ported from a second game's console pass; the wheel, the offline popup and the guide strip use it. Nothing was renamed or removed.
 
