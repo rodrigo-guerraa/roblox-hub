@@ -68,6 +68,7 @@ No ids to create.
 | `Track(player, event, kind?, amount?)` | Count something that really happened (junk amounts ignored) |
 | `Roll(player)` | Deal three new quick quests |
 | `State(player)` | The published JSON |
+| `OnHourlyDone(callback)` | `callback(player, hour)` when a player finishes the last hourly quest of an hour. The prize wheel uses it for a free spin |
 | `DevFinish(player, "quick" \| "hourly", index)`, `DevHour(hours)` | Studio only: finish a quest through the real pay path; move the quest clock on whole hours for everyone |
 
 ## 4. Remotes

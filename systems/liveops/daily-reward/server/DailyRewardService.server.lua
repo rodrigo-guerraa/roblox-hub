@@ -14,6 +14,7 @@ local claimedRemote = Remotes.event(Config.REMOTE_CLAIMED)
 local lastClaim = {}
 -- Studio only: days added to the clock, so tomorrow can be tested today
 local dayOffset = 0
+local claimed = {}
 
 local function now()
 	return os.time() + dayOffset * 86400
@@ -40,6 +41,13 @@ local API = {}
 
 function API.Refresh(player)
 	show(player)
+end
+
+-- callback(player, day) after a claim was paid; `day` is the streak's day
+function API.OnClaim(callback)
+	if type(callback) == "function" then
+		table.insert(claimed, callback)
+	end
 end
 
 -- Studio only: move the clock on whole days for everyone (a missed day resets the streak)
@@ -77,6 +85,9 @@ claimRemote.OnServerEvent:Connect(function(player)
 	economy.Grant(player, amount, Config.GRANT_SOURCE)
 	show(player)
 	claimedRemote:FireClient(player, day, amount)
+	for _, callback in claimed do
+		task.spawn(callback, player, day)
+	end
 end)
 
 local function onPlayer(player)

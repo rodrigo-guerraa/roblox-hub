@@ -52,6 +52,7 @@ No ids to create.
 | Function | Purpose |
 | --- | --- |
 | `Refresh(player)` | Re-publish the attributes |
+| `OnClaim(callback)` | `callback(player, day)` after a claim was paid (`day` = the streak's day). The prize wheel uses it for a free spin |
 | `DevShiftDays(days)` | Studio only: move the clock on whole days for everyone (a skipped day resets the streak) |
 
 ## 4. Remotes

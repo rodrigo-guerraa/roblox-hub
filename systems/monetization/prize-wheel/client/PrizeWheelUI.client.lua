@@ -492,6 +492,16 @@ local function clock(seconds)
 	return string.format("%d:%02d:%02d", seconds // 3600, seconds % 3600 // 60, seconds % 60)
 end
 
+-- how the next playtime spin is doing, or nil when none is coming today
+local function playText()
+	local ends = player:GetAttribute(Config.PLAY_ENDS_ATTRIBUTE)
+	if type(ends) == "number" then
+		return "Free spin in " .. clock(ends - workspace:GetServerTimeNow()) .. " of play"
+	end
+	local left = player:GetAttribute(Config.PLAY_LEFT_ATTRIBUTE)
+	return if type(left) == "number" then "Free spin after " .. clock(left) .. " more of play" else nil
+end
+
 local function refresh()
 	local spins = player:GetAttribute(Config.SPINS_ATTRIBUTE) or 0
 	local restricted = PaidRandomItems.IsRestricted(player)
@@ -511,8 +521,7 @@ local function refresh()
 	if os.clock() > shownMessage and not spinning then
 		status.Text = if Config.FREE_SPIN.enabled and freeIn > 0
 			then "Next spin in: (" .. clock(freeIn) .. ")"
-			elseif spins == 0 then "Get spins on the right!"
-			else ""
+			else playText() or (if spins == 0 then "Get spins on the right!" else "")
 	end
 end
 
@@ -607,6 +616,12 @@ resultRemote.OnClientEvent:Connect(function(key)
 	start(prize)
 	if not overlay.Visible then
 		finish()
+	end
+end)
+
+Remotes.event(Config.REMOTE_NOTICE).OnClientEvent:Connect(function(text)
+	if type(text) == "string" then
+		Notice.Show(text)
 	end
 end)
 

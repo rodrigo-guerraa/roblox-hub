@@ -180,6 +180,12 @@ return function()
 			end
 		end)
 
+		it("knows when every quest of a list is done", function()
+			expect(QuestRules.allDone({})).to.equal(false)
+			expect(QuestRules.allDone({ { done = true }, { done = false } })).to.equal(false)
+			expect(QuestRules.allDone({ { done = true }, { done = true } })).to.equal(true)
+		end)
+
 		it("survives a broken save", function()
 			for _, saved in
 				{ nil, "x", { hour = 10 }, { hour = 10, level = 0 / 0 }, { hour = 10, level = 3, have = "x" } }

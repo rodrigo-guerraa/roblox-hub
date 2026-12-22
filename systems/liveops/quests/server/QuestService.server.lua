@@ -16,6 +16,7 @@ local states = {}
 local random = Random.new()
 -- Studio dev tools move the quest clock on by whole hours
 local clockOffset = 0
+local hourlyDone = {}
 
 local function now()
 	return os.time() + clockOffset
@@ -143,6 +144,11 @@ local function advance(player, state, quest, amount, hourly, index)
 	end
 	if hourly then
 		saveHourly(player, state)
+		if finished and QuestRules.allDone(state.hourly) then
+			for _, callback in hourlyDone do
+				task.spawn(callback, player, state.hour)
+			end
+		end
 	end
 end
 
@@ -172,6 +178,13 @@ function API.Track(player, event, kind, amount)
 		return
 	end
 	track(player, event, type(kind) == "string" and kind or nil, amount or 1)
+end
+
+-- callback(player, hour) when a player finishes the last hourly quest of an hour (hour is a number that grows)
+function API.OnHourlyDone(callback)
+	if type(callback) == "function" then
+		table.insert(hourlyDone, callback)
+	end
 end
 
 -- three new quick quests (also used when the onboarding chain ends)

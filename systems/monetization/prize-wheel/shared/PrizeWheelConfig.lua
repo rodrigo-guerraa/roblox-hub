@@ -37,6 +37,18 @@ PrizeWheelConfig.PRODUCT_KIND = "spins"
 
 -- one free spin every `every` seconds (saved), off by default
 PrizeWheelConfig.FREE_SPIN = { enabled = false, every = 24 * 3600 }
+-- free spins the server gives by itself, all off by default (perDay, day or spins = 0 is off)
+PrizeWheelConfig.FREE_SPINS = {
+	-- a spin per `every` seconds of active play (alive, and moved `moved` studs within the last `idle`
+	-- seconds), at most `perDay` in a UTC day; progress is saved between visits
+	playtime = { every = 30 * 60, perDay = 0, idle = 60, moved = 4 },
+	-- every hourly quest of an hour done (liveops/quests): once per hour, at most `perDay` a UTC day
+	quests = { spins = 1, perDay = 0 },
+	-- day `day` of the daily streak (liveops/daily-reward), and every `day` days after when `repeats`
+	streak = { day = 7, spins = 0, repeats = true },
+	-- a restricted player has no wheel: each quest, streak or GiveSpins spin pays this much currency instead
+	restrictedCurrency = 300,
+}
 -- seconds between two spin requests from one player
 PrizeWheelConfig.SPIN_GAP = 0.5
 PrizeWheelConfig.GRANT_SOURCE = "prize_wheel"
@@ -60,7 +72,11 @@ PrizeWheelConfig.WINDOW_KEY = "Wheel"
 PrizeWheelConfig.HUD_ORDER = 5
 PrizeWheelConfig.REMOTE_ACTION = "WheelAction"
 PrizeWheelConfig.REMOTE_RESULT = "WheelResult"
+PrizeWheelConfig.REMOTE_NOTICE = "WheelNotice"
 PrizeWheelConfig.SPINS_ATTRIBUTE = "WheelSpins"
 PrizeWheelConfig.FREE_ATTRIBUTE = "WheelFreeAt"
+-- the next playtime spin: its server time while play counts, or the seconds still to play while it waits
+PrizeWheelConfig.PLAY_ENDS_ATTRIBUTE = "WheelPlayEnds"
+PrizeWheelConfig.PLAY_LEFT_ATTRIBUTE = "WheelPlayLeft"
 
 return PrizeWheelConfig

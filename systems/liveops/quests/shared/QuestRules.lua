@@ -172,6 +172,15 @@ function QuestRules.hourly(hour, level, config)
 	return list
 end
 
+function QuestRules.allDone(list)
+	for _, quest in list do
+		if not quest.done then
+			return false
+		end
+	end
+	return #list > 0
+end
+
 -- what is saved: the hour, the level the amounts were set for, and per quest the count and whether
 -- it was paid. Goals and rewards are worked out again from the hour and that level.
 function QuestRules.pack(hour, level, list, config)
