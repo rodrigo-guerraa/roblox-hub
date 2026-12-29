@@ -18,6 +18,8 @@
 
 - After migration, `Reconcile()` fills in any template fields the save is missing.
 - `lastSeen` is stamped on first load (the template holds `0`, meaning "set on load") and on leave.
+- A save that takes over `DataConfig.LOAD_SECONDS` (90) to load asks the player to rejoin instead of leaving them in an empty world.
+- **A first-time player in Studio:** in Edit, set the `NewPlayer` attribute on Workspace to `true`, then Play. The save is blank and kept in memory, game passes count as not owned, and your real Studio save is never opened. Remove the attribute afterwards and never save the place with it on. It does nothing on a live server.
 - If the session is taken by another server, the player is kicked with a rejoin message.
 
 ### API: `shared.DataServiceAPI` (server)
@@ -31,6 +33,9 @@ Wait for it with `repeat task.wait() until shared.DataServiceAPI`. It is publish
 | `PlayerLoaded` | signal `(player, data)` | Fires once per join, after migration and reconcile. Supports `:Connect(fn)` (the connection has `:Disconnect()` and `.Connected`), `:Once(fn)` and `:Wait()`. |
 | `HasPurchase(player, purchaseId)` | `boolean` | Receipt dedupe kept in the save. |
 | `RecordPurchase(player, purchaseId)` | `boolean` (`true` = recorded or already there) | Keeps the last `DataConfig.PURCHASE_HISTORY` (50) ids. |
+| `ConfirmPurchase(player, purchaseId)` | `boolean` | Yields (up to 30 s) until a recorded id is in the DataStore, asking for a save if needed. `false` = not saved in time. Receipts wait for it before answering `PurchaseGranted`. |
+| `SendMessage(userId, message)` | `boolean` | Yields until `message` (a table with a `kind`) is stored for that player, in another server or offline. Built on `ProfileStore:MessageAsync`. |
+| `OnMessage(kind, handler)` | | `handler(player, message)` runs once that player's save is loaded here. Return `true` when it is dealt with; anything else leaves it in the save for their next join. |
 
 - `PlayerLoaded` is a small signal object rather than a `BindableEvent`, because a `BindableEvent` would deep-copy the data table and handlers would mutate a copy. Its methods mirror `RBXScriptSignal`. Each handler runs in its own thread.
 - A script that may start after some players already loaded should use `WaitForData` per player instead of `PlayerLoaded`:
@@ -58,6 +63,7 @@ Nothing.
 | `server/ProfileStore.lua` | `src/server/ProfileStore.lua` (vendored, unmodified) |
 | `server/ProfileStore.LICENSE` | `src/server/ProfileStore.LICENSE` (Apache-2.0 notice; Rojo ignores it) |
 | `server/DataService.server.lua` | `src/server/DataService.server.lua` |
+| `server/PurchaseSave.lua` | `src/server/PurchaseSave.lua` |
 | `shared/DataConfig.lua` | `src/shared/DataConfig.lua` |
 | `shared/DataTemplate.lua` | `src/shared/DataTemplate.lua` |
 | `shared/SaveMigrations.lua` | `src/shared/SaveMigrations.lua` |

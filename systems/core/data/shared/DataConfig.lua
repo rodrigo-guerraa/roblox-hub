@@ -10,4 +10,7 @@ DataConfig.MIGRATION_BASELINE = 1
 
 DataConfig.PURCHASE_HISTORY = 50
 
+-- how long a save may take to load before the player is asked to rejoin; a session still open on another server can need 45
+DataConfig.LOAD_SECONDS = 90
+
 return DataConfig

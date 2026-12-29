@@ -14,6 +14,15 @@ local blockedCheck
 
 local API = {}
 
+-- Roblox forgets a receipt once it is told GRANTED, so not before the grant is in the DataStore. Until then
+-- the answer is "not processed": Roblox sends it again, and the id in the save stops a second grant.
+local function confirmed(DataService, player, purchaseId)
+	if not DataService.ConfirmPurchase then
+		return GRANTED
+	end
+	return DataService.ConfirmPurchase(player, purchaseId) and GRANTED or NOT_PROCESSED
+end
+
 function API.Register(productId, handler, kind)
 	if type(productId) ~= "number" or productId == 0 or type(handler) ~= "function" then
 		return false
@@ -78,7 +87,7 @@ function API.HandleReceipt(receiptInfo)
 		return NOT_PROCESSED
 	end
 	if DataService.HasPurchase(player, purchaseId) then
-		return GRANTED
+		return confirmed(DataService, player, purchaseId)
 	end
 	if inFlight[purchaseId] or API.IsBlocked(player, receiptInfo.ProductId) then
 		return NOT_PROCESSED
@@ -95,7 +104,7 @@ function API.HandleReceipt(receiptInfo)
 		return NOT_PROCESSED
 	end
 	DataService.RecordPurchase(player, purchaseId)
-	return GRANTED
+	return confirmed(DataService, player, purchaseId)
 end
 
 local function grantCurrencyPack(def)

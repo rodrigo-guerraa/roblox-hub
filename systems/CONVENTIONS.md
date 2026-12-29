@@ -29,6 +29,8 @@ Each system ships `shared/<System>Config.lua` with all its tunables and their de
 - `WaitForData(player)` → the table, or `nil` if the player left / load failed
 - `PlayerLoaded` → signal `(player, data)` fired once per join after migration + reconcile, with `:Connect` / `:Once` / `:Wait` like an RBXScriptSignal (a custom object, because a BindableEvent would deep-copy `data` instead of passing the live table)
 - `HasPurchase(player, purchaseId)` / `RecordPurchase(player, purchaseId)` — receipt dedupe kept in the save (last 50)
+- `ConfirmPurchase(player, purchaseId)` → yields until a recorded id is in the DataStore (`false` = not in time)
+- `SendMessage(userId, message)` / `OnMessage(kind, handler)` — a table with a `kind`, delivered to that player's save wherever they are; the handler returns `true` once it has dealt with it
 - Systems mutate their own fields on the returned table directly and must tolerate a missing field (`data.x = data.x or default`). Each system's README lists the fields + defaults the game adds to its `DataTemplate`.
 
 **Economy** — `shared.EconomyAPI` (server). Core ships a default; a game may replace it with its own implementation of the same functions.

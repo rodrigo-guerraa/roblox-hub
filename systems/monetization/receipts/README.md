@@ -7,13 +7,15 @@
 **Technical:** `ReceiptService` owns the game's **only** `MarketplaceService.ProcessReceipt`. Systems and game code register products with `shared.ReceiptAPI.Register(productId, handler, kind)`; the service dispatches each receipt to its handler.
 
 - **Dedupe by `PurchaseId` in the player's save** (`shared.DataServiceAPI.HasPurchase` / `RecordPurchase`, kept by core). A known id returns `PurchaseGranted` without granting again. The id is recorded **only after** the handler returns `true`.
+- **`PurchaseGranted` is answered only once the save holding that id has reached the DataStore** (`DataServiceAPI.ConfirmPurchase`, up to 30 s). Roblox never resends a confirmed receipt, so confirming a grant that is only in memory loses it if the server dies. A game with its own `DataServiceAPI` without that function gets the old behaviour: add it.
+- **A handler must finish its grant without yielding, and nothing after the grant may error.** Effects that follow (rebuilding a character, a notice) go in `task.spawn`: an error there refuses a receipt whose goods are already in the save, and the next delivery gives them twice.
 - `NotProcessedYet` (Roblox retries later, the player is not charged twice) when: the product isn't registered, the player isn't in this server, their data doesn't load, the blocked check refuses it, the same `PurchaseId` is already being processed, or the handler returns anything but `true` / errors.
 - Optional **blocked check** (`SetBlockedCheck(fn)`), used by `paid-random-items` to refuse Robux→currency products for restricted players.
 - Every `kind = "currency"` entry in `ReceiptConfig.PRODUCTS` with a non-zero id is registered automatically: it pays `CurrencyPacks.Payout(def, EconomyAPI.GetIncome(player))` through `EconomyAPI.Grant(player, amount, "currency_pack")`.
 
 ## 2. Depends on
 
-- `systems/core`: `shared.DataServiceAPI` (`WaitForData`, `GetData`, `HasPurchase`, `RecordPurchase`) and, for currency packs, `shared.EconomyAPI` (`Grant`, `GetIncome`).
+- `systems/core`: `shared.DataServiceAPI` (`WaitForData`, `GetData`, `HasPurchase`, `RecordPurchase`, `ConfirmPurchase`) and, for currency packs, `shared.EconomyAPI` (`Grant`, `GetIncome`).
 
 ## 3. Install
 
