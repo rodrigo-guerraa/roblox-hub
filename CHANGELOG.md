@@ -4,6 +4,8 @@ Every release of the hub, newest first. The format follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
 ### Added
 
 - **Specs run without Studio.** `template/scripts/specs.luau` runs the specs of the pure modules under Lune in about a second (`lune run scripts/specs.luau`, or with names for a few). `scripts/check.sh` and CI now run it, in games and in the hub, so both need `lune` on `PATH` (it was already pinned). A game made from an earlier template can copy `scripts/specs.luau`, `scripts/check.sh` and `scripts/install-tools.sh`.
