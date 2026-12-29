@@ -62,5 +62,6 @@ Studio has a **built-in** MCP server (Assistant settings). The standalone `Roblo
 - The built file has no Rojo connection. After a code change, rebuild and reopen it.
 - List the Studios before and after opening, note your own id, and check it on every call. Close only the window you opened, and don't save it to Roblox.
 - **Memory is the limit.** A Studio with a game open took 1.9 to 4.4 GB here. Read the free memory first, and don't open one beside another heavy job such as rendering video.
-- Studio's folder is in the registry: `HKCU:\Software\Roblox\RobloxStudio`, value `ContentFolder` (the exe is one level up).
+- To find Studio's exe, take the path of the running one (`(Get-Process RobloxStudioBeta).Path`). The registry's `ContentFolder` can still name an old version's folder.
+- **A sleeping display stops every Studio from drawing**, even an uncovered one: the viewport is 1 x 1, `RenderStepped` never fires and `screen_capture` times out. Server tests still run. Windows turns the display off after a few minutes without input, so unattended visual tests need it kept on.
 - Windows that cover each other stop rendering, so only one can be filmed or captured at a time.

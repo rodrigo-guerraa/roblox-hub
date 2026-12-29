@@ -82,6 +82,8 @@ function Film.load(sceneName: string): string
 	for _, role in roles do
 		actor(role).Parent = cast
 	end
+	-- so the client can tell a cast that is still on its way from a complete one
+	cast:SetAttribute("Size", #cast:GetDescendants())
 	kit.Parent = ReplicatedStorage
 	return `{sceneName}: {#roles} actors`
 end

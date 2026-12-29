@@ -340,7 +340,13 @@ function Stage.open()
 	made.Name = "FilmSet"
 	made.Parent = Workspace
 	folder = made
-	for _, model in kit:WaitForChild("Cast"):GetChildren() do
+	local cast = kit:WaitForChild("Cast")
+	local deadline = os.clock() + 10
+	while #cast:GetDescendants() < (cast:GetAttribute("Size") or 0) do
+		assert(os.clock() < deadline, "the cast has not arrived: load the scene again")
+		task.wait()
+	end
+	for _, model in cast:GetChildren() do
 		if model:IsA("Model") then
 			actors[model.Name] = newActor(model:Clone(), made)
 		end

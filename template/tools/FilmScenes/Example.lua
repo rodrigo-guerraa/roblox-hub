@@ -39,7 +39,7 @@ Scene.shots = {
 		update = function(set: any, t: number)
 			local ground = set.ground(0, 0)
 			local hop = math.abs(math.sin(t * 6)) * 1.2
-			ball(set, ground + v3(-6 + t * 3, hop, 0), 1.5, if hop < 0.2 then 0.3 else 0)
+			ball(set, ground + v3(2 - t * 3, hop, 0), 1.5, if hop < 0.2 then 0.3 else 0)
 			set.camera(ground + v3(0, 3, -16), ground + v3(0, 1.5, 0), 50)
 		end,
 	},
@@ -47,9 +47,9 @@ Scene.shots = {
 		seconds = 1.5,
 		update = function(set: any, t: number)
 			local ground = set.ground(0, 0)
-			set.actors.box:stand(ground + v3(4, 0, 0), t * 20)
+			set.actors.box:stand(ground + v3(2, 0, 3), t * 20)
 			ball(set, ground + v3(-3, 0, 0), 1.5, 0)
-			set.camera(ground + v3(-2, 4, -22 + t), ground + v3(0, 3, 0), 50)
+			set.camera(ground + v3(0, 4, -24 + t), ground + v3(0, 3, 0), 50)
 		end,
 	},
 	{
@@ -58,7 +58,7 @@ Scene.shots = {
 		update = function(set: any, t: number)
 			local ground = set.ground(0, 0)
 			local size = 1.5 + 12 * set.Ease.back(t, 0.5, 0.9)
-			set.actors.box:stand(ground + v3(9, 0, 0), 30)
+			set.actors.box:stand(ground + v3(6, 0, 8), 30)
 			ball(set, ground + v3(-3, 0, 0), size, 0)
 			set.puff("dust", ground + v3(-3, 0, 0), t - 0.5, 8, rgb(210, 200, 180), 0.9)
 			local shake = set.Ease.shake(t, 1) * (1 - set.Ease.ramp(t, 0.5, 1)) * (if t > 0.5 then 1 else 0)
