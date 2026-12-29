@@ -11,15 +11,15 @@ One Studio window is not a limit. Each MCP call takes a `studio_id`, so you can 
 
 ## Steps
 
-1. **Build a place.** `rojo build -o Test.rbxl` in a scratch copy of the project, not in the repo. In its project file add an anchored baseplate and a `SpawnLocation`. Put stand-in product ids there, never in the repo.
+1. **Build a place.** `rojo build -o Test.rbxl` in a scratch copy of the project, not in the repo. In its project file add an anchored baseplate, a `SpawnLocation` and `Lighting` with `"Technology": "ShadowMap"`. Without that last one Studio opens with a "Lighting Technology Migration" notice over the window (harmless: Continue). Put stand-in product ids there, never in the repo.
 2. **Check first:** `scripts/test-studio.ps1 check`. Too little memory, or a render running: don't open. Finish the headless work and ask the maintainer to free memory. Never close their programs.
 3. **List the Studios** (`list_roblox_studios`) and note the ids that are not yours.
-4. **Open it:** `test-studio.ps1 open -Place Test.rbxl`, which prints the process id. List again: the new entry with your file name is your `studio_id`. Use it on **every** call.
+4. **Open it:** `test-studio.ps1 open -Place Test.rbxl`, which prints the process id. List again: the new entry with your file name is your `studio_id`. It can take 20 seconds to appear. Use it on **every** call.
 5. **Start the guard** in the background: `test-studio.ps1 guard -Place Test.rbxl -Id <pid>`. It closes your window, and only yours, if memory runs out.
 6. **Play and test.** After a code change, stop, rebuild and reopen, or change the script's `Source` in your window's Edit view and play again. There is no Rojo connection.
 7. **Close it:** `test-studio.ps1 close -Place Test.rbxl -Id <pid>`. Don't save it or publish it to Roblox. Put the device emulator back first (`SetDeviceAsync("default")`).
 
-Run the script with `powershell -NoProfile -ExecutionPolicy Bypass -File <path>`. It is Windows only. Its refusals are tested (too little memory, a process that is not the test window). The opening and closing were done by hand with the same commands; the script's own `open` has not had a full run yet, so check its output the first time.
+Run the script with `powershell -NoProfile -ExecutionPolicy Bypass -File <path>`. It is Windows only. Opening, guarding and closing are tested beside a game's open window, and so are its refusals (too little memory, a process that is not the test window). The guard closing a window because memory ran out is not.
 
 ## Reaching the game's real APIs
 

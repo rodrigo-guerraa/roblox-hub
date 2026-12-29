@@ -4,6 +4,11 @@ Every release of the hub, newest first. The format follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+### Changed
+
+- **`studio-test-window`**: its script has now had full runs beside an open game, and the steps set a lighting technology so Studio's migration notice does not appear.
+- READMEs record more Studio results: the wheel's quest and streak spins, `Motion`'s counts and reduced motion, and ambient life on Terrain (its leaves need Terrain below them).
+
 ## [0.3.0] - 2026-12-29
 
 ### Added

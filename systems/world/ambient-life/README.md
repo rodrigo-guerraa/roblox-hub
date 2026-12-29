@@ -35,7 +35,7 @@ None.
 4. Compare the frame rate with the script disabled.
 5. `WorldLifeConfig.spec` passes.
 
-**Verified on 2026-12-29** in Studio (a local place with every system, solo Play): the flock by day, fireflies at night, and sand with `areaAt` returning `"Desert"`. Three on-and-off comparisons gave the same frame rate within the noise (39 to 50 fps with it, 36 to 54 without, on a busy PC). The spec passes. **Not verified:** wind on Terrain grass, how the leaves look close up, and a real phone.
+**Verified on 2026-12-29** in Studio (a local place with every system, solo Play): the flock by day, fireflies at night, and sand with `areaAt` returning `"Desert"`. Three on-and-off comparisons gave the same frame rate within the noise (39 to 50 fps with it, 36 to 54 without, on a busy PC). The spec passes. On grass Terrain the blades bent with the wind and the leaves fell and drifted. Leaves only fall where there is Terrain below: over a map of plain parts there are none. **Not verified:** a real phone.
 
 ## 6. Origin
 
