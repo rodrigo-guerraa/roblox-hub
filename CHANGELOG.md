@@ -11,7 +11,12 @@ Every release of the hub, newest first. The format follows [Keep a Changelog](ht
 - **The prize wheel gives free spins**: for active play, a full set of hourly quests and the daily streak, within budgets you set (all off by default), and from your own server code with `PrizeWheelAPI.GiveSpins`. A game updating the wheel adds `wheelFree = {}` to its `DataTemplate`, copies `FreeSpins.lua` and takes the `FREE_SPINS`, `PLAY_*_ATTRIBUTE` and `REMOTE_NOTICE` settings into its `PrizeWheelConfig`.
 - **Hooks for other systems:** `QuestAPI.OnHourlyDone`, `DailyRewardAPI.OnClaim`, and `OffersAPI.Claim`, which lets another sales card take a turn under the purchase prompts' limits.
 - **`Motion` in the UI kit**: pulse, nudge, flash, count-up, deal-in and shine, all still when the player has reduced motion on.
-- **Lessons:** a new `performance.md` (profiling, what costs the most, streaming), and entries on testing without Studio, one damage path, limited-time offers and merging decision logs.
+- **`monetization/gifts`**, a new system: gifts bought with Robux for another player, delivered to their save even if they left. New saved fields: `giftPending`, `giftsOut`, `giftsIn`, and `givenPasses` for gifted passes (`GamepassAPI.Give`).
+- **`world/ambient-life`**, a new system: wind, birds, leaves, blown sand and fireflies round each player's camera.
+- **`tools/video`** and the template's film rig (`tools/Film.lua`, `FilmStage.lua`, `FilmScenes/`): film planned shots in Studio and cut trailers and short videos in Python. Its tests run in CI.
+- **`game-video`**, a new skill: how to plan, film, cut and check a trailer or a short video.
+- **`DataServiceAPI`**: `ConfirmPurchase`, `SendMessage` and `OnMessage`, and a Studio-only `NewPlayer` attribute on Workspace for playing with an empty save that is not kept.
+- **Lessons:** a second Studio of your own for tests, confirming receipts after the save, gifts, NaN and other hostile input, late-streaming characters. Also a new `performance.md` (profiling, what costs the most, streaming), and entries on testing without Studio, one damage path, limited-time offers and merging decision logs.
 
 ### Changed
 
@@ -19,6 +24,9 @@ Every release of the hub, newest first. The format follows [Keep a Changelog](ht
 
 ### Fixed
 
+- **A receipt is confirmed only once its grant is saved.** Roblox never resends a confirmed receipt, so a purchase could be lost if the server died before the next save. A game updating takes `PurchaseSave.lua`, `DataService.server.lua`, `DataConfig.LOAD_SECONDS` and `ReceiptService.server.lua` together.
+- **`core/data`**: loading stops after 90 seconds instead of trying for ever, and a player who left while loading no longer starts their next visit marked as failed.
+- **`monetization/gamepasses`**: a client raising the purchase-finished signal over and over no longer starts a lookup each time.
 - **The template's type check now loads the Roblox API types.** The command in `template/CLAUDE.md` ran `luau-lsp analyze` without them, so it reported every Roblox global (`Instance`, `workspace`, `game`) as unknown and no real type error ever showed. The new `template/scripts/typecheck.sh` downloads the types once into `.luau-lsp/` (gitignored) and checks `src/` and `tools/`. `scripts/check.sh` and CI now run it, in games and in the hub. A game made from an earlier template can copy `scripts/typecheck.sh`, `scripts/check.sh`, `scripts/install-tools.sh` and the `.luau-lsp/` line of `.gitignore`.
 - `tools/LayoutCheck.lua`: its window list is now typed as frames, which the strict type check had flagged.
 
