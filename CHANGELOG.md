@@ -57,6 +57,7 @@ The first versioned release: the hub as it stands after the games I've shipped w
 - **Tooling** (`scripts/`): `sync-skills.ps1` installs the skills for every Claude Code project, `assemble-sandbox.sh` builds the template with every system installed, and `check.sh` runs the privacy guards, format check, lint and build that CI runs.
 - **Docs**: onboarding for a new game, a reuse catalog with an honest status per system, a survey of Roblox tools, libraries and skill repos, and contribution rules for bringing work back from games.
 
-[Unreleased]: https://github.com/rodrigo-guerraa/roblox-hub/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/rodrigo-guerraa/roblox-hub/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/rodrigo-guerraa/roblox-hub/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/rodrigo-guerraa/roblox-hub/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/rodrigo-guerraa/roblox-hub/releases/tag/v0.1.0

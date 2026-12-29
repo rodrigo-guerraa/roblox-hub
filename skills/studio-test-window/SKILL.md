@@ -19,7 +19,7 @@ One Studio window is not a limit. Each MCP call takes a `studio_id`, so you can 
 6. **Play and test.** After a code change, stop, rebuild and reopen, or change the script's `Source` in your window's Edit view and play again. There is no Rojo connection.
 7. **Close it:** `test-studio.ps1 close -Place Test.rbxl -Id <pid>`. Don't save it or publish it to Roblox. Put the device emulator back first (`SetDeviceAsync("default")`).
 
-Run the script with `powershell -NoProfile -ExecutionPolicy Bypass -File <path>`. It is Windows only.
+Run the script with `powershell -NoProfile -ExecutionPolicy Bypass -File <path>`. It is Windows only. Its refusals are tested (too little memory, a process that is not the test window). The opening and closing were done by hand with the same commands; the script's own `open` has not had a full run yet, so check its output the first time.
 
 ## Reaching the game's real APIs
 
