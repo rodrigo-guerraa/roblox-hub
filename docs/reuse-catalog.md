@@ -58,6 +58,7 @@ Everything in the hub that a new game can take, and what it costs to take it. Ea
 | Skill | Use for | Source |
 | --- | --- | --- |
 | `roblox-lessons` | **Always** — the hub's own gotchas (UI, Studio MCP, saving, monetization, Open Cloud, animation and rigs, characters and movement, assets, world building, performance, economy, AI workflow) | This hub |
+| `studio-test-window` | Testing in a Studio window of the agent's own, beside yours: build a local place, check memory, open, guard, test, close (with a PowerShell script) | This hub |
 | `game-video` | Planning, filming and cutting trailers and short videos of a game; Roblox's trailer rules, music licences, how to check a cut. The method is tried; whether short videos bring players is not proven yet | This hub |
 | `roblox-dev` | Engineering reference: worked examples, persistence, receipts, MCP + agent safety, deprecated APIs, security, networking | MSayib (MIT) |
 | `roblox-data`, `roblox-monetization`, `roblox-networking`, `roblox-security`, `roblox-studio-mcp`, `roblox-tooling`, `roblox-publish-checklist` | Domain guides with sources | TabooHarmony/roblox-brain (MIT) |

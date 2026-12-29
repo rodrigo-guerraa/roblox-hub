@@ -58,10 +58,5 @@ Studio has a **built-in** MCP server (Assistant settings). The standalone `Roblo
 - For temporary Studio-only tweaks (e.g. shortening a timer to test it), edit the Studio copy of the source, not the repo, and restore it after.
 
 ## A second Studio of your own
-- **Several Studio windows can run at once**, and every MCP call names its window with `studio_id`. So a test does not need the maintainer's window: `rojo build` the project to a local `.rbxl`, open that file in a new Studio, and test there. Proven with small places beside a game's window; not with a second copy of a large game.
-- The built file has no Rojo connection. After a code change, rebuild and reopen it.
-- List the Studios before and after opening, note your own id, and check it on every call. Close only the window you opened, and don't save it to Roblox.
-- **Memory is the limit.** A Studio with a game open took 1.9 to 4.4 GB here. Read the free memory first, and don't open one beside another heavy job such as rendering video.
-- To find Studio's exe, take the path of the running one (`(Get-Process RobloxStudioBeta).Path`). The registry's `ContentFolder` can still name an old version's folder.
-- **A sleeping display stops every Studio from drawing**, even an uncovered one: the viewport is 1 x 1, `RenderStepped` never fires and `screen_capture` times out. Server tests still run. Windows turns the display off after a few minutes without input, so unattended visual tests need it kept on.
-- Windows that cover each other stop rendering, so only one can be filmed or captured at a time.
+- **Several Studio windows can run at once**, and every MCP call names its window with `studio_id`. Test in your own window on a local place built with `rojo build`, instead of waiting for the maintainer's. The `studio-test-window` skill has the steps, a script that opens, guards and closes it, and what to do when the picture is blank.
+- **A sleeping display stops every Studio from drawing**, even an uncovered one: the viewport is 1 x 1 and `screen_capture` times out.

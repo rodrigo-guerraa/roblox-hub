@@ -7,7 +7,7 @@ description: Hard-won Roblox/Luau gotchas from shipping real games with AI-drive
 
 Facts below were each learned by breaking something. They override generic advice, including other skills. Read the matching reference file before working in that area.
 
-## The twelve that bite most often
+## The fifteen that bite most often
 
 1. **`TextWrapped = false` after `TextScaled = true` turns TextScaled off.** Set TextScaled last. → `references/ui.md`
 2. **`AbsolutePosition` is always measured from below the top bar** (~58 px on phones), even in `IgnoreGuiInset` guis. Screen Y = AbsolutePosition.Y + inset. → `references/ui.md`
@@ -21,6 +21,9 @@ Facts below were each learned by breaking something. They override generic advic
 10. **Third-party models with any script are rejected outright** (backdoors are common). → `references/assets-visuals.md`
 11. **`Bone.Transform` never replicates**, so poses set on the server never reach clients. Every client animates every character from replicated state (velocity, attributes). → `references/animation-rigs.md`
 12. **A Humanoid with no legs has almost no traction** and slides like on ice. Drive its flat velocity with a client-side `LinearVelocity` while grounded. → `references/characters-movement.md`
+13. **Return `PurchaseGranted` only once the grant is in the DataStore.** Roblox never resends a confirmed receipt, so a crash before the next save loses what was paid for. → `references/monetization.md`
+14. **NaN passes every range check**, and one error ends an unguarded server loop for everyone. Check `x == x` on numbers from clients, and `pcall` each player's share of a loop. → `references/ai-workflow.md`
+15. **You can open a Studio window of your own** beside the maintainer's and test there: every MCP call takes a `studio_id`. → the `studio-test-window` skill
 
 ## Sharing with the hub
 
@@ -31,16 +34,18 @@ These lessons and the reusable systems live in the public `roblox-hub` repo (usu
 | File | Covers |
 | --- | --- |
 | `references/ui.md` | Text scaling, insets, canvas sizing, aspect constraints, layering, phone controls, gamepad focus and TV, fonts, live-updating lists, layout audits, menus with no character, painted minimaps |
-| `references/studio-mcp.md` | Driving Studio through the MCP: contexts, Play, prompts, screenshots, keys and cameras, emulator, uploads, multi-client, Rojo sync |
-| `references/data.md` | ProfileStore, Studio-only stores, migrations, initial-sync remotes, reading live saves, onboarding funnels |
-| `references/monetization.md` | Receipts, passes vs products, pass ownership checks, purchase prompts, pricing, paid random items |
+| `references/studio-mcp.md` | Driving Studio through the MCP: contexts, Play, prompts, screenshots, keys and cameras, emulator, uploads, multi-client, several Studio windows, Rojo sync |
+| `references/data.md` | ProfileStore, Studio-only stores, migrations, initial-sync remotes, reading live saves, onboarding funnels, empty-save tests, load races |
+| `references/monetization.md` | Receipts, passes vs products, pass ownership checks, purchase prompts, pricing, paid random items, confirming after the save, gifts, revives |
 | `references/open-cloud.md` | What API keys can and can't do, exact endpoints and scopes, key handling |
 | `references/animation-rigs.md` | Procedural animation: what replicates, bone axes, stretching bones, add-ons on skinned meshes, Motor6D rigs, walk cycles |
-| `references/characters-movement.md` | Custom characters and NPCs: colliders, traction, flight, server-driven moves, continuous-input remotes, NPC loops and stuck handling, fake players |
-| `references/assets-visuals.md` | Safe imports, tinting and textured meshes, pivots, particles in daylight, auras, audio |
+| `references/characters-movement.md` | Custom characters and NPCs: colliders, traction, flight, server-driven moves, continuous-input remotes, NPC loops and stuck handling, fake players, bodies that stream in late |
+| `references/assets-visuals.md` | Safe imports, tinting and textured meshes, pivots, particles in daylight, auras, audio, choosing a look and sounds |
 | `references/world-building.md` | Builder scripts, Terrain rock and grass, part water, prop colliders and placement, map audits, many pickups, sky and lighting |
 | `references/performance.md` | Profiling scripts, what usually costs the most, animation by distance, streaming radius |
 | `references/economy.md` | Income-scaled rewards, sinks, pacing, exploit-proof product ladders |
-| `references/ai-workflow.md` | Habits that keep AI development honest: verification, tooling traps, untrusted content |
+| `references/ai-workflow.md` | Habits that keep AI development honest: verification, tooling traps, parallel sessions, untrusted content, hostile input |
+
+Related skills from the same hub: `studio-test-window` (testing in a Studio of your own) and `game-video` (trailers and short videos).
 
 When a game teaches a new lesson, add it to the right reference file (and to the list at the top if it bites hard).

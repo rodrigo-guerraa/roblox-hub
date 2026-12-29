@@ -26,7 +26,7 @@ Start from `docs/reuse-catalog.md`. Typical simulator: core (remotes, format, da
 - One vertical slice at a time, each verified in Studio through the MCP (skill: `roblox-to-issues`). Each system's doc ends with what was verified and what wasn't; the not-verified lists become your test list for real devices, alts and live servers.
 - Studio test recipes and every testing gotcha go in `docs/testing.md`, so a new session doesn't rediscover them.
 - Every session loads the skills for its area first (the template's CLAUDE.md lists which); briefs to other sessions name them.
-- Parallel sessions: two or three at most, each in its own worktree and Rojo port, merged into the default branch after every finished step (you run one Studio window, so each test is a reconnect).
+- Parallel sessions: two or three at most, each in its own worktree and Rojo port, merged into the default branch after every finished step (in your one Studio window each test is a reconnect; with memory to spare, a session can open its own with the `studio-test-window` skill).
 - Worlds come from a builder script in `tools/` that's re-run, not hand-placed objects.
 - Art: you import models/meshes; anything with a script is rejected (skill: `roblox-creator-store-security-audit`). Studio-made art lives in the place file — **save the place**.
 - Read `roblox-lessons` before UI, saving, monetization or publishing work.

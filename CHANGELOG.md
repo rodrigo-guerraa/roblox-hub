@@ -14,9 +14,10 @@ Every release of the hub, newest first. The format follows [Keep a Changelog](ht
 - **`monetization/gifts`**, a new system: gifts bought with Robux for another player, delivered to their save even if they left. New saved fields: `giftPending`, `giftsOut`, `giftsIn`, and `givenPasses` for gifted passes (`GamepassAPI.Give`).
 - **`world/ambient-life`**, a new system: wind, birds, leaves, blown sand and fireflies round each player's camera.
 - **`tools/video`** and the template's film rig (`tools/Film.lua`, `FilmStage.lua`, `FilmScenes/`): film planned shots in Studio and cut trailers and short videos in Python. Its tests run in CI.
+- **`studio-test-window`**, a new skill with a script: the agent opens, guards and closes a Studio window of its own on a local place, so tests no longer wait for yours.
 - **`game-video`**, a new skill: how to plan, film, cut and check a trailer or a short video.
 - **`DataServiceAPI`**: `ConfirmPurchase`, `SendMessage` and `OnMessage`, and a Studio-only `NewPlayer` attribute on Workspace for playing with an empty save that is not kept.
-- **Lessons:** a second Studio of your own for tests, confirming receipts after the save, gifts, NaN and other hostile input, late-streaming characters. Also a new `performance.md` (profiling, what costs the most, streaming), and entries on testing without Studio, one damage path, limited-time offers and merging decision logs.
+- **Lessons:** confirming receipts after the save, gifts, NaN and other hostile input, late-streaming characters. Also a new `performance.md` (profiling, what costs the most, streaming), and entries on testing without Studio, one damage path, limited-time offers and merging decision logs.
 
 ### Changed
 

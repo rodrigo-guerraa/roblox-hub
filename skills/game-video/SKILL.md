@@ -5,7 +5,7 @@ description: Planning, filming and cutting videos of a Roblox game with an AI ag
 
 # Game videos
 
-The tools are the hub's `tools/video` (edit kit) and `template/tools/Film*.lua` (film rig); their README says how to run them. This is the method.
+The tools are the hub's `tools/video` (edit kit) and `template/tools/Film*.lua` (film rig); their README says how to run them. This is the method. Before making a short video, read [`references/short-videos.md`](references/short-videos.md): beat sheets, matching a reference's edit, making a series, text and sound in detail.
 
 **How sure this is:** the filming and cutting advice comes from doing it. The pacing numbers were measured on well-performing videos of other games. Whether short videos made this way bring players is not proven yet.
 
@@ -42,6 +42,7 @@ The tools are the hub's `tools/video` (edit kit) and `template/tools/Film*.lua` 
 ## 3. Store trailer
 
 - One character, one change the viewer can follow: small and weak, growing, the drop, fast cuts of the best moments, one big last shot, the name.
+- About 30 s and 24 shots worked as a plan: 12 s of one character growing, 14 s of fast cuts, 5 s for the last shot and the name.
 - Cut on the music's beats and put its drop on the change.
 - Roblox's rules when I checked (2026-12-28; check again): real gameplay, nothing that looks better than the game itself, no voice-over, music from Roblox's own catalogue, three uploads a month with a rejected one counted. So check everything before the first upload.
 
@@ -56,6 +57,10 @@ The tools are the hub's `tools/video` (edit kit) and `template/tools/Film*.lua` 
 - A running Play never gets a changed file: stop, sync, play. The server's `require` cache also keeps old modules, so require a clone.
 - Copy the save before a take that plays the game, and restore it after.
 - Hide the HUD, other characters and every player name.
+- **A shot that drops frames at the same moment each time:** play it twice in one take. Planned shots are the same every time, so the second pass fills the gap.
+- To frame something huge or far away, print `Camera:WorldToViewportPoint` for its ends and work out the shift instead of guessing.
+- **Night:** lamps cast no shadows unless `Lighting.LightingStyle` is Realistic (set it from the server through the MCP, in Play only). Three or four lamps a shot are enough. Film the shot that is far from the others last.
+- To film without a turn in the maintainer's Studio, open your own: the `studio-test-window` skill.
 
 ## 5. Cutting
 
