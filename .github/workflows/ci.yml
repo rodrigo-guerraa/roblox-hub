@@ -39,3 +39,21 @@ jobs:
 
       - name: Tests
         run: python -m unittest discover -s tools/sfx/tests -v
+
+  # tools/video: both cutters on made-up recordings
+  video:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install numpy, opencv and ffmpeg
+        run: |
+          pip install -r tools/video/requirements.txt
+          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - name: Tests
+        run: python -m unittest discover -s tools/video/tests -v

@@ -1,0 +1,14 @@
+{
+  "bpm": 150,
+  "drop_before_shot": 3,
+  "hush": 0.2,
+  "music_volume": 0.7,
+  "picture_height": 912,
+  "grade": "eq=contrast=1.05:saturation=1.05",
+  "shots": [
+    {"name": "The start", "beats": 4, "volume": 1, "text": "START SMALL"},
+    {"name": "It changes", "beats": 4, "volume": 1, "start": 0.2, "text": "GROW", "text_at": 0.6},
+    {"name": "The reveal", "beats": 4, "volume": 0.5, "white": 0.35},
+    {"name": "The name", "beats": 5, "volume": 0.6, "text": "YOUR GAME", "logo": true, "text_at": 0.4, "fadeout": 0.5}
+  ]
+}
