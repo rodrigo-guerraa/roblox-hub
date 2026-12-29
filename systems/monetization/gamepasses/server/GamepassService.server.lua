@@ -18,20 +18,31 @@ local lastRequest = {}
 local overrides = {}
 
 local studioForce = RunService:IsStudio() and GamepassConfig.FORCE_OWNED_IN_STUDIO == true
+-- a blank test save (core/data) also plays without the passes the developer's account owns
+local blankTest = RunService:IsStudio() and workspace:GetAttribute("NewPlayer") == true
 local changed = Instance.new("BindableEvent")
 local ownershipEvent = Remotes.event("GamepassOwnership")
 local requestEvent = Remotes.event("RequestGamepasses")
 
--- the passes this player owns themselves (bundles not yet expanded)
+-- passes given in the game (a gift) live in the save: they are not on the Roblox account
+local function givenTo(player)
+	local data = shared.DataServiceAPI and shared.DataServiceAPI.GetData(player)
+	return data and type(data.givenPasses) == "table" and data.givenPasses or {}
+end
+
+-- the passes this player owns themselves or was given (bundles not yet expanded)
 local function ownedOwn(player)
 	local own = {}
 	local states = passes[player]
 	local forced = overrides[player] or {}
+	local given = givenTo(player)
 	for _, def in ipairs(GamepassConfig.Passes) do
 		if forced[def.key] ~= nil then
 			own[def.key] = forced[def.key]
-		elseif studioForce then
+		elseif given[def.key] == true or (studioForce and not blankTest) then
 			own[def.key] = true
+		elseif blankTest then
+			own[def.key] = false
 		else
 			local state = states and states[def.key]
 			own[def.key] = state ~= nil and state.owned == true
@@ -96,6 +107,20 @@ function API.Refresh(player)
 			changed:Fire(player, key)
 		end
 	end
+end
+
+-- gives a pass inside the game, kept in the save: false if the player has it already or the save is not loaded
+function API.Give(player, key)
+	local data = shared.DataServiceAPI and shared.DataServiceAPI.GetData(player)
+	if not data or not GamepassConfig.ByKey[key] or API.HasPass(player, key) then
+		return false
+	end
+	if type(data.givenPasses) ~= "table" then
+		data.givenPasses = {}
+	end
+	data.givenPasses[key] = true
+	API.Refresh(player)
+	return true
 end
 
 -- Studio only: `on` true/false pretends the pass is owned or not; nil goes back to Roblox's answer
@@ -166,6 +191,14 @@ local function onPlayerAdded(player)
 	while pending > 0 and player.Parent == Players do
 		task.wait()
 	end
+	-- a given pass counts from the start, so the save is waited for too
+	local deadline = os.clock() + 5
+	while not shared.DataServiceAPI and os.clock() < deadline do
+		task.wait()
+	end
+	if shared.DataServiceAPI then
+		shared.DataServiceAPI.WaitForData(player)
+	end
 	if player.Parent == Players and passes[player] == states then
 		loaded[player] = true
 		API.Refresh(player)
@@ -208,8 +241,13 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passI
 	if not state or purchased ~= true or state.owned == true then
 		return
 	end
-	state.confirmUntil = os.clock() + CHECK.confirm
-	task.spawn(check, player, def, state)
+	local now = os.clock()
+	state.confirmUntil = now + CHECK.confirm
+	-- raised over and over it starts no more lookups than the loop below would
+	if now - (state.askedAt or -math.huge) >= CHECK.confirmEvery then
+		state.askedAt = now
+		task.spawn(check, player, def, state)
+	end
 end)
 
 -- unknown passes are asked again every CHECK.retry seconds; a fresh purchase every confirmEvery

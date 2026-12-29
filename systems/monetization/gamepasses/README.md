@@ -27,7 +27,7 @@
 | `client/PassPrompt.lua` | `src/client/` |
 | `tests/GamepassConfig.spec.lua` | `tests/` |
 
-- **DataTemplate fields:** none.
+- **DataTemplate fields:** `givenPasses = {}` if passes can be given in the game (`monetization/gifts`).
 - **Config:** `GamepassConfig.Passes` = ordered `{ key, id, price, title, description, includes? }` (menu order). `id = 0` = not on sale (known: nobody owns it). `price` is display-only and must match the dashboard. Keys are what code checks (`HasPass(player, "DOUBLE_CURRENCY")`); the defaults are examples, rename freely (`OFFLINE_BOOSTER` is read by `offline-earnings`). `CHECK = { attempts, retry, confirm, confirmEvery }` tunes the lookups.
 - **Ids:** create each pass (Creator Dashboard → Monetization → Passes, or Open Cloud) and paste its id.
 
@@ -42,6 +42,7 @@
 | `GetOwnership(player) -> { [key] = boolean }` | A copy, bundles expanded. |
 | `IsLoaded(player)` / `WaitForOwnership(player, timeout = 10) -> boolean` | Wait before applying pass effects on join (e.g. offline earnings). |
 | `Changed` (signal) | `(player, key)` each time a key becomes owned; `(player, nil)` once the first lookups are done on join. |
+| `Give(player, key) -> boolean` | Gives a pass inside the game, kept in the save (`givenPasses`) since it is not on the Roblox account. `false` if they have it already. Needs `core/data`. |
 | `Refresh(player)` | Re-push the attributes and the map. |
 | `SetStudioOverride(player, key, on)` | Studio only: `true`/`false` pretends; `nil` goes back to Roblox's answer. |
 
