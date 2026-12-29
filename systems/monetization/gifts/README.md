@@ -69,7 +69,9 @@ Give the rows stand-in ids (in `.sandbox/` only). In Studio a gift to yourself i
 6. **Two players:** the friend leaves between the prompt and the receipt, rejoins, and has the gift.
 7. `GiftRules.spec` passes.
 
-**Verified on 2026-12-29** on the server only, in rbx-headless with a stand-in save, every other system installed and two players: steps 1 to 5, a receipt refused while the save has not landed and confirmed later without a second gift, a restricted friend, and a friend who left (the message was sent with the right contents). **Not verified yet:** any of it in Studio, the toasts, the real prompt, a real purchase, and delivery between two real servers.
+**Verified on 2026-12-29** on the server only, in rbx-headless with a stand-in save, every other system installed and two players: steps 1 to 5, a receipt refused while the save has not landed and confirmed later without a second gift, a restricted friend, and a friend who left (the message was sent with the right contents).
+
+**In Studio on 2026-12-29** (a local place with every system, solo Play, gifts to myself, stand-in ids): steps 1, 2, 4 and the toasts for a gift sent, received, and not usable. All 195 specs passed there. **Not verified:** Roblox's real prompt, a real purchase, and delivery between two players in real servers.
 
 ## 6. Origin
 

@@ -43,8 +43,8 @@ My companion tool [lineage](https://github.com/rodrigo-guerraa/lineage) records 
 | `template/` | Builds, lints and format-checks clean in CI. |
 | `skills/` | Ready to use. |
 | `tools/sfx` | Tests run in CI on synthetic signals; a real batch was generated with a local model. Optional: nothing else depends on it. |
-| `tools/video` | Tests run in CI on made-up recordings. The film rig in the template has not had its Studio run yet. |
-| `systems/` | Extracted from games I've shipped and made game-agnostic, then run together in Studio: all 163 specs pass, and a playtest exercised each system through the Studio MCP (purchases with fake receipts, forged remote calls, policy blocking, offline doubling, codes, gifts, group reward, onboarding, quests, daily streaks, wheel spins, pickups). Not yet exercised: badge awarding and live Robux purchases (they need real ids in a published game) and saving across sessions. The limited offers, given wheel spins, UI motion presets cheaper far pickups, gifts and ambient motion added since have specs, and headless tests where they have a server side, and still need their Studio pass. Per-system detail is in the [reuse catalog](docs/reuse-catalog.md). |
+| `tools/video` | Tests run in CI on made-up recordings. A three-shot scene was filmed with the template's rig in Studio and cut to a finished film. |
+| `systems/` | Extracted from games I've shipped and made game-agnostic, then run together in Studio: all 195 specs pass, and a playtest exercised each system through the Studio MCP (purchases with fake receipts, forged remote calls, policy blocking, offline doubling, codes, gifts, group reward, onboarding, quests, daily streaks, wheel spins, pickups). Not yet exercised: badge awarding and live Robux purchases (they need real ids in a published game) and saving across sessions. The limited offers, gifts, given wheel spins, UI motion presets, cheaper far pickups and ambient motion added since had their Studio run in the same way. Per-system detail is in the [reuse catalog](docs/reuse-catalog.md). |
 
 ## The UI kit
 

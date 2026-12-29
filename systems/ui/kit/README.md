@@ -176,7 +176,7 @@ All builders take `(parent, props)` and return the instance. **Common props** (e
 - `pulse(object, { scale?, half?, stroke? })` → `stop()`: a looping breathe that also ends when the object itself is hidden (hiding a parent does not end it: call `stop`). `pulseTimes(object, count, amount?, half?)`: a few breaths, then rest
 - `nudge(object)`: the "no" shake with the `deny` sound. `flash(object, color, seconds?, base?)`: a background blink
 - `countUp(label, from, to, seconds?, format?)` → `cancel()`. `stagger(list, gap, fn)`: calls `fn(item, index)` one after another
-- `dealIn(object, fromOffsetY?, delay?)`: a card rises and pops into its place; not for children of a `UIListLayout`, which owns their position. `shine(object, seconds?)`: one band of light across it
+- `dealIn(object, fromOffsetY?, delay?)`: a card rises and pops into its place (`fromOffsetY` is a share of the parent's height, not pixels; 0.05 by default); not for children of a `UIListLayout`, which owns their position. `shine(object, seconds?)`: one band of light across it
 - `reduced()`: the player's reduced-motion setting. With it on, the presets above skip the movement (`countUp` writes the final number, `flash` still blinks)
 
 **Effects** (all local-only; fire them only on server-confirmed changes)
@@ -216,7 +216,7 @@ Extracted from a shipped game's `src`:
 | `LoadingScreen.client.lua` | `client/LoadingScreen.client.lua` | Wait list (events with optional re-pull request, and Player attributes), title, icon, colours and timeout come from `UIConfig`; remotes resolved through core `Remotes`. |
 | `CurrencyDisplay.client.lua` | `client/CoinDisplay.client.lua` | Reads the `Currency` / `IncomePerSecond` Player attributes instead of the original game's remotes and client-side CPS math; ScreenGui renamed `CurrencyDisplay`; registers its `Footprint` as a top card and its `Panel` as the Effects target; the income pill hides when there is no income attribute. |
 
-**2026-12-22:** `Motion.lua`, from a game's UI animation pass. New here: the presets themselves skip the movement when the player has reduced motion on, instead of leaving that check to each caller. Not yet run in Studio in this kit.
+**2026-12-22:** `Motion.lua`, from a game's UI animation pass. New here: the presets themselves skip the movement when the player has reduced motion on, instead of leaving that check to each caller. Run in Studio on 2026-12-29: `pulse`, `pulseTimes`, `nudge`, `flash`, `dealIn` and `shine` moved as described and ended where they began. `countUp`, `stagger` and the reduced-motion switch were not checked there.
 
 **2026-12-06:** gamepad and TV support (`Gamepad.lua`, `UIConfig.Gamepad`, and in `UIStyle`: `glyph`, `focusRing`, `safeEdge`, window registration, `hudButton` `pad`), ported from a second game's console pass; the wheel, the offline popup and the guide strip use it. Nothing was renamed or removed.
 

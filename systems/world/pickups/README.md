@@ -80,4 +80,4 @@ Extracted from a game I shipped (`src/shared/OrbGrid.lua`, `src/shared/OrbConfig
 - Far items move less often (2026-12-22): in the source game, one solo Studio Play measured the client's pickup script at about 27% less time per item drawn (±15%, three parts an item there, one here).
 - Fields (2026-12-04): the weighted group placement and the respawn near the taken spot, made generic. The source game's map areas, lanes, clearings and pockets became one `weight(x, z)` hook and a circle per field; its terrain checks (spires, food markers, a height cap) became one ray, a slope limit and one overlap query; its area level factor became `valueScale`.
 
-**Not exercised (2026-12-22):** the `IDLE` rule on this renderer in Studio; it has specs, and the source game runs the same rule.
+**The `IDLE` rule in Studio (2026-12-29):** over 120 frames, 11 near items moved 119 times each and 49 far or unseen ones 30 times each.
