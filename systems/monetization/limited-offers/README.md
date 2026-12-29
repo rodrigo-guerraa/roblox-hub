@@ -66,7 +66,9 @@ Give the packs stand-in ids (in `.sandbox/` only), then from a temporary Script:
 7. **Forged:** fire `LimitedOffer` at the server with anything: nothing changes.
 8. `LimitedOfferRules.spec` passes; `LayoutCheck.sweep()` on both cards at desktop, tablet and phone sizes.
 
-**Verified on 2026-12-22** on the server only, in rbx-headless (a stand-in save, every other system installed): steps 1 to 5 and 7, the pop-up's limits (none in the first 3 minutes, none during onboarding, no second one inside the gap) and the specs. **Not exercised:** Studio, so the cards, the tile and their motion have not been seen at any screen size; a real purchase; a save across a rejoin.
+**Verified on 2026-12-22** on the server only, in rbx-headless (a stand-in save, every other system installed): steps 1 to 5 and 7, the pop-up's limits (none in the first 3 minutes, none during onboarding, no second one inside the gap) and the specs.
+
+**Verified on 2026-12-29** in Studio (a local place with every system, solo Play): the tile's countdown, which shows the offer that ends first; both cards opened and counted down; `LayoutCheck.sweep()` clean at 749 x 388 (phone), 1375 x 1032 (tablet), 1242 x 592 and 1919 x 1079. The phone check found the "in the shop" line at 10 px under the buy button, fixed since. **Not exercised:** a tap on the buy button, a real purchase, and a save across a rejoin.
 
 ## 6. Origin
 

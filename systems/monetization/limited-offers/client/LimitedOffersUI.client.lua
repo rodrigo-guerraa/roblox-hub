@@ -81,15 +81,15 @@ local function priceBlock(parent, offer, product, from, height, green)
 			"Value",
 			times .. "x VALUE",
 			from,
-			height * 0.24,
+			height * 0.21,
 			{ color = Colors.orange, outline = 2.6, max = 34 }
 		)
 		title(
 			parent,
 			"Apart",
 			"<s>" .. UIStyle.ROBUX .. " " .. total .. "</s> in the shop",
-			from + height * 0.26,
-			height * 0.15,
+			from + height * 0.22,
+			height * 0.19,
 			{ rich = true, max = 20 }
 		)
 	end
@@ -158,14 +158,14 @@ local function buildColumns(body, offer)
 		rows.Name = "Items"
 		rows.BackgroundTransparency = 1
 		rows.Position = UDim2.fromScale(0.05, 0.18)
-		rows.Size = UDim2.fromScale(0.9, 0.38)
+		rows.Size = UDim2.fromScale(0.9, 0.32)
 		rows.ZIndex = 2
 		rows.Parent = column
 		local slotHeight = 1 / math.max(most, 2)
 		for place, item in product.items do
 			itemRow(rows, item, (place - 1) * slotHeight, slotHeight * 0.86)
 		end
-		table.insert(buttons, priceBlock(column, offer, product, 0.58, 0.37, best))
+		table.insert(buttons, priceBlock(column, offer, product, 0.51, 0.44, best))
 		table.insert(dealt, column)
 	end
 	return dealt, buttons, dealt[#dealt]
