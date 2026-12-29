@@ -37,3 +37,7 @@
 - **Play the player's own sounds locally on press** and skip the server broadcast's copy for that player; for outcomes (a hit landed), play a quiet press sound at once and the impact only when the server confirms, or misses sound like hits.
 - Combat music that loops at volume 0 and fades in, with ambience ducked under it, avoids restart gaps; crossfade day and night loops from `Lighting.ClockTime`.
 - AI tools couldn't generate usable sounds: the maintainer picks the audio (offer a few library links to click) and the session wires it in.
+
+## Choosing a look and sounds
+- Keep each candidate look as one preset (Lighting, Atmosphere, post effects) and compare screenshots of the same three spots side by side. `Lighting.LightingStyle` can't normally be set by a game script, so it belongs in the place file.
+- Judge sounds in the game, where they play. Go through all of them once, mark each Good or Change, then offer about six options for each Change.

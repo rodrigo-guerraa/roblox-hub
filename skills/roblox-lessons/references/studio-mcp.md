@@ -56,3 +56,11 @@ Studio has a **built-in** MCP server (Assistant settings). The standalone `Roblo
 - **A script that rebuilds the served folder kills `rojo serve`** and drops the plugin (the hub's `scripts/check.sh` deletes and rebuilds `.sandbox/`). Run such checks before serving or after testing, never during; restarting the server needs the maintainer to click Connect again.
 - Studio-made art lives in the place file: declare its folders with `$ignoreUnknownInstances: true` (a parent with `$path` deletes unknown children otherwise) and **save the place** after changes. Publishing from Studio is what ships code and art.
 - For temporary Studio-only tweaks (e.g. shortening a timer to test it), edit the Studio copy of the source, not the repo, and restore it after.
+
+## A second Studio of your own
+- **Several Studio windows can run at once**, and every MCP call names its window with `studio_id`. So a test does not need the maintainer's window: `rojo build` the project to a local `.rbxl`, open that file in a new Studio, and test there. Proven with small places beside a game's window; not with a second copy of a large game.
+- The built file has no Rojo connection. After a code change, rebuild and reopen it.
+- List the Studios before and after opening, note your own id, and check it on every call. Close only the window you opened, and don't save it to Roblox.
+- **Memory is the limit.** A Studio with a game open took 1.9 to 4.4 GB here. Read the free memory first, and don't open one beside another heavy job such as rendering video.
+- Studio's folder is in the registry: `HKCU:\Software\Roblox\RobloxStudio`, value `ContentFolder` (the exe is one level up).
+- Windows that cover each other stop rendering, so only one can be filmed or captured at a time.

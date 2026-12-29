@@ -53,3 +53,18 @@
 
 ## Group-owned games
 - Revenue lands in group funds; members are paid by recurring % payouts or one-time payouts by anyone with "Spend group funds".
+
+## A grant is safe only once it is saved
+- **Return `PurchaseGranted` after the save holding the grant has reached the DataStore**, not when it is in memory. Roblox never sends a confirmed receipt again, so a server that dies in between costs the player what they paid for. `core/data`'s `ConfirmPurchase` waits for it; until then answer `NotProcessedYet`, and the purchase id in the save stops a second grant.
+- Nothing after the grant may error: an effect or a message that throws turns a good purchase into a retry. Put those behind `pcall` or do them later.
+- A client can raise `PromptGamePassPurchaseFinished` itself. Use it as a hint to ask Roblox about ownership, and limit how often it can.
+
+## Gifts
+- Roblox sells a pass to the buyer's own account only, so a gifted pass needs a developer product of its own. Give **every** gift its own product: one shared by "for me" and "for a friend" can send a purchase to the wrong person.
+- The friend may be gone when the receipt comes. Write the gift in the buyer's save, then send it to the friend's save with the purchase id, recorded there too. ProfileStore's `MessageAsync` reaches a player in any server or none.
+- No random rolls as gifts: the friend's region may forbid them.
+- Decide what happens when the friend already has it (a set amount of currency). `monetization/gifts` does all of this.
+
+## Revives and wheels
+- One revive button, used at once: free the first time, then paid. Nothing to stock up on, and nobody pays for a revive they forgot they had.
+- Keep casino words (jackpot, bet, spin to win) off anything that rolls for Robux, and show the odds before a timed offer that contains a roll.

@@ -27,3 +27,8 @@
 
 ## Leaderboards
 - OrderedDataStore values must be integers; keep display metadata (name, rarest item) in a normal store; refresh on a timer and on the events that change rank.
+
+## Testing and load races
+- **Test the first minute with an empty save.** Developers never see what a new player sees. `core/data` has a Studio-only `NewPlayer` attribute on Workspace for a blank save that is not kept.
+- A "load failed" flag kept by `UserId` must not be set for a player who already left, or their next join starts out failed.
+- Put a limit on how long a load may take, then tell the player and let them rejoin, rather than leaving them in a game without a save.

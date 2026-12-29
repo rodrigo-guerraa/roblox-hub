@@ -42,3 +42,6 @@ From a creature-growth game with custom (non-avatar) player characters, server-o
 
 ## Damage
 - **Send every hit through one server function, with the cap as its last step.** Bites, abilities, thrown things and each tick of a bleed all count. With caps written per matchup (player on player, NPC on player), the matchup nobody wrote one for let a top-level player kill a low-level fake player in one bite: apply multipliers first, then clamp to a share of the target's full health, then deal it. Protection (spawn shield, safe zone, team) belongs in the same function, so no path can forget it.
+
+## Bodies that stream in late
+- With streaming on, a tagged character can reach the client before its parts, or lose them and get them back. Wait for the parts while the model is still tagged and in the world, drop connections when it streams out, and set it up again when it returns.

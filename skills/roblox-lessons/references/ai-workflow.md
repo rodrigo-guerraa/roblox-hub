@@ -53,3 +53,10 @@
 - The maintainer decides prices, publishing, visibility and anything spending Robux; confirm before those.
 - The maintainer pushes commits; the AI commits verified work with clear messages.
 - Keep the project's CLAUDE.md current — it's the next session's memory.
+
+## Hostile input and long loops
+- **NaN passes range checks**, since every comparison with it is false: `if x < min or x > max` lets it in. Check `x == x` on every number from a client, and on each part of a Vector3.
+- Don't keep strings a client sends as table keys without checking them against a known list: the table grows for as long as they like.
+- **One error ends an unguarded `while true` loop for everyone.** Do each player's share inside `pcall` with a warning.
+- Run a new movement check in log-only mode first: lag and knockback look like cheating.
+- Look for an escape in every menu: changing character or teleporting out of a losing fight is one.
